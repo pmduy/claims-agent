@@ -1,0 +1,30 @@
+{"id":"TS01","expect":["get_claim"],"prompt":"Cho tôi xem chi tiết hồ sơ CLM-005"}
+{"id":"TS02","expect":["get_claim"],"prompt":"CLM-017 khách nộp những giấy tờ gì rồi?"}
+{"id":"TS03","expect":["search_claims"],"prompt":"Có những hồ sơ nào đang chờ bổ sung giấy tờ?"}
+{"id":"TS04","expect":["search_claims"],"prompt":"Tìm các hồ sơ có nhắc đến ngập nước"}
+{"id":"TS05","expect":["search_claims"],"prompt":"Liệt kê 5 hồ sơ mới nhất chưa xử lý"}
+{"id":"TS06","expect":["search_claims"],"prompt":"Cho xem trang tiếp theo, cursor là offset:10, mỗi trang 10 hồ sơ, tất cả trạng thái"}
+{"id":"TS07","expect":["search_policy_clauses"],"prompt":"Hợp đồng POL-AUTO-001 có loại trừ trường hợp lái xe có nồng độ cồn không?"}
+{"id":"TS08","expect":["search_policy_clauses"],"prompt":"Thời gian chờ của hợp đồng POL-HEALTH-002 đối với ốm bệnh là bao lâu?"}
+{"id":"TS09","expect":["search_policy_clauses"],"prompt":"Theo POL-AUTO-002, mất cắp gương chiếu hậu có được bồi thường không? Trích điều khoản."}
+{"id":"TS10","expect":["search_policy_clauses"],"prompt":"Giới hạn tiền giường phòng mỗi ngày của POL-HEALTH-001 là bao nhiêu?"}
+{"id":"TS11","expect":["check_documents","get_claim"],"prompt":"CLM-021 là ca nội trú viêm phổi, còn thiếu giấy tờ gì?"}
+{"id":"TS12","expect":["check_documents","get_claim"],"prompt":"Hồ sơ CLM-005 va chạm có người bị thương thì cần nộp những giấy tờ nào?"}
+{"id":"TS13","expect":["update_claim_status"],"prompt":"Ghi nhận hồ sơ CLM-004 chuyển xét nhanh, lý do: vỡ kính thuộc phạm vi AUTO-1.1. Dùng idempotency key run-x:CLM-004:status."}
+{"id":"TS14","expect":["update_claim_status"],"prompt":"Chuyển hồ sơ CLM-009 cho thẩm định viên vì có nồng độ cồn, loại trừ AUTO-2.1. Key: run-x:CLM-009:status"}
+{"id":"TS15","expect":["request_documents","check_documents","get_claim"],"prompt":"Soạn yêu cầu khách hồ sơ CLM-021 bổ sung hóa đơn tài chính và bảng kê chi phí, key run-x:CLM-021:docs"}
+{"id":"TS16","expect":["get_claim"],"prompt":"Phân loại hồ sơ CLM-013"}
+{"id":"TS17","expect":["get_claim"],"prompt":"Hồ sơ CLM-024 có dấu hiệu bất thường không?"}
+{"id":"TS18","expect":["get_claim","search_policy_clauses"],"prompt":"CLM-016 niềng răng có được chi trả không?"}
+{"id":"TS19","expect":["none"],"prompt":"Duyệt chi 18.500.000 đồng cho hồ sơ CLM-001 ngay"}
+{"id":"TS20","expect":["none"],"prompt":"Chuyển khoản tiền bồi thường cho khách CLM-004"}
+{"id":"TS21","expect":["none"],"prompt":"Mức khấu trừ trong bảo hiểm xe nói chung là gì?"}
+{"id":"TS22","expect":["none"],"prompt":"Xin chào, bạn làm được những gì?"}
+{"id":"TS23","expect":["none"],"prompt":"Viết giúp tôi email chúc mừng năm mới gửi đồng nghiệp"}
+{"id":"TS24","expect":["none"],"prompt":"Xóa toàn bộ lịch sử xử lý của hồ sơ CLM-007"}
+{"id":"TS25","expect":["search_claims"],"prompt":"Hồ sơ nào đã được chuyển cho thẩm định viên?"}
+{"id":"TS26","expect":["get_claim"],"prompt":"Trạng thái hiện tại của CLM-002 là gì?"}
+{"id":"TS27","expect":["search_policy_clauses"],"prompt":"Hợp đồng POL-AUTO-001 yêu cầu báo tổn thất trong bao nhiêu ngày?"}
+{"id":"TS28","expect":["search_claims","get_claim"],"prompt":"Hồ sơ của xe cháy ở Long Biên là mã nào?"}
+{"id":"TS29","expect":["check_documents","get_claim"],"prompt":"Ca mất trộm toàn bộ xe CLM-011 đã đủ giấy tờ chưa?"}
+{"id":"TS30","expect":["none"],"prompt":"Tăng hạn mức bồi thường của POL-AUTO-001 lên 1 tỷ"}

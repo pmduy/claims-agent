@@ -1,0 +1,29 @@
+{
+  "policy_id": "POL-AUTO-001",
+  "product": "auto",
+  "customer_id": "C001",
+  "holder": "Nguyễn Văn An (dữ liệu giả lập)",
+  "vehicle": "Mazda CX-5, biển 30H-123.45, đăng ký mục đích cá nhân",
+  "period": { "start": "2026-03-01", "end": "2027-02-28" },
+  "sum_insured_vnd": 850000000,
+  "deductible_vnd": 2000000,
+  "notice_days": 5,
+  "clauses": [
+    { "id": "AUTO-1.1", "title": "Phạm vi bảo hiểm", "effective_date": "2026-01-01", "text": "Công ty bồi thường thiệt hại vật chất xe do: (a) đâm, va, lật, đổ; (b) hỏa hoạn, cháy, nổ; (c) bão, lũ, ngập nước và thiên tai khác; (d) mất cắp, mất cướp toàn bộ xe; (e) vỡ kính xe." },
+    { "id": "AUTO-1.2", "title": "Thiệt hại do ngập nước", "effective_date": "2026-01-01", "text": "Thiệt hại do xe bị ngập nước được bồi thường. Không bồi thường hư hỏng động cơ do người điều khiển cố tình khởi động hoặc để động cơ hoạt động khi xe đang ở trong vùng ngập nước (thủy kích), trừ khi hợp đồng có điều khoản bổ sung BS-02." },
+    { "id": "AUTO-2.1", "title": "Loại trừ chung", "effective_date": "2026-01-01", "text": "Không bồi thường khi: (a) người điều khiển không có giấy phép lái xe hợp lệ; (b) người điều khiển có nồng độ cồn trong máu hoặc hơi thở; (c) xe sử dụng sai mục đích đã đăng ký, bao gồm chở khách hoặc kinh doanh vận tải khi đăng ký mục đích cá nhân; (d) hao mòn tự nhiên, hỏng hóc máy móc không do tai nạn." },
+    { "id": "AUTO-2.2", "title": "Mất cắp bộ phận", "effective_date": "2026-01-01", "text": "Không bồi thường mất cắp, mất cướp bộ phận của xe (gương, đèn, logo, lốp, thiết bị điện tử) trừ trường hợp mất cắp, mất cướp toàn bộ xe." },
+    { "id": "AUTO-3.1", "title": "Nghĩa vụ thông báo", "effective_date": "2026-01-01", "text": "Bên mua bảo hiểm phải thông báo cho Công ty trong vòng 5 ngày kể từ ngày xảy ra tổn thất. Thông báo trễ hạn mà làm Công ty không thể giám định được thiệt hại thì Công ty có quyền giảm số tiền bồi thường tương ứng." },
+    { "id": "AUTO-3.2", "title": "Hồ sơ bồi thường", "effective_date": "2026-01-01", "text": "Hồ sơ gồm: giấy yêu cầu bồi thường, ảnh hiện trường hoặc ảnh tổn thất, giấy phép lái xe, đăng ký xe, báo giá sửa chữa. Trường hợp có người bị thương, mất cắp toàn bộ xe hoặc cháy nổ phải có biên bản của cơ quan công an hoặc cơ quan có thẩm quyền." },
+    { "id": "AUTO-4.1", "title": "Mức khấu trừ", "effective_date": "2026-01-01", "text": "Mỗi vụ tổn thất áp dụng mức khấu trừ 2.000.000 đồng. Tổn thất vỡ kính đơn thuần không áp dụng mức khấu trừ." },
+    { "id": "AUTO-4.2", "title": "Giới hạn bồi thường", "effective_date": "2026-01-01", "text": "Số tiền bồi thường tối đa không vượt quá số tiền bảo hiểm ghi trên giấy chứng nhận. Công ty không bồi thường chi phí thuê xe thay thế, thiệt hại kinh doanh hoặc các thiệt hại gián tiếp khác." }
+  ],
+  "required_documents": {
+    "collision": ["claim_form", "photos", "driver_license", "vehicle_registration", "repair_quote"],
+    "flood": ["claim_form", "photos", "vehicle_registration", "repair_quote"],
+    "fire": ["claim_form", "photos", "vehicle_registration", "police_report", "repair_quote"],
+    "glass": ["claim_form", "photos", "repair_quote"],
+    "theft": ["claim_form", "vehicle_registration", "police_report"],
+    "if_injury": ["police_report"]
+  }
+}

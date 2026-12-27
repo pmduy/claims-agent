@@ -1,0 +1,29 @@
+{
+  "name": "claims-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Insurance claims intake, coverage check and fraud triage — AI training project (L2c → L3a)",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/",
+    "triage": "node src/cli/triage.mjs",
+    "eval:p02": "node evals/p02-fewshot/run.mjs",
+    "eval:p03": "node evals/p03-injection/run.mjs",
+    "eval:p09": "node evals/p09-effort/run.mjs",
+    "eval:s01": "node evals/s01-validate/validate.mjs",
+    "eval:s03": "node evals/s03-outcome/run.mjs",
+    "eval:s04": "node evals/s04-trigger/run.mjs",
+    "mcp": "node src/mcp/stdio.mjs",
+    "agent": "node src/cli/agent.mjs",
+    "eval:t03": "node evals/t03-denied/run.mjs",
+    "eval:t04": "node evals/t04-tool-selection/run.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  }
+}

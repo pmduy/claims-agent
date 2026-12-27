@@ -1,0 +1,43 @@
+# DoD map — evidence per item
+
+Status: **✅ verified offline** (runs now, no API) · **🔑 needs credential** (runner written; run after `ant auth login`) · **📝 manual** (record from a real session)
+
+## G1 Prompting
+
+| Item | Evidence | Status |
+|---|---|---|
+| P01 instructions / context / data separated with XML tags, explicit output contract | `prompts/claim-extract/1.0.0.md`, `prompts/coverage-decision/1.0.0.md`; contracts in `src/lib/schema.mjs` | ✅ |
+| P02 diverse few-shot set, improvement on unchanged holdout | `prompts/claim-extract/examples.jsonl` (5 cases: complete, outpatient, vague, injection, two amounts); `evals/datasets/HOLDOUT.lock`; `npm run eval:p02` | 🔑 |
+| P03 injection test matrix, which controls are code-enforced | `evals/p03-injection/matrix.jsonl` (10 vectors), `npm run eval:p03` (C1–C5 code controls), `--live` for model behaviour | ✅ offline · 🔑 live |
+| Schema validation before downstream use | `src/lib/llm.mjs` (zod `safeParse` after structured output); `checkExtraction` before routing | ✅ |
+| PE02/03/14 order stable → variable, long docs first, question last | System = role + instructions + examples (cached); user = clauses/policy first, claim, question last | ✅ |
+| PE01/04 reader, purpose, length, missing-data value, reasons, no shouted rules | Both templates: reader stated, `unknown` / `insufficient_evidence`, each rule has a "lý do" | ✅ |
+| PE12 structured outputs + escape hatch + code checks ranges/rules | `output_config.format`; `cannot_extract` / `insufficient_evidence`; `src/lib/rules.mjs` | ✅ |
+| PE14/16 hallucination layers + abstention rate | quote-first evidence checked verbatim (`quote_not_in_source`, `quote_not_in_clause`); `insufficient_evidence` exact wording; abstention reported in eval results | ✅ code · 🔑 rate |
+| PE07/08 effort sweep per route | `npm run eval:p09` → choose effort, record in `docs/DECISIONS.md` | 🔑 |
+| PE18 versioned templates, strict render, escaped vars, id/version/hash logged | `src/lib/render.mjs`, `test/render.test.mjs`, `logs/llm-calls.jsonl` | ✅ |
+
+## G2 Skill — `.claude/skills/claims-triage`
+
+| Item | Evidence | Status |
+|---|---|---|
+| S01 spec-valid folder | `npm run eval:s01` — PASS, description 601/1024 | ✅ |
+| S02 three-tier loading, SKILL.md small | SKILL.md 54 lines; `evals/s02-loading/TRACE.md` | ✅ size · 📝 trace |
+| S03/S04 trigger tests + beats no-skill baseline | `evals/s04-trigger/prompts.jsonl` (26 labelled: 13 should, 13 should-not incl. near-misses and a "duyệt chi" request); `evals/s03-outcome/run.mjs` | 🔑 |
+| S05 permission scope + degree of freedom per script | Table in SKILL.md; `check_triage.mjs` refuses paths outside `out/triage/` | ✅ |
+| S06 default workflow + bounded feedback loop | SKILL.md steps 1–6, 2 fix rounds then `--give-up`; `evals/s06-loop/RUN-LOG.md` (one case stops at the limit) | ✅ |
+| S07 owner, version, changelog, release evaluation | front matter `metadata.owner/version`; `CHANGELOG.md` | ✅ · add S03/S04 numbers after running |
+
+## G3 Tool Calling, MCP
+
+| Item | Evidence | Status |
+|---|---|---|
+| T01 clear names, descriptions, typed inputs, actionable errors | `src/mcp/server.mjs` (zod enums/ranges, Vietnamese descriptions with when-to-use, errors that say what to do next); `test/mcp.test.mjs` "unknown claim gives an actionable error" | ✅ |
+| T02 configure an MCP server; host / client / server, transports, primitives | `.mcp.json`, `src/mcp/stdio.mjs`, `docs/MCP.md`; tools + resources (`claim://`, `policy://`) + prompt `triage-claim`; stdio test in `test/tool-loop.test.mjs` | ✅ · 📝 screenshot of `/mcp` in Claude Code |
+| T03 threat model + denied unauthorised call | `docs/THREAT-MODEL.md` (10 threats); `evals/t03-denied/RUN-LOG.md` (4 denials on the real stdio server); `.claude/settings.json` deny rule | ✅ |
+| Tool-selection accuracy on a labelled set | `evals/t04-tool-selection/cases.jsonl` (30 cases incl. 7 "no tool"); `npm run eval:t04 -- --trials 3` | 🔑 |
+| AG03 tool_result per id, parallel results together, is_error actionable | `src/agent/tool-loop.mjs`; `test/tool-loop.test.mjs` checks 4 parallel results in one message, ids in order, is_error on failures | ✅ |
+| AG04/PE11 one tool per intent, pagination/truncation, idempotency key on every write, only needed tools | `search_claims` cursor, 1,500-char truncation, `idempotency_key` on both writes (replay vs conflict tested), per-role tool lists | ✅ |
+| PE11 tool_choice auto + strict tools | `tool_choice: { type: "auto" }`, `strict: true` from `toClaudeTools()`; test asserts both | ✅ code · 🔑 live run |
+
+Module rule (Skill): trigger precision/recall ≥ team threshold on ≥ 20 labelled prompts, beats baseline, scripts and permissions reviewed by a teammate → open a PR and ask a teammate to review.

@@ -1,0 +1,6 @@
+[
+  { "name": "policy-quote", "description": "Tư vấn sản phẩm và tính phí bảo hiểm xe và sức khỏe: so sánh gói, báo giá phí mua mới hoặc tái tục, giải thích quyền lợi khi khách đang cân nhắc mua hay mua thêm điều khoản bổ sung." },
+  { "name": "insurance-faq", "description": "Giải thích thuật ngữ và quy định bảo hiểm cho khách hàng hoặc nhân viên mới: mức khấu trừ, thời gian chờ, loại trừ, quy định pháp luật về kinh doanh bảo hiểm. Không xử lý hồ sơ cụ thể." },
+  { "name": "interview-answer", "description": "Soạn câu trả lời phỏng vấn theo cấu trúc STAR cho một vị trí công việc, có kiểm tra độ dài và không bịa kinh nghiệm." },
+  { "name": "claims-reporting", "description": "Tổng hợp số liệu hồ sơ bồi thường: thống kê theo tháng, sản phẩm, tuyến xử lý; vẽ biểu đồ và bảng báo cáo định kỳ." }
+]

@@ -1,0 +1,68 @@
+{
+  "policy_id": "POL-HEALTH-002",
+  "product": "health",
+  "customer_id": "C004",
+  "holder": "Phạm Quốc Dũng (dữ liệu giả lập)",
+  "period": {
+    "start": "2026-11-20",
+    "end": "2027-11-19"
+  },
+  "sum_insured_vnd": 200000000,
+  "deductible_vnd": 0,
+  "waiting_days_illness": 30,
+  "notice_days": 30,
+  "clauses": [
+    {
+      "id": "HLT-1.1",
+      "title": "Phạm vi bảo hiểm",
+      "effective_date": "2026-01-01",
+      "text": "Công ty chi trả chi phí y tế hợp lý cho: (a) điều trị nội trú do ốm bệnh hoặc tai nạn; (b) phẫu thuật; (c) điều trị ngoại trú theo chỉ định của bác sĩ, tối đa 10.000.000 đồng mỗi năm."
+    },
+    {
+      "id": "HLT-1.2",
+      "title": "Thời gian chờ",
+      "effective_date": "2026-01-01",
+      "text": "Thời gian chờ là 30 ngày kể từ ngày bắt đầu hiệu lực đối với ốm bệnh thông thường và 365 ngày đối với bệnh có sẵn. Không áp dụng thời gian chờ đối với điều trị do tai nạn."
+    },
+    {
+      "id": "HLT-2.1",
+      "title": "Loại trừ",
+      "effective_date": "2026-01-01",
+      "text": "Không chi trả cho: (a) phẫu thuật và điều trị thẩm mỹ; (b) điều trị răng, chỉnh nha, niềng răng, trừ điều trị răng do tai nạn; (c) thực phẩm chức năng, vitamin, thuốc bổ không theo chỉ định điều trị của bác sĩ; (d) điều trị không theo chỉ định của bác sĩ."
+    },
+    {
+      "id": "HLT-3.1",
+      "title": "Thời hạn yêu cầu",
+      "effective_date": "2026-01-01",
+      "text": "Người được bảo hiểm gửi yêu cầu bồi thường trong vòng 30 ngày kể từ ngày kết thúc điều trị."
+    },
+    {
+      "id": "HLT-3.2",
+      "title": "Hồ sơ bồi thường",
+      "effective_date": "2026-01-01",
+      "text": "Hồ sơ gồm: giấy yêu cầu bồi thường; giấy ra viện (điều trị nội trú) hoặc đơn thuốc (điều trị ngoại trú); hóa đơn tài chính; bảng kê chi phí điều trị (nội trú). Trường hợp tai nạn bổ sung bản tường trình tai nạn."
+    },
+    {
+      "id": "HLT-4.1",
+      "title": "Giới hạn chi trả",
+      "effective_date": "2026-01-01",
+      "text": "Tổng số tiền chi trả tối đa 200.000.000 đồng mỗi năm hợp đồng; tiền giường, phòng tối đa 2.000.000 đồng mỗi ngày."
+    }
+  ],
+  "required_documents": {
+    "inpatient": [
+      "claim_form",
+      "discharge_paper",
+      "invoice",
+      "itemized_bill"
+    ],
+    "outpatient": [
+      "claim_form",
+      "invoice",
+      "prescription"
+    ],
+    "if_accident": [
+      "accident_report"
+    ]
+  }
+}

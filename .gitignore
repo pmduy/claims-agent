@@ -1,0 +1,6 @@
+node_modules/
+logs/
+out/
+.env
+evals/**/results/*.json
+state/

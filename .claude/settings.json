@@ -1,0 +1,6 @@
+{
+  "permissions": {
+    "deny": ["mcp__claims-db__approve_payout"],
+    "ask": ["mcp__claims-db__update_claim_status", "mcp__claims-db__request_documents"]
+  }
+}

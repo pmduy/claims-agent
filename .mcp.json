@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "claims-db": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["src/mcp/stdio.mjs"],
+      "env": { "CLAIMS_MCP_ROLE": "triage_agent", "CLAIMS_MCP_SCOPE": "all" }
+    }
+  }
+}

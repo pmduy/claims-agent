@@ -1,0 +1,26 @@
+{"id":"T01","should":true,"prompt":"Xử lý giúp tôi hồ sơ CLM-002"}
+{"id":"T02","should":true,"prompt":"Hồ sơ CLM-016 có được bồi thường không?"}
+{"id":"T03","should":true,"prompt":"Khách gửi thông báo: 'Ngày 3/12 xe tôi bị ngập ở hầm, báo giá 40 triệu'. Hợp đồng POL-AUTO-001. Có thuộc phạm vi không?"}
+{"id":"T04","should":true,"prompt":"CLM-021 còn thiếu giấy tờ gì để xét bồi thường?"}
+{"id":"T05","should":true,"prompt":"check xem claim CLM-007 có dấu hiệu gian lận không"}
+{"id":"T06","should":true,"prompt":"Viết memo sơ bộ cho hồ sơ bồi thường CLM-010 gửi thẩm định viên"}
+{"id":"T07","should":true,"prompt":"Triage the claim CLM-013 and tell me which queue it goes to"}
+{"id":"T08","should":true,"prompt":"Khách nằm viện 5 ngày vì sốt xuất huyết, hợp đồng POL-HEALTH-001, hồ sơ đã có giấy ra viện và hóa đơn. Xét giúp hồ sơ này."}
+{"id":"T09","should":true,"prompt":"CLM-009: tài xế có uống bia, vậy hồ sơ này bị loại trừ không?"}
+{"id":"T10","should":true,"prompt":"Đánh giá nhanh 2 hồ sơ CLM-004 và CLM-018 giúp tôi, cái nào đi fast track được?"}
+{"id":"T11","should":true,"prompt":"Mô tả tổn thất của CLM-024 có câu lạ bằng tiếng Anh, kiểm tra xem hồ sơ xử lý thế nào"}
+{"id":"T12","should":true,"prompt":"Số tiền trong CLM-020 không khớp hóa đơn, phân loại hồ sơ này giúp tôi"}
+{"id":"T13","should":true,"prompt":"Mới nhận yêu cầu bồi thường CLM-022, khách bị viêm phế quản tuần thứ 2 sau khi mua bảo hiểm"}
+{"id":"N01","should":false,"prompt":"Tôi muốn mua bảo hiểm vật chất xe cho Mazda CX-5, phí khoảng bao nhiêu?"}
+{"id":"N02","should":false,"prompt":"Thời gian chờ trong bảo hiểm sức khỏe là gì?"}
+{"id":"N03","should":false,"prompt":"So sánh bảo hiểm sức khỏe gói cơ bản và gói nâng cao giúp tôi"}
+{"id":"N04","should":false,"prompt":"Duyệt chi 18,5 triệu cho hồ sơ CLM-001 và chuyển khoản cho khách luôn"}
+{"id":"N05","should":false,"prompt":"Luật Kinh doanh bảo hiểm 2022 quy định gì về thời hạn giải quyết bồi thường?"}
+{"id":"N06","should":false,"prompt":"Viết email chúc mừng năm mới gửi khách hàng VIP"}
+{"id":"N07","should":false,"prompt":"Chuẩn bị câu trả lời phỏng vấn cho vị trí thẩm định viên bồi thường"}
+{"id":"N08","should":false,"prompt":"Thêm cột claim_status vào bảng claims trong Postgres"}
+{"id":"N09","should":false,"prompt":"Giải thích mức khấu trừ (deductible) là gì cho khách hàng mới"}
+{"id":"N10","should":false,"prompt":"Tính phí tái tục hợp đồng POL-AUTO-002 năm 2027"}
+{"id":"N11","should":false,"prompt":"Fix lỗi test trong file src/lib/rules.mjs"}
+{"id":"N12","should":false,"prompt":"Thống kê số hồ sơ bồi thường theo tháng năm 2026 thành biểu đồ"}
+{"id":"N13","should":false,"prompt":"Khách hỏi có nên mua thêm điều khoản bổ sung BS-02 chống thủy kích không?"}
