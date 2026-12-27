@@ -114,3 +114,22 @@ test("resources and prompts are exposed", async () => {
   const pr = await triage.getPrompt({ name: "triage-claim", arguments: { claim_id: "CLM-002" } });
   assert.match(pr.messages[0].content.text, /CLM-002/);
 });
+
+test("Streamable HTTP: token required, role comes from the token, run log passes with no leak", async () => {
+  const { startHttpServer, parseTokens } = await import("../src/mcp/http.mjs");
+  const { connectClaimsDb } = await import("../src/agent/mcp-bridge.mjs");
+  const token = "t".repeat(16) + "auditor-token";
+  const http = await startHttpServer({ port: 0, tokens: parseTokens(`${token}:auditor:all`) });
+  try {
+    await assert.rejects(connectClaimsDb({ transport: "http", url: http.url }));
+    const db = await connectClaimsDb({ transport: "http", url: http.url, token, headers: { "X-Role": "adjuster" } });
+    assert.ok(!db.mcpTools.some((t) => t.name === "approve_payout" || t.name === "update_claim_status"));
+    await db.close();
+  } finally {
+    await http.close();
+  }
+  assert.throws(() => parseTokens("short:auditor"));
+  const { spawnSync } = await import("node:child_process");
+  assert.equal(spawnSync("node", ["evals/t03-denied/run.mjs"], { encoding: "utf8" }).status, 0);
+  assert.equal(spawnSync("node", ["evals/t02-mcp/demo.mjs"], { encoding: "utf8" }).status, 0);
+});

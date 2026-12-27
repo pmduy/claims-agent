@@ -15,9 +15,14 @@ The model never talks to the server directly: it emits `tool_use`, the host chec
 | Transport | Used here | When |
 |---|---|---|
 | **stdio** | `src/mcp/stdio.mjs`; host spawns it as a child process | Local tools; no network port; the process inherits the host's env (role/scope). stdout is the protocol, so logs go to stderr |
-| **Streamable HTTP** | not yet (week 3, W04) | Remote/shared server: one HTTP endpoint, optional SSE streaming, needs auth (OAuth bearer tokens per user) |
+| **Streamable HTTP** | `src/mcp/http.mjs`; `POST /mcp` on 127.0.0.1, stateless, bearer token → role decided by the server | Remote/shared server used by many hosts or users: one HTTP endpoint, optional SSE streaming, must authenticate every request (here a static token; in production OAuth per user) |
 | In-memory | tests and evals | Same protocol without a process, for fast deterministic tests |
 | HTTP+SSE (old) | no | Deprecated; only for old clients |
+
+### stdio or Streamable HTTP?
+
+- **stdio** when the server runs on the same machine as the host and serves one user: Claude Code spawning `claims-db` from `.mcp.json`. No port, no network auth; the operator sets role/scope in the env; the server dies with the host.
+- **Streamable HTTP** when several hosts or users share one server, or it runs elsewhere (a claims back office service). It needs authentication on every request, TLS outside localhost, and the server — not the client — decides the role from the credential. Here: `CLAIMS_MCP_TOKENS="<token>:triage_agent:auto"`; an `X-Role` header from the client is ignored.
 
 ## Primitives
 
@@ -41,6 +46,7 @@ The model never talks to the server directly: it emits `tool_use`, the host chec
 ```bash
 npm run eval:t01                      # schema lint + error catalog → evals/t01-tool-design/*.md
 npm run docs:tools                    # regenerate docs/TOOLS.md from tools/list
+npm run eval:t02                      # client over stdio + HTTP, all three primitives → evals/t02-mcp/CLIENT-LOG.md
 npm run eval:t03                      # denied calls against the real stdio server → evals/t03-denied/RUN-LOG.md
 npm run agent -- CLM-002              # tool loop; writes are denied unless --approve-writes
 npm run eval:t04 -- --trials 3        # tool-selection accuracy (needs a Claude credential)
