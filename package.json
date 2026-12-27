@@ -19,7 +19,12 @@
     "mcp": "node src/mcp/stdio.mjs",
     "agent": "node src/cli/agent.mjs",
     "eval:t03": "node evals/t03-denied/run.mjs",
-    "eval:t04": "node evals/t04-tool-selection/run.mjs"
+    "eval:t04": "node evals/t04-tool-selection/run.mjs",
+    "eval:t01": "node evals/t01-tool-design/lint.mjs && node evals/t01-tool-design/errors.mjs",
+    "docs:tools": "node evals/t01-tool-design/gen-docs.mjs",
+    "eval:offline": "node evals/offline/run.mjs",
+    "eval:manual": "node evals/manual/make-sheets.mjs",
+    "eval:manual:score": "node evals/manual/score-sheets.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

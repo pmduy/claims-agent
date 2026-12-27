@@ -2,6 +2,10 @@
 
 Status: **✅ verified offline** (runs now, no API) · **🔑 needs credential** (runner written; run after `ant auth login`) · **📝 manual** (record from a real session)
 
+## Running without an API key
+
+See `docs/NO-API.md`. Offline provider: `npm run eval:offline` (labelled route 100% upper bound, fresh 50%, 0 unsafe fast-tracks). Items marked 🔑 can be done by hand in Claude Code where noted (S04, T04 via `evals/manual/`); P02, P09, S03 still need the Claude API.
+
 ## G1 Prompting
 
 | Item | Evidence | Status |
@@ -32,7 +36,7 @@ Status: **✅ verified offline** (runs now, no API) · **🔑 needs credential**
 
 | Item | Evidence | Status |
 |---|---|---|
-| T01 clear names, descriptions, typed inputs, actionable errors | `src/mcp/server.mjs` (zod enums/ranges, Vietnamese descriptions with when-to-use, errors that say what to do next); `test/mcp.test.mjs` "unknown claim gives an actionable error" | ✅ |
+| T01 clear names, descriptions, typed inputs, actionable errors | `npm run eval:t01`: schema lint 119/119 checks on 7 tools (`evals/t01-tool-design/LINT.md`; first run found 16 gaps → `LINT-before.md`); error catalog 18/18 paths actionable (`ERRORS.md`); generated reference `docs/TOOLS.md`; before/after selection accuracy `npm run eval:t04 -- --tools naive` vs designed | ✅ · 🔑 before/after accuracy |
 | T02 configure an MCP server; host / client / server, transports, primitives | `.mcp.json`, `src/mcp/stdio.mjs`, `docs/MCP.md`; tools + resources (`claim://`, `policy://`) + prompt `triage-claim`; stdio test in `test/tool-loop.test.mjs` | ✅ · 📝 screenshot of `/mcp` in Claude Code |
 | T03 threat model + denied unauthorised call | `docs/THREAT-MODEL.md` (10 threats); `evals/t03-denied/RUN-LOG.md` (4 denials on the real stdio server); `.claude/settings.json` deny rule | ✅ |
 | Tool-selection accuracy on a labelled set | `evals/t04-tool-selection/cases.jsonl` (30 cases incl. 7 "no tool"); `npm run eval:t04 -- --trials 3` | 🔑 |

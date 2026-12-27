@@ -39,9 +39,12 @@ The model never talks to the server directly: it emits `tool_use`, the host chec
 ## Try it
 
 ```bash
+npm run eval:t01                      # schema lint + error catalog → evals/t01-tool-design/*.md
+npm run docs:tools                    # regenerate docs/TOOLS.md from tools/list
 npm run eval:t03                      # denied calls against the real stdio server → evals/t03-denied/RUN-LOG.md
 npm run agent -- CLM-002              # tool loop; writes are denied unless --approve-writes
 npm run eval:t04 -- --trials 3        # tool-selection accuracy (needs a Claude credential)
+npm run eval:t04 -- --tools naive     # same cases with a poorly designed tool set, for comparison
 ```
 
 In Claude Code: open this folder, approve the `claims-db` server, then run `/mcp` to see it and ask "Phân loại hồ sơ CLM-002".

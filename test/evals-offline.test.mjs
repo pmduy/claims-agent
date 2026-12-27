@@ -9,3 +9,5 @@ test("holdout is locked", async () => {
   const { assertHoldoutLocked } = await import("../evals/lib/common.mjs");
   assert.doesNotThrow(assertHoldoutLocked);
 });
+test("T01 tool schema lint passes", () => assert.equal(run("evals/t01-tool-design/lint.mjs").status, 0));
+test("T01 every error path is actionable", () => assert.equal(run("evals/t01-tool-design/errors.mjs").status, 0));

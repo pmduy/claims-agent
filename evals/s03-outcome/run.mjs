@@ -37,7 +37,7 @@ async function baseline(claim) {
 const gold = loadGold();
 const rows = await mapLimit(gold, 3, async (g) => {
   const claim = getClaim(g.claim_id);
-  const [s, b] = await Promise.all([triageClaim(g.claim_id), baseline(claim)]);
+  const [s, b] = await Promise.all([triageClaim(g.claim_id, { provider: "claude", fallback: false }), baseline(claim)]);
   const ids = new Set(loadPolicy(claim.policy_id).clauses.map((c) => c.id));
   return {
     claim_id: g.claim_id, gold_route: g.outcome.route,

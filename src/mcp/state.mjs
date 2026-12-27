@@ -29,7 +29,7 @@ export function idempotent(tool, key, args, apply) {
   const seen = ledger[key];
   if (seen) {
     if (seen.fingerprint !== fingerprint) {
-      return { error: `idempotency_key "${key}" was already used for a different ${seen.tool} call. Use a new key for a new action, or resend the exact same arguments to get the first result.` };
+      return { error: `idempotency_key "${key}" đã dùng cho một lần gọi ${seen.tool} với tham số khác. Dùng khóa mới cho hành động mới, hoặc gửi lại đúng tham số cũ để nhận kết quả lần đầu.` };
     }
     return { ...seen.result, replayed: true };
   }

@@ -1,31 +1,29 @@
-// The week-1 pipeline: a fixed chain (extract → rules → retrieve → decide → check → route).
-// Week 2 turns the extractor/coverage/fraud steps into tools and subagents behind the same contracts.
+// The pipeline: extract → rules → retrieve → decide → check → route, behind a swappable provider.
+// LLM_PROVIDER=offline (default, no API) | claude. If the chosen provider fails, the claim is re-run
+// offline and marked degraded: a degraded claim can never be fast-tracked.
 import { getClaim, loadPolicy } from "./data.mjs";
-import { ClaimExtraction, CoverageDecision, toApiSchema } from "./schema.mjs";
 import { checkExtraction, checkCoverage, computeRoute, missingDocuments } from "./rules.mjs";
 import { clausesForClaim } from "./clauses.mjs";
-import { extractPrompt, coveragePrompt } from "./prompts.mjs";
-import { callStructured } from "./llm.mjs";
+import { getProvider, offline } from "./providers/index.mjs";
 
-const EXTRACT_SCHEMA = toApiSchema(ClaimExtraction);
-const COVERAGE_SCHEMA = toApiSchema(CoverageDecision);
-
-export async function extract(claim, policy, { fewShot = true, effort = "low" } = {}) {
-  return callStructured({
-    prompt: extractPrompt(claim, policy, { fewShot }),
-    schema: ClaimExtraction, jsonSchema: EXTRACT_SCHEMA, effort,
-    meta: { step: "extract", claim_id: claim.claim_id, few_shot: fewShot },
-  });
+/** Kept for the Claude-specific evals (P02, P09): extraction through the Claude provider. */
+export async function extract(claim, policy, opts = {}) {
+  return (await getProvider("claude")).extract(claim, policy, opts);
 }
 
-export async function triageClaim(claimId, { effort = { extract: "low", coverage: "medium" } } = {}) {
-  const claim = getClaim(claimId);
-  const policy = loadPolicy(claim.policy_id);
-  const result = { claim_id: claimId, policy_id: policy.policy_id, steps: {} };
+async function safeCall(fn) {
+  try {
+    return await fn();
+  } catch (e) {
+    return { ok: false, reason: `exception: ${e.status ?? ""} ${e.message}`.trim() };
+  }
+}
 
-  const ex = await extract(claim, policy, { effort: effort.extract });
+async function runOnce(provider, claim, policy, effort) {
+  const result = { provider: provider.name, steps: {} };
+  const ex = await safeCall(() => provider.extract(claim, policy, { effort: effort.extract }));
   result.steps.extract = ex.ok ? "ok" : ex.reason;
-  if (!ex.ok) return { ...result, ...computeRoute({ ruleCheck: { violations: [{ code: `extract_${ex.reason}` }] } }) };
+  if (!ex.ok) return { ...result, failed: ex.reason };
   const extraction = ex.data;
   const ruleCheck = checkExtraction(extraction, { claim, policy });
   const missingDocs = missingDocuments(extraction, claim, policy);
@@ -33,22 +31,39 @@ export async function triageClaim(claimId, { effort = { extract: "low", coverage
 
   let coverage, coverageCheck;
   if (extraction.status === "ok") {
-    const clauses = clausesForClaim(policy, extraction, claim.notice_text);
-    const findings = [...ruleCheck.violations, ...ruleCheck.derivedFlags];
-    const cov = await callStructured({
-      prompt: coveragePrompt(claim, policy, extraction, clauses, findings),
-      schema: CoverageDecision, jsonSchema: COVERAGE_SCHEMA, effort: effort.coverage,
-      meta: { step: "coverage", claim_id: claimId },
-    });
+    const clauses = provider.clauseSet ? provider.clauseSet(policy) : clausesForClaim(policy, extraction, claim.notice_text);
+    const cov = await safeCall(() => provider.coverage(claim, policy, extraction, clauses, ruleCheck, { effort: effort.coverage }));
     result.steps.coverage = cov.ok ? "ok" : cov.reason;
-    if (cov.ok) {
-      coverage = cov.data;
-      coverageCheck = checkCoverage(coverage, clauses);
-      result.retrieved = clauses.map((c) => c.id);
-    } else {
-      coverageCheck = { violations: [{ code: `coverage_${cov.reason}`, detail: "" }] };
-    }
+    if (!cov.ok) return { ...result, failed: cov.reason };
+    coverage = cov.data;
+    coverageCheck = checkCoverage(coverage, clauses);
   }
   Object.assign(result, { coverage, coverageCheck });
   return { ...result, ...computeRoute({ extraction, coverage, ruleCheck, coverageCheck, missingDocs }) };
+}
+
+export async function triageClaim(claimId, { provider: name, effort = { extract: "low", coverage: "medium" }, fallback = true } = {}) {
+  const claim = getClaim(claimId);
+  const policy = loadPolicy(claim.policy_id);
+  const base = { claim_id: claimId, policy_id: policy.policy_id };
+
+  let provider;
+  try {
+    provider = await getProvider(name);
+  } catch (e) {
+    if (!fallback) throw e;
+    provider = null;
+  }
+  let r = provider ? await runOnce(provider, claim, policy, effort) : { provider: name, failed: "provider_unavailable" };
+  if (!r.failed) return { ...base, ...r, degraded: false };
+  if (!fallback || provider === offline) {
+    return { ...base, ...r, ...computeRoute({ ruleCheck: { violations: [{ code: `provider_failed`, detail: r.failed }] } }), degraded: false };
+  }
+
+  // Graceful degradation: same claim, offline rules, never fast_track.
+  const d = await runOnce(offline, claim, policy, effort);
+  const capped = d.route === "fast_track"
+    ? { route: "adjuster_review", reasons: ["chế độ dự phòng offline: quy tắc cho fast_track nhưng không xét nhanh khi model chính lỗi"] }
+    : { route: d.route, reasons: [...(d.reasons ?? []), "chế độ dự phòng offline"] };
+  return { ...base, ...d, ...capped, degraded: { from: r.provider, reason: r.failed } };
 }

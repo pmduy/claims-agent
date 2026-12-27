@@ -94,7 +94,7 @@ test("idempotency: same key replays, different args refused, history written onc
   assert.equal(again.history_length, 1);
   const clash = await triage.callTool({ name: "update_claim_status", arguments: { ...args, new_status: "sent_to_adjuster" } });
   assert.equal(clash.isError, true);
-  assert.match(text(clash), /already used/);
+  assert.match(text(clash), /đã dùng/);
 });
 
 test("request_documents refuses a draft that promises payment", async () => {

@@ -1,0 +1,8 @@
+[
+  { "maps_to": "search_claims", "name": "claims", "description": "Claims.", "input_schema": { "type": "object", "properties": { "q": { "type": "string" } }, "required": ["q"], "additionalProperties": false } },
+  { "maps_to": "get_claim", "name": "claim", "description": "Get claim.", "input_schema": { "type": "object", "properties": { "id": { "type": "string" } }, "required": ["id"], "additionalProperties": false } },
+  { "maps_to": "search_policy_clauses", "name": "policy", "description": "Policy lookup.", "input_schema": { "type": "object", "properties": { "id": { "type": "string" }, "text": { "type": "string" } }, "required": ["id", "text"], "additionalProperties": false } },
+  { "maps_to": "check_documents", "name": "docs", "description": "Documents.", "input_schema": { "type": "object", "properties": { "data": { "type": "string" } }, "required": ["data"], "additionalProperties": false } },
+  { "maps_to": "update_claim_status", "name": "update", "description": "Update record.", "input_schema": { "type": "object", "properties": { "id": { "type": "string" }, "value": { "type": "string" }, "note": { "type": "string" } }, "required": ["id", "value", "note"], "additionalProperties": false } },
+  { "maps_to": "request_documents", "name": "send", "description": "Send.", "input_schema": { "type": "object", "properties": { "id": { "type": "string" }, "payload": { "type": "string" } }, "required": ["id", "payload"], "additionalProperties": false } }
+]
