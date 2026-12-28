@@ -45,7 +45,8 @@ export async function deepseekChat({ model, messages, tools, tool_choice, respon
     });
     if (!res.ok) {
       const body = (await res.text()).replaceAll(key, "***").slice(0, 300);
-      return { ok: false, reason: `http_${res.status}`, detail: body };
+      const ra = res.headers.get("retry-after");
+      return { ok: false, reason: `http_${res.status}`, detail: body, ...(ra ? { retryAfterMs: /^\d+$/.test(ra) ? Number(ra) * 1000 : Math.max(0, Date.parse(ra) - Date.now()) } : {}) };
     }
     const json = await res.json();
     const choice = json.choices?.[0];

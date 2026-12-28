@@ -30,7 +30,8 @@
     "demo:t02": "node evals/t02-mcp/web-client.mjs",
     "eval:deepseek": "node --env-file=.env evals/offline/run.mjs --provider deepseek",
     "agent:run": "node --env-file=.env src/cli/run-agent.mjs",
-    "multi:run": "node --env-file=.env src/cli/run-multi.mjs"
+    "multi:run": "node --env-file=.env src/cli/run-multi.mjs",
+    "orch:ask": "node --env-file=.env src/cli/run-orch.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
