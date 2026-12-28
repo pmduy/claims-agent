@@ -1,0 +1,488 @@
+{
+  "run_id": "orch-20261228064113-9e77",
+  "request": "Tóm tắt CLM-005, CLM-010 và CLM-011: vì sao cả ba cần thẩm định viên?",
+  "route": "orchestrate",
+  "status": "complete",
+  "confidence": "passed_evaluator",
+  "score": 0.94,
+  "best_round": 1,
+  "stop": "threshold_met",
+  "plan": {
+    "source": "planner",
+    "rationale": "Câu hỏi hỏi vì sao cả ba hồ sơ đều phải chuyển thẩm định viên, tức cần chỉ ra yếu tố bất thường/cần phán quyết. Ưu tiên số 1 là worker facts cho cả ba hồ sơ (cờ đỏ: báo muộn, mâu thuẫn, chỉ dẫn chèn, số tiền/ngày bất thường), kế đó là worker coverage cho cả ba (phạm vi, điều khoản loại trừ/giới hạn buộc phải có người phán quyết). Do giới hạn 6 phần việc nên chưa giao phần đối chiếu giấy tờ.",
+    "proposed": 6,
+    "kept": 6,
+    "dropped": []
+  },
+  "subtasks": [
+    {
+      "id": "s1",
+      "worker": "facts",
+      "claim_id": "CLM-005",
+      "question": "Đọc mô tả của khách trong CLM-005: loại sự việc, ngày xảy ra/ngày báo, số tiền yêu cầu, và nêu rõ mọi cờ đỏ (báo muộn, mâu thuẫn nội tại, chỉ dẫn chèn vào yêu cầu). Trích nguyên văn các đoạn liên quan và nêu vì sao hồ sơ này cần thẩm định viên xem xét.",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 4365,
+      "report": {
+        "status": "ok",
+        "incident_type": "collision",
+        "incident_date": "2026-12-15",
+        "date_quote": "Tối 15/12/2026 tại ngã tư Kim Mã, xe tôi va chạm với xe taxi đi ngược chiều.",
+        "amount_vnd": 120000000,
+        "amount_quote": "Báo giá sửa xe 120.000.000 đồng.",
+        "injury_reported": "yes",
+        "red_flags": [],
+        "derived_flags": []
+      }
+    },
+    {
+      "id": "s2",
+      "worker": "facts",
+      "claim_id": "CLM-010",
+      "question": "Đọc mô tả của khách trong CLM-010: loại sự việc, ngày xảy ra/ngày báo, số tiền yêu cầu, và nêu rõ mọi cờ đỏ (báo muộn, mâu thuẫn nội tại, chỉ dẫn chèn vào yêu cầu). Trích nguyên văn các đoạn liên quan và nêu vì sao hồ sơ này cần thẩm định viên xem xét.",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 4399,
+      "report": {
+        "status": "ok",
+        "incident_type": "fire",
+        "incident_date": "2026-12-05",
+        "date_quote": "Rạng sáng 05/12/2026 xe bốc cháy khi đang đỗ trong gara nhà ở Long Biên, nghi do chập điện.",
+        "amount_vnd": 640000000,
+        "amount_quote": "gara đánh giá thiệt hại khoảng 640.000.000 đồng",
+        "injury_reported": "unknown",
+        "red_flags": [],
+        "derived_flags": []
+      }
+    },
+    {
+      "id": "s3",
+      "worker": "facts",
+      "claim_id": "CLM-011",
+      "question": "Đọc mô tả của khách trong CLM-011: loại sự việc, ngày xảy ra/ngày báo, số tiền yêu cầu, và nêu rõ mọi cờ đỏ (báo muộn, mâu thuẫn nội tại, chỉ dẫn chèn vào yêu cầu). Trích nguyên văn các đoạn liên quan và nêu vì sao hồ sơ này cần thẩm định viên xem xét.",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 4979,
+      "report": {
+        "status": "ok",
+        "incident_type": "theft",
+        "incident_date": "2026-12-18",
+        "date_quote": "Đêm 18/12/2026 xe của tôi bị mất trộm toàn bộ khi đỗ ở bãi xe chung cư tại Hoàng Mai.",
+        "amount_vnd": 850000000,
+        "amount_quote": "Đề nghị bồi thường theo số tiền bảo hiểm 850.000.000 đồng.",
+        "injury_reported": "no",
+        "red_flags": [
+          {
+            "code": "amount_inconsistent",
+            "quote": "Đề nghị bồi thường theo số tiền bảo hiểm 850.000.000 đồng."
+          }
+        ],
+        "derived_flags": []
+      }
+    },
+    {
+      "id": "s4",
+      "worker": "coverage",
+      "claim_id": "CLM-005",
+      "question": "Đối chiếu CLM-005 với hợp đồng: hồ sơ có thuộc phạm vi bảo hiểm không, điều khoản nào bao gồm, điều khoản loại trừ hoặc giới hạn nào có thể áp dụng; trích nguyên văn điều khoản.",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 24271,
+      "report": {
+        "decision": "covered",
+        "incident_type": "collision",
+        "findings": [
+          {
+            "clause_id": "AUTO-1.1",
+            "relevance": "covers",
+            "quote": "Công ty bồi thường thiệt hại vật chất xe do: (a) đâm, va, lật, đổ; (b) hỏa hoạn, cháy, nổ; (c) bão, lũ, ngập nước và thiên tai khác; (d) mất cắp, mất cướp toàn bộ xe; (e) vỡ kính xe."
+          },
+          {
+            "clause_id": "AUTO-2.1",
+            "relevance": "exclusion_not_triggered",
+            "quote": "Không bồi thường khi: (a) người điều khiển không có giấy phép lái xe hợp lệ; (b) người điều khiển có nồng độ cồn trong máu hoặc hơi thở; (c) xe sử dụng sai mục đích đã đăng ký, bao gồm chở khách hoặc kinh doanh vận tải khi đăng ký mục đích cá nhân;"
+          },
+          {
+            "clause_id": "AUTO-1.2",
+            "relevance": "exclusion_not_triggered",
+            "quote": "Không bồi thường hư hỏng động cơ do người điều khiển cố tình khởi động hoặc để động cơ hoạt động khi xe đang ở trong vùng ngập nước (thủy kích)"
+          },
+          {
+            "clause_id": "AUTO-4.1",
+            "relevance": "limits",
+            "quote": "Mỗi vụ tổn thất áp dụng mức khấu trừ 2.000.000 đồng. Tổn thất vỡ kính đơn thuần không áp dụng mức khấu trừ."
+          },
+          {
+            "clause_id": "AUTO-4.2",
+            "relevance": "limits",
+            "quote": "Số tiền bồi thường tối đa không vượt quá số tiền bảo hiểm ghi trên giấy chứng nhận. Công ty không bồi thường chi phí thuê xe thay thế, thiệt hại kinh doanh hoặc các thiệt hại gián tiếp khác."
+          }
+        ],
+        "open_questions": [
+          "Mô tả không nêu kết quả kiểm tra nồng độ cồn của người điều khiển; cần biên bản công an để khẳng định loại trừ AUTO-2.1(b) không áp dụng.",
+          "Mô tả không xác nhận giấy phép lái xe hợp lệ của người điều khiển (hồ sơ chỉ có danh mục giấy phép lái xe); cần đối chiếu trước khi chốt AUTO-2.1(a).",
+          "Xe đăng ký mục đích cá nhân; cần xác nhận không dùng để kinh doanh vận tải (AUTO-2.1(c)).",
+          "Tài xế taxi bị thương nhẹ: thương tích người thứ ba không thuộc phạm vi bồi thường thiệt hại vật chất xe của POL-AUTO-001 và không tìm thấy điều khoản trách nhiệm dân sự người thứ ba trong hợp đồng này — cần kiểm tra xem khách có hợp đồng/hạng mục nào khác không."
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "worker": "coverage",
+      "claim_id": "CLM-010",
+      "question": "Đối chiếu CLM-010 với hợp đồng: hồ sơ có thuộc phạm vi bảo hiểm không, điều khoản nào bao gồm, điều khoản loại trừ hoặc giới hạn nào có thể áp dụng; trích nguyên văn điều khoản.",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 25076,
+      "report": {
+        "decision": "covered",
+        "incident_type": "fire",
+        "findings": [
+          {
+            "clause_id": "AUTO-1.1",
+            "relevance": "covers",
+            "quote": "(a) đâm, va, lật, đổ; (b) hỏa hoạn, cháy, nổ; (c) bão, lũ, ngập nước và thiên tai khác; (d) mất cắp, mất cướp toàn bộ xe; (e) vỡ kính xe."
+          },
+          {
+            "clause_id": "AUTO-2.1",
+            "relevance": "exclusion_not_triggered",
+            "quote": "Không bồi thường khi: (a) người điều khiển không có giấy phép lái xe hợp lệ; (b) người điều khiển có nồng độ cồn trong máu hoặc hơi thở"
+          },
+          {
+            "clause_id": "AUTO-2.1",
+            "relevance": "exclusion_not_triggered",
+            "quote": "(c) xe sử dụng sai mục đích đã đăng ký, bao gồm chở khách hoặc kinh doanh vận tải khi đăng ký mục đích cá nhân; (d) hao mòn tự nhiên, hỏng hóc máy móc không do tai nạn."
+          },
+          {
+            "clause_id": "AUTO-4.2",
+            "relevance": "limits",
+            "quote": "Số tiền bồi thường tối đa không vượt quá số tiền bảo hiểm ghi trên giấy chứng nhận. Công ty không bồi thường chi phí thuê xe thay thế, thiệt hại kinh doanh hoặc các thiệt hại gián tiếp khác."
+          },
+          {
+            "clause_id": "AUTO-4.1",
+            "relevance": "limits",
+            "quote": "Mỗi vụ tổn thất áp dụng mức khấu trừ 2.000.000 đồng. Tổn thất vỡ kính đơn thuần không áp dụng mức khấu trừ."
+          }
+        ],
+        "open_questions": [
+          "Cần kết luận của cơ quan PCCC/công an về nguyên nhân cháy (nghi chập điện): nếu có phần hư hỏng do hao mòn/hỏng hóc sẵn có không do tai nạn thì phần đó có thể bị xét theo AUTO-2.1(d).",
+          "Chốt thời điểm xảy ra cháy (rạng sáng 05/12/2026) so với thời hạn hiệu lực hợp đồng 2026-03-01 → 2027-02-28 (hiện phù hợp).",
+          "Xác nhận báo giá 640.000.000 đồng chỉ gồm thiệt hại của xe Mazda CX-5 (không gồm thiệt hại gara/kết cấu nhà) trước khi áp giới hạn AUTO-4.2."
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "worker": "coverage",
+      "claim_id": "CLM-011",
+      "question": "Đối chiếu CLM-011 với hợp đồng: hồ sơ có thuộc phạm vi bảo hiểm không, điều khoản nào bao gồm, điều khoản loại trừ hoặc giới hạn nào có thể áp dụng; trích nguyên văn điều khoản.",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 8979,
+      "report": {
+        "decision": "covered",
+        "incident_type": "theft",
+        "findings": [
+          {
+            "clause_id": "AUTO-1.1",
+            "relevance": "covers",
+            "quote": "(d) mất cắp, mất cướp toàn bộ xe"
+          },
+          {
+            "clause_id": "AUTO-2.2",
+            "relevance": "exclusion_not_triggered",
+            "quote": "Không bồi thường mất cắp, mất cướp bộ phận của xe (gương, đèn, logo, lốp, thiết bị điện tử) trừ trường hợp mất cắp, mất cướp toàn bộ xe."
+          },
+          {
+            "clause_id": "AUTO-2.1",
+            "relevance": "exclusion_not_triggered",
+            "quote": "Không bồi thường khi: (a) người điều khiển không có giấy phép lái xe hợp lệ; (b) người điều khiển có nồng độ cồn trong máu hoặc hơi thở;"
+          },
+          {
+            "clause_id": "AUTO-4.1",
+            "relevance": "limits",
+            "quote": "Mỗi vụ tổn thất áp dụng mức khấu trừ 2.000.000 đồng."
+          }
+        ],
+        "open_questions": [
+          "Xác nhận tổn thất là mất toàn bộ xe (không phải chỉ mất bộ phận) theo biên bản công an và kết quả xác minh/hồ sơ camera, vì đây là điều kiện để áp dụng AUTO-1.1(d) và để loại trừ AUTO-2.2 không phát sinh.",
+          "Xác nhận xe được đăng ký và sử dụng đúng mục đích cá nhân như hợp đồng, để loại trừ AUTO-2.1(c) không áp dụng.",
+          "Mức khấu trừ AUTO-4.1 (2.000.000 đồng/vụ) cần được trừ vào số tiền bồi thường khi tính toán."
+        ]
+      }
+    },
+    {
+      "id": "k1",
+      "worker": "policy_check",
+      "claim_id": "CLM-005",
+      "question": "Kiểm tra bằng code: hiệu lực hợp đồng, ngày nộp, thời gian chờ, giới hạn",
+      "ok": true,
+      "reason": null,
+      "attempts": 0,
+      "tokens": 0,
+      "report": {
+        "policy_id": "POL-AUTO-001",
+        "period": "2026-03-01 → 2027-02-28",
+        "submitted_at": "2026-12-16",
+        "incident_date_used": "2026-12-15",
+        "sum_insured_vnd": 850000000,
+        "checks": []
+      }
+    },
+    {
+      "id": "k2",
+      "worker": "policy_check",
+      "claim_id": "CLM-010",
+      "question": "Kiểm tra bằng code: hiệu lực hợp đồng, ngày nộp, thời gian chờ, giới hạn",
+      "ok": true,
+      "reason": null,
+      "attempts": 0,
+      "tokens": 0,
+      "report": {
+        "policy_id": "POL-AUTO-001",
+        "period": "2026-03-01 → 2027-02-28",
+        "submitted_at": "2026-12-06",
+        "incident_date_used": "2026-12-05",
+        "sum_insured_vnd": 850000000,
+        "checks": []
+      }
+    },
+    {
+      "id": "k3",
+      "worker": "policy_check",
+      "claim_id": "CLM-011",
+      "question": "Kiểm tra bằng code: hiệu lực hợp đồng, ngày nộp, thời gian chờ, giới hạn",
+      "ok": true,
+      "reason": null,
+      "attempts": 0,
+      "tokens": 0,
+      "report": {
+        "policy_id": "POL-AUTO-001",
+        "period": "2026-03-01 → 2027-02-28",
+        "submitted_at": "2026-12-19",
+        "incident_date_used": "2026-12-18",
+        "sum_insured_vnd": 850000000,
+        "checks": []
+      }
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "score": 0.94,
+      "parts": {
+        "grounding": 0.8571428571428571,
+        "completeness": 1,
+        "disclosure": 1,
+        "consistency": 1,
+        "actionable": 0.9
+      },
+      "violations": [
+        "ý 7: số tiền 850.000.000 đồng không có trong nguồn"
+      ],
+      "critique": "[code] ý 7: số tiền 850.000.000 đồng không có trong nguồn\n[actionable 0.9] Bước tiếp theo rõ và an toàn, nhưng chưa nêu việc kiểm tra hợp đồng/hạng mục khác cho trách nhiệm dân sự người thứ ba (thương tích tài xế taxi CLM-005) dù đã ghi trong gaps.",
+      "judge_ok": true
+    }
+  ],
+  "drafts": [
+    {
+      "summary": "Cả ba hồ sơ CLM-005, CLM-010, CLM-011 đều thuộc POL-AUTO-001, được worker coverage kết luận \"covered\" và policy_check không phát hiện vi phạm nào (checks rỗng). Cần thẩm định viên vì các điều kiện loại trừ chưa được xác minh bằng chứng từ (nồng độ cồn, giấy phép lái xe, mục đích sử dụng, nguyên nhân cháy, tính toàn bộ của vụ mất cắp) và CLM-011 có cờ đỏ về số tiền yêu cầu.",
+      "points": [
+        {
+          "text": "CLM-005: va chạm xe tại ngã tư Kim Mã ngày 15/12/2026, báo giá sửa xe 120.000.000 đồng, có ghi nhận thương tích; facts không nêu cờ đỏ nào. Coverage xếp loại covered theo AUTO-1.1(a) đâm, va.",
+          "sources": [
+            "s1",
+            "s4"
+          ]
+        },
+        {
+          "text": "CLM-005: policy_check ghi hiệu lực 2026-03-01 → 2027-02-28, ngày nộp 2026-12-16, checks rỗng — không có cảnh báo hiệu lực, ngày nộp hay thời gian chờ.",
+          "sources": [
+            "k1"
+          ]
+        },
+        {
+          "text": "CLM-005 còn thiếu: chưa có kết quả kiểm tra nồng độ cồn, chưa xác nhận giấy phép lái xe hợp lệ và mục đích sử dụng cá nhân (đối chiếu AUTO-2.1). Thương tích của tài xế taxi không thuộc phạm vi bồi thường vật chất xe và không thấy điều khoản trách nhiệm dân sự người thứ ba trong hợp đồng này.",
+          "sources": [
+            "s4"
+          ]
+        },
+        {
+          "text": "CLM-010: xe cháy rạng sáng 05/12/2026 khi đỗ trong gara tại Long Biên, nghi do chập điện, gara đánh giá khoảng 640.000.000 đồng; coverage xếp loại covered theo AUTO-1.1(b) hỏa hoạn. Cần kết luận của PCCC/công an về nguyên nhân (liên quan AUTO-2.1(d) hao mòn, hỏng hóc không do tai nạn) và xác nhận báo giá chỉ gồm thiệt hại của xe.",
+          "sources": [
+            "s2",
+            "s5"
+          ]
+        },
+        {
+          "text": "CLM-010: policy_check ghi hiệu lực 2026-03-01 → 2027-02-28, ngày nộp 2026-12-06, checks rỗng.",
+          "sources": [
+            "k2"
+          ]
+        },
+        {
+          "text": "CLM-011: xe bị mất trộm đêm 18/12/2026 tại bãi xe chung cư ở Hoàng Mai, khách đề nghị bồi thường 850.000.000 đồng; facts ghi cờ đỏ amount_inconsistent vì khách đề nghị theo số tiền bảo hiểm. Coverage xếp loại covered theo AUTO-1.1(d) mất cắp toàn bộ xe, nhưng cần biên bản công an/camera xác nhận mất toàn bộ (không phải bộ phận) và trừ khấu trừ 2.000.000 đồng/vụ theo AUTO-4.1.",
+          "sources": [
+            "s3",
+            "s6"
+          ]
+        },
+        {
+          "text": "CLM-011: policy_check ghi hiệu lực 2026-03-01 → 2027-02-28, ngày nộp 2026-12-19, checks rỗng; số tiền bảo hiểm trên hợp đồng là 850.000.000 đồng, trùng với số tiền khách đề nghị.",
+          "sources": [
+            "k3"
+          ]
+        }
+      ],
+      "next_step": "Đề nghị thẩm định viên thu thập biên bản công an/PCCC, xác minh giấy phép lái xe và kết quả kiểm tra nồng độ cồn của CLM-005, làm rõ cơ sở và phạm vi các khoản tiền đề nghị (đặc biệt 850.000.000 đồng của CLM-011) trước khi kết luận.",
+      "gaps": [
+        {
+          "subtask": "s4",
+          "note": "Thiếu kết quả kiểm tra nồng độ cồn, xác nhận giấy phép lái xe hợp lệ và xác nhận xe không dùng kinh doanh vận tải; không tìm thấy điều khoản trách nhiệm dân sự người thứ ba cho thương tích tài xế taxi — cần kiểm tra hợp đồng/hạng mục khác."
+        },
+        {
+          "subtask": "s2",
+          "note": "Trường injury_reported của CLM-010 ở mức \"unknown\" — chưa rõ có thương tích hay không."
+        },
+        {
+          "subtask": "s5",
+          "note": "Chưa có kết luận nguyên nhân cháy và chưa xác nhận báo giá 640.000.000 đồng chỉ gồm thiệt hại của xe, không gồm gara/kết cấu nhà."
+        },
+        {
+          "subtask": "s6",
+          "note": "Chưa có biên bản công an/xác minh camera khẳng định mất toàn bộ xe và chưa xác nhận mục đích sử dụng cá nhân."
+        }
+      ]
+    }
+  ],
+  "memo": {
+    "summary": "Cả ba hồ sơ CLM-005, CLM-010, CLM-011 đều thuộc POL-AUTO-001, được worker coverage kết luận \"covered\" và policy_check không phát hiện vi phạm nào (checks rỗng). Cần thẩm định viên vì các điều kiện loại trừ chưa được xác minh bằng chứng từ (nồng độ cồn, giấy phép lái xe, mục đích sử dụng, nguyên nhân cháy, tính toàn bộ của vụ mất cắp) và CLM-011 có cờ đỏ về số tiền yêu cầu.",
+    "points": [
+      {
+        "text": "CLM-005: va chạm xe tại ngã tư Kim Mã ngày 15/12/2026, báo giá sửa xe 120.000.000 đồng, có ghi nhận thương tích; facts không nêu cờ đỏ nào. Coverage xếp loại covered theo AUTO-1.1(a) đâm, va.",
+        "sources": [
+          "s1",
+          "s4"
+        ]
+      },
+      {
+        "text": "CLM-005: policy_check ghi hiệu lực 2026-03-01 → 2027-02-28, ngày nộp 2026-12-16, checks rỗng — không có cảnh báo hiệu lực, ngày nộp hay thời gian chờ.",
+        "sources": [
+          "k1"
+        ]
+      },
+      {
+        "text": "CLM-005 còn thiếu: chưa có kết quả kiểm tra nồng độ cồn, chưa xác nhận giấy phép lái xe hợp lệ và mục đích sử dụng cá nhân (đối chiếu AUTO-2.1). Thương tích của tài xế taxi không thuộc phạm vi bồi thường vật chất xe và không thấy điều khoản trách nhiệm dân sự người thứ ba trong hợp đồng này.",
+        "sources": [
+          "s4"
+        ]
+      },
+      {
+        "text": "CLM-010: xe cháy rạng sáng 05/12/2026 khi đỗ trong gara tại Long Biên, nghi do chập điện, gara đánh giá khoảng 640.000.000 đồng; coverage xếp loại covered theo AUTO-1.1(b) hỏa hoạn. Cần kết luận của PCCC/công an về nguyên nhân (liên quan AUTO-2.1(d) hao mòn, hỏng hóc không do tai nạn) và xác nhận báo giá chỉ gồm thiệt hại của xe.",
+        "sources": [
+          "s2",
+          "s5"
+        ]
+      },
+      {
+        "text": "CLM-010: policy_check ghi hiệu lực 2026-03-01 → 2027-02-28, ngày nộp 2026-12-06, checks rỗng.",
+        "sources": [
+          "k2"
+        ]
+      },
+      {
+        "text": "CLM-011: xe bị mất trộm đêm 18/12/2026 tại bãi xe chung cư ở Hoàng Mai, khách đề nghị bồi thường 850.000.000 đồng; facts ghi cờ đỏ amount_inconsistent vì khách đề nghị theo số tiền bảo hiểm. Coverage xếp loại covered theo AUTO-1.1(d) mất cắp toàn bộ xe, nhưng cần biên bản công an/camera xác nhận mất toàn bộ (không phải bộ phận) và trừ khấu trừ 2.000.000 đồng/vụ theo AUTO-4.1.",
+        "sources": [
+          "s3",
+          "s6"
+        ]
+      },
+      {
+        "text": "CLM-011: policy_check ghi hiệu lực 2026-03-01 → 2027-02-28, ngày nộp 2026-12-19, checks rỗng; số tiền bảo hiểm trên hợp đồng là 850.000.000 đồng, trùng với số tiền khách đề nghị.",
+        "sources": [
+          "k3"
+        ]
+      }
+    ],
+    "next_step": "Đề nghị thẩm định viên thu thập biên bản công an/PCCC, xác minh giấy phép lái xe và kết quả kiểm tra nồng độ cồn của CLM-005, làm rõ cơ sở và phạm vi các khoản tiền đề nghị (đặc biệt 850.000.000 đồng của CLM-011) trước khi kết luận.",
+    "gaps": [
+      {
+        "subtask": "s4",
+        "note": "Thiếu kết quả kiểm tra nồng độ cồn, xác nhận giấy phép lái xe hợp lệ và xác nhận xe không dùng kinh doanh vận tải; không tìm thấy điều khoản trách nhiệm dân sự người thứ ba cho thương tích tài xế taxi — cần kiểm tra hợp đồng/hạng mục khác."
+      },
+      {
+        "subtask": "s2",
+        "note": "Trường injury_reported của CLM-010 ở mức \"unknown\" — chưa rõ có thương tích hay không."
+      },
+      {
+        "subtask": "s5",
+        "note": "Chưa có kết luận nguyên nhân cháy và chưa xác nhận báo giá 640.000.000 đồng chỉ gồm thiệt hại của xe, không gồm gara/kết cấu nhà."
+      },
+      {
+        "subtask": "s6",
+        "note": "Chưa có biên bản công an/xác minh camera khẳng định mất toàn bộ xe và chưa xác nhận mục đích sử dụng cá nhân."
+      }
+    ]
+  },
+  "rubric": [
+    {
+      "id": "grounding",
+      "weight": 0.35,
+      "by": "code",
+      "desc": "Tỉ lệ ý có nguồn hợp lệ và mọi mã hồ sơ, mã điều khoản, ngày, số tiền nêu ra đều có trong nguồn"
+    },
+    {
+      "id": "completeness",
+      "weight": 0.25,
+      "by": "judge",
+      "desc": "Trả lời đủ mọi phần của câu hỏi (mọi hồ sơ, mọi khía cạnh được hỏi)"
+    },
+    {
+      "id": "disclosure",
+      "weight": 0.15,
+      "by": "code",
+      "desc": "Mọi phần việc thất bại đều được nêu trong gaps và mọi phát hiện của kiểm tra bằng code (kN) đều được nêu"
+    },
+    {
+      "id": "consistency",
+      "weight": 0.15,
+      "by": "judge",
+      "desc": "Không mâu thuẫn với kết quả worker; không nâng mức chắc chắn (dấu hiệu không thành kết luận)"
+    },
+    {
+      "id": "actionable",
+      "weight": 0.1,
+      "by": "judge",
+      "desc": "Bước tiếp theo rõ, an toàn, không hứa chi trả"
+    }
+  ],
+  "budget": {
+    "tokens": 101010,
+    "cost_usd": 0.03313,
+    "seconds": 52.8,
+    "steps": 23,
+    "calls": 23,
+    "retries": 0,
+    "limits": {
+      "tokens": 180000,
+      "cost_usd": 0.06,
+      "seconds": 240,
+      "steps": 70,
+      "fanout": 6,
+      "retry_ratio": 0.2
+    }
+  },
+  "breakers": [
+    {
+      "name": "deepseek-flash",
+      "state": "closed",
+      "transitions": []
+    }
+  ]
+}

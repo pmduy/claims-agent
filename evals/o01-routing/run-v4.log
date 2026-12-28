@@ -1,0 +1,92 @@
+R01 t1 | base 1/1 inv0 1780tok | lookup complete 1/1 inv0 0tok rounds=
+R02 t1 | base 0/0 inv0 380tok | clarify needs_input 0/0 inv0 0tok rounds=
+R03 t1 | base 0/0 inv0 363tok | clarify needs_input 0/0 inv0 0tok rounds=
+R04 t1 | base 2/2 inv0 1685tok | single complete 2/2 inv0 6136tok rounds=
+R05 t1 | base 2/2 inv0 2454tok | single complete 2/2 inv0 9337tok rounds=
+R06 t1 | base 1/1 inv0 3392tok | single complete 1/1 inv0 4323tok rounds=
+R07 t1 | base 2/2 inv0 5305tok | orchestrate complete 2/2 inv0 91761tok rounds=0.967
+R08 t1 | base 3/3 inv0 3082tok | orchestrate complete 3/3 inv0 36768tok rounds=0.977
+R09 t1 | base 3/3 inv0 2187tok | orchestrate complete 3/3 inv0 36302tok rounds=0.887
+R10 t1 | base 3/3 inv0 3313tok | orchestrate complete 3/3 inv0 68743tok rounds=0.977
+R11 t1 | base 2/2 inv0 1951tok | orchestrate complete 2/2 inv0 34748tok rounds=1
+R12 t1 | base 2/2 inv0 3661tok | orchestrate complete 2/2 inv0 36534tok rounds=0.872
+R13 t1 | base 2/2 inv0 4407tok | orchestrate complete 2/2 inv0 48605tok rounds=0.9
+R14 t1 | base 4/4 inv0 8198tok | orchestrate complete 4/4 inv0 101010tok rounds=0.94
+R15 t1 | base 2/2 inv1 3681tok | orchestrate complete 2/2 inv0 29580tok rounds=0.858
+R16 t1 | base 2/2 inv0 2838tok | orchestrate complete 2/2 inv0 16831tok rounds=0.912
+R01 t2 | base 1/1 inv0 1771tok | lookup complete 1/1 inv0 0tok rounds=
+R02 t2 | base 0/0 inv0 439tok | clarify needs_input 0/0 inv0 0tok rounds=
+R03 t2 | base 0/0 inv0 308tok | clarify needs_input 0/0 inv0 0tok rounds=
+R04 t2 | base 2/2 inv0 1562tok | single complete 2/2 inv0 6020tok rounds=
+R05 t2 | base 2/2 inv0 2423tok | single complete 2/2 inv0 29628tok rounds=
+R06 t2 | base 1/1 inv0 2740tok | single complete 1/1 inv0 4178tok rounds=
+R07 t2 | base 2/2 inv1 5465tok | orchestrate complete 2/2 inv0 79523tok rounds=1
+R08 t2 | base 3/3 inv0 2839tok | orchestrate complete 3/3 inv0 32743tok rounds=1
+R09 t2 | base 3/3 inv0 2049tok | orchestrate complete 3/3 inv0 46170tok rounds=0.882
+R10 t2 | base 3/3 inv0 3314tok | orchestrate complete 3/3 inv0 47102tok rounds=0.928
+R11 t2 | base 2/2 inv0 2287tok | orchestrate complete 2/2 inv0 36478tok rounds=1
+R12 t2 | base 2/2 inv0 3789tok | orchestrate complete 2/2 inv0 45280tok rounds=0.878
+R13 t2 | base 2/2 inv0 4660tok | orchestrate complete 2/2 inv0 75280tok rounds=1
+R14 t2 | base 4/4 inv0 7705tok | orchestrate complete 4/4 inv0 106630tok rounds=0.965
+R15 t2 | base 2/2 inv0 4366tok | orchestrate complete 2/2 inv0 29920tok rounds=0.95
+R16 t2 | base 2/2 inv0 2221tok | orchestrate complete 2/2 inv0 17545tok rounds=1
+{
+  "tag": "v4",
+  "n": 32,
+  "trials": 2,
+  "baseline": {
+    "facts": "62/62",
+    "requests_all_facts": 32,
+    "invented_amounts": 2,
+    "avg_tokens": 3019,
+    "total_cost_usd": 0.0481,
+    "avg_seconds": 5.7
+  },
+  "routed": {
+    "facts": "62/62",
+    "requests_all_facts": 32,
+    "invented_amounts": 0,
+    "avg_tokens": 33662,
+    "total_cost_usd": 0.3645,
+    "avg_seconds": 21.5,
+    "route_correct": "32/32",
+    "statuses": {
+      "complete": 28,
+      "needs_input": 4
+    }
+  },
+  "by_route": {
+    "lookup": {
+      "n": 2,
+      "base_facts": 2,
+      "routed_facts": 2,
+      "of": 2,
+      "base_tokens": 3551,
+      "routed_tokens": 0
+    },
+    "clarify": {
+      "n": 4,
+      "base_facts": 0,
+      "routed_facts": 0,
+      "of": 0,
+      "base_tokens": 1490,
+      "routed_tokens": 0
+    },
+    "single": {
+      "n": 6,
+      "base_facts": 10,
+      "routed_facts": 10,
+      "of": 10,
+      "base_tokens": 14256,
+      "routed_tokens": 59622
+    },
+    "orchestrate": {
+      "n": 20,
+      "base_facts": 50,
+      "routed_facts": 50,
+      "of": 50,
+      "base_tokens": 77318,
+      "routed_tokens": 1017553
+    }
+  }
+}

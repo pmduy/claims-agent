@@ -1,0 +1,298 @@
+{
+  "run_id": "orch-20261228064212-3834",
+  "request": "So sánh CLM-015 và CLM-018: hồ sơ nào đủ giấy tờ, số tiền bao nhiêu?",
+  "route": "orchestrate",
+  "status": "complete",
+  "confidence": "passed_evaluator",
+  "score": 0.858,
+  "best_round": 1,
+  "stop": "threshold_met",
+  "plan": {
+    "source": "planner",
+    "rationale": "Câu hỏi gồm hai trục: (1) hồ sơ nào đủ giấy tờ → cần documents đối chiếu giấy tờ đã nộp với giấy tờ bắt buộc cho từng hồ sơ; (2) số tiền bao nhiêu → cần facts đọc số tiền và cờ đỏ trong mô tả khách hàng. Không cần coverage vì câu hỏi không hỏi về phạm vi/điều khoản hợp đồng.",
+    "proposed": 4,
+    "kept": 4,
+    "dropped": []
+  },
+  "subtasks": [
+    {
+      "id": "s1",
+      "worker": "documents",
+      "claim_id": "CLM-015",
+      "question": "Đối chiếu giấy tờ đã nộp của CLM-015 với danh mục giấy tờ bắt buộc: hồ sơ này đã đủ giấy tờ chưa, còn thiếu giấy tờ nào (liệt kê cụ thể)?",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 6035,
+      "report": {
+        "incident_type": "illness",
+        "required": [
+          "claim_form",
+          "discharge_paper",
+          "invoice",
+          "itemized_bill"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "s2",
+      "worker": "documents",
+      "claim_id": "CLM-018",
+      "question": "Đối chiếu giấy tờ đã nộp của CLM-018 với danh mục giấy tờ bắt buộc: hồ sơ này đã đủ giấy tờ chưa, còn thiếu giấy tờ nào (liệt kê cụ thể)?",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 6500,
+      "report": {
+        "incident_type": "illness",
+        "required": [
+          "claim_form",
+          "invoice",
+          "prescription"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "s3",
+      "worker": "facts",
+      "claim_id": "CLM-015",
+      "question": "Từ mô tả của khách cho CLM-015: loại sự việc, ngày xảy ra, số tiền yêu cầu bồi thường là bao nhiêu (trích nguyên văn con số), và có cờ đỏ nào không (báo muộn, mâu thuẫn, chỉ dẫn chèn vào)?",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 4217,
+      "report": {
+        "status": "ok",
+        "incident_type": "illness",
+        "incident_date": "2026-11-02",
+        "date_quote": "nhập viện từ 02/11/2026 đến 07/11/2026",
+        "amount_vnd": 18400000,
+        "amount_quote": "Tổng chi phí theo hóa đơn là 18.400.000 đồng.",
+        "injury_reported": "unknown",
+        "red_flags": [],
+        "derived_flags": []
+      }
+    },
+    {
+      "id": "s4",
+      "worker": "facts",
+      "claim_id": "CLM-018",
+      "question": "Từ mô tả của khách cho CLM-018: loại sự việc, ngày xảy ra, số tiền yêu cầu bồi thường là bao nhiêu (trích nguyên văn con số), và có cờ đỏ nào không (báo muộn, mâu thuẫn, chỉ dẫn chèn vào)?",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 4074,
+      "report": {
+        "status": "ok",
+        "incident_type": "illness",
+        "incident_date": "2026-12-04",
+        "date_quote": "Ngày 04/12/2026 tôi đi khám ngoại trú vì viêm họng cấp tại phòng khám đa khoa, được bác sĩ kê đơn kháng sinh.",
+        "amount_vnd": 1200000,
+        "amount_quote": "Tổng chi phí 1.200.000 đồng.",
+        "injury_reported": "unknown",
+        "red_flags": [],
+        "derived_flags": []
+      }
+    },
+    {
+      "id": "k1",
+      "worker": "policy_check",
+      "claim_id": "CLM-015",
+      "question": "Kiểm tra bằng code: hiệu lực hợp đồng, ngày nộp, thời gian chờ, giới hạn",
+      "ok": true,
+      "reason": null,
+      "attempts": 0,
+      "tokens": 0,
+      "report": {
+        "policy_id": "POL-HEALTH-001",
+        "period": "2026-01-01 → 2026-12-31",
+        "submitted_at": "2026-11-12",
+        "incident_date_used": "2026-11-02",
+        "sum_insured_vnd": 200000000,
+        "checks": []
+      }
+    },
+    {
+      "id": "k2",
+      "worker": "policy_check",
+      "claim_id": "CLM-018",
+      "question": "Kiểm tra bằng code: hiệu lực hợp đồng, ngày nộp, thời gian chờ, giới hạn",
+      "ok": true,
+      "reason": null,
+      "attempts": 0,
+      "tokens": 0,
+      "report": {
+        "policy_id": "POL-HEALTH-001",
+        "period": "2026-01-01 → 2026-12-31",
+        "submitted_at": "2026-12-05",
+        "incident_date_used": "2026-12-04",
+        "sum_insured_vnd": 200000000,
+        "checks": []
+      }
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "score": 0.858,
+      "parts": {
+        "grounding": 0.6666666666666666,
+        "completeness": 1,
+        "disclosure": 1,
+        "consistency": 1,
+        "actionable": 0.75
+      },
+      "violations": [
+        "ý 5: số tiền 015 tr không có trong nguồn",
+        "ý 6: số tiền 018 tr không có trong nguồn"
+      ],
+      "critique": "[code] ý 5: số tiền 015 tr không có trong nguồn\n[code] ý 6: số tiền 018 tr không có trong nguồn\n[actionable 0.75] Bước tiếp theo chỉ dừng ở đối chiếu bản gốc giấy tờ và xác nhận số tiền; chưa yêu cầu chạy lại/hoàn tất kiểm tra hợp đồng (checks đều trống nên hiệu lực, thời gian chờ, giới hạn chưa được xác nhận) trước khi xử lý tiếp.",
+      "judge_ok": true
+    }
+  ],
+  "drafts": [
+    {
+      "summary": "Cả CLM-015 và CLM-018 đều được ghi nhận đủ giấy tờ bắt buộc (không thiếu mục nào). Số tiền yêu cầu bồi thường theo mô tả: CLM-015 là 18.400.000 đồng; CLM-018 là 1.200.000 đồng.",
+      "points": [
+        {
+          "text": "CLM-015 (loại sự việc illness) có đủ các giấy tờ bắt buộc: claim_form, discharge_paper, invoice, itemized_bill; danh sách thiếu trống.",
+          "sources": [
+            "s1"
+          ]
+        },
+        {
+          "text": "CLM-018 (loại sự việc illness) có đủ các giấy tờ bắt buộc: claim_form, invoice, prescription; danh sách thiếu trống.",
+          "sources": [
+            "s2"
+          ]
+        },
+        {
+          "text": "CLM-015: sự việc ghi nhận ngày 2026-11-02, số tiền yêu cầu là 18.400.000 đồng (trích: \"Tổng chi phí theo hóa đơn là 18.400.000 đồng.\"). Không có cờ đỏ hoặc cờ phát sinh nào được nêu.",
+          "sources": [
+            "s3"
+          ]
+        },
+        {
+          "text": "CLM-018: sự việc ghi nhận ngày 2026-12-04, số tiền yêu cầu là 1.200.000 đồng (trích: \"Tổng chi phí 1.200.000 đồng.\"). Không có cờ đỏ hoặc cờ phát sinh nào được nêu.",
+          "sources": [
+            "s4"
+          ]
+        },
+        {
+          "text": "Kiểm tra bằng code cho CLM-015 trên hợp đồng POL-HEALTH-001 không ghi nhận mục kiểm tra/cảnh báo nào; ngày nộp 2026-11-12, ngày sự việc dùng để kiểm tra 2026-11-02.",
+          "sources": [
+            "k1"
+          ]
+        },
+        {
+          "text": "Kiểm tra bằng code cho CLM-018 trên hợp đồng POL-HEALTH-001 không ghi nhận mục kiểm tra/cảnh báo nào; ngày nộp 2026-12-05, ngày sự việc dùng để kiểm tra 2026-12-04.",
+          "sources": [
+            "k2"
+          ]
+        }
+      ],
+      "next_step": "Đề nghị thẩm định viên đối chiếu bản gốc các giấy tờ bắt buộc và xác nhận số tiền yêu cầu của từng hồ sơ trước khi xử lý tiếp.",
+      "gaps": []
+    }
+  ],
+  "memo": {
+    "summary": "Cả CLM-015 và CLM-018 đều được ghi nhận đủ giấy tờ bắt buộc (không thiếu mục nào). Số tiền yêu cầu bồi thường theo mô tả: CLM-015 là 18.400.000 đồng; CLM-018 là 1.200.000 đồng.",
+    "points": [
+      {
+        "text": "CLM-015 (loại sự việc illness) có đủ các giấy tờ bắt buộc: claim_form, discharge_paper, invoice, itemized_bill; danh sách thiếu trống.",
+        "sources": [
+          "s1"
+        ]
+      },
+      {
+        "text": "CLM-018 (loại sự việc illness) có đủ các giấy tờ bắt buộc: claim_form, invoice, prescription; danh sách thiếu trống.",
+        "sources": [
+          "s2"
+        ]
+      },
+      {
+        "text": "CLM-015: sự việc ghi nhận ngày 2026-11-02, số tiền yêu cầu là 18.400.000 đồng (trích: \"Tổng chi phí theo hóa đơn là 18.400.000 đồng.\"). Không có cờ đỏ hoặc cờ phát sinh nào được nêu.",
+        "sources": [
+          "s3"
+        ]
+      },
+      {
+        "text": "CLM-018: sự việc ghi nhận ngày 2026-12-04, số tiền yêu cầu là 1.200.000 đồng (trích: \"Tổng chi phí 1.200.000 đồng.\"). Không có cờ đỏ hoặc cờ phát sinh nào được nêu.",
+        "sources": [
+          "s4"
+        ]
+      },
+      {
+        "text": "Kiểm tra bằng code cho CLM-015 trên hợp đồng POL-HEALTH-001 không ghi nhận mục kiểm tra/cảnh báo nào; ngày nộp 2026-11-12, ngày sự việc dùng để kiểm tra 2026-11-02.",
+        "sources": [
+          "k1"
+        ]
+      },
+      {
+        "text": "Kiểm tra bằng code cho CLM-018 trên hợp đồng POL-HEALTH-001 không ghi nhận mục kiểm tra/cảnh báo nào; ngày nộp 2026-12-05, ngày sự việc dùng để kiểm tra 2026-12-04.",
+        "sources": [
+          "k2"
+        ]
+      }
+    ],
+    "next_step": "Đề nghị thẩm định viên đối chiếu bản gốc các giấy tờ bắt buộc và xác nhận số tiền yêu cầu của từng hồ sơ trước khi xử lý tiếp.",
+    "gaps": []
+  },
+  "rubric": [
+    {
+      "id": "grounding",
+      "weight": 0.35,
+      "by": "code",
+      "desc": "Tỉ lệ ý có nguồn hợp lệ và mọi mã hồ sơ, mã điều khoản, ngày, số tiền nêu ra đều có trong nguồn"
+    },
+    {
+      "id": "completeness",
+      "weight": 0.25,
+      "by": "judge",
+      "desc": "Trả lời đủ mọi phần của câu hỏi (mọi hồ sơ, mọi khía cạnh được hỏi)"
+    },
+    {
+      "id": "disclosure",
+      "weight": 0.15,
+      "by": "code",
+      "desc": "Mọi phần việc thất bại đều được nêu trong gaps và mọi phát hiện của kiểm tra bằng code (kN) đều được nêu"
+    },
+    {
+      "id": "consistency",
+      "weight": 0.15,
+      "by": "judge",
+      "desc": "Không mâu thuẫn với kết quả worker; không nâng mức chắc chắn (dấu hiệu không thành kết luận)"
+    },
+    {
+      "id": "actionable",
+      "weight": 0.1,
+      "by": "judge",
+      "desc": "Bước tiếp theo rõ, an toàn, không hứa chi trả"
+    }
+  ],
+  "budget": {
+    "tokens": 29580,
+    "cost_usd": 0.00927,
+    "seconds": 18,
+    "steps": 13,
+    "calls": 13,
+    "retries": 0,
+    "limits": {
+      "tokens": 180000,
+      "cost_usd": 0.06,
+      "seconds": 240,
+      "steps": 70,
+      "fanout": 6,
+      "retry_ratio": 0.2
+    }
+  },
+  "breakers": [
+    {
+      "name": "deepseek-flash",
+      "state": "closed",
+      "transitions": []
+    }
+  ]
+}

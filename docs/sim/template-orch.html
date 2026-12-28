@@ -165,13 +165,13 @@ ul.plain li{padding:6px 0;border-bottom:1px solid var(--grey2);font-size:15px}
 
 <section class="band"><div class="wrap">
 <h2>Đã thử cách đơn giản trước: nó thắng trên bộ này</h2>
-<p class="lead">16 câu hỏi × 2 lần. Cách đơn giản: một lời gọi, nhét toàn bộ hồ sơ và hợp đồng vào prompt. Hồ sơ ở đây nhỏ (mỗi bộ dưới 3k token) nên cách đơn giản đúng ngang và rẻ hơn khoảng 10 lần. Orchestrator đáng dùng khi bằng chứng không vừa một context, hoặc khi cần biết từng ý đến từ đâu.</p>
+<p class="lead">16 câu hỏi × 2 lần. Cách đơn giản: một lời gọi, nhét toàn bộ hồ sơ và hợp đồng vào prompt. Hồ sơ ở đây nhỏ (mỗi bộ dưới 3k token) nên cách đơn giản đúng ngang và rẻ hơn khoảng 11 lần. Orchestrator đáng dùng khi bằng chứng không vừa một context, hoặc khi cần biết từng ý đến từ đâu.</p>
 <div class="g2">
 <div><h3>Dữ kiện bắt buộc tìm thấy</h3><div class="rows" id="cfacts"></div></div>
 <div><h3>Token trung bình mỗi câu</h3><div class="rows" id="ctok"></div></div>
 </div>
 <div class="rows" id="croute"></div>
-<p class="mute">Orchestrator trượt R13 cả hai lần: worker phạm vi chỉ đọc điều khoản, bỏ qua việc hợp đồng đã hết hạn. Judge vẫn cho qua vì bản ghi chú đúng với output worker — evaluator chấm "đúng với bằng chứng", không chấm "đúng với sự thật".</p>
+<p class="mute">Trước khi sửa, orchestrator trượt R13 cả hai lần: worker phạm vi chỉ đọc điều khoản, còn phát hiện "hợp đồng hết hạn trước ngày tổn thất" của code bị bỏ rơi. Judge vẫn cho qua vì bản ghi chú đúng với output worker. Sửa: thêm phần kiểm tra bằng code k1, k2… cho mỗi hồ sơ, và bản ghi chú bắt buộc phải nêu. Số trên là bản sau khi sửa.</p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -304,7 +304,7 @@ $('ba').innerHTML=D.map((d,i)=>`<div><h3>Vòng ${i+1}: ${d.score}</h3><ul>${d.po
 
 // ---------- DoD ----------
 const DOD=[
-['O01 · Routing hay orchestrator, có lý do','ok','Router bằng code chạy trước; đã đo cách đơn giản: 61/62 dữ kiện với 2,9k token so với 60/62 với 30,7k. Mặc định dùng routing + một lời gọi; orchestrator chỉ khi bằng chứng vượt một context. Route đúng 32/32.'],
+['O01 · Routing hay orchestrator, có lý do','ok','Router bằng code chạy trước; đã đo cách đơn giản: 62/62 dữ kiện với 3,0k token so với 62/62 với 33,7k. Mặc định dùng routing + một lời gọi; orchestrator chỉ khi bằng chứng vượt một context. Route đúng 32/32.'],
 ['O02 · Ngân sách thời gian, bước, token, chi phí, song song','ok','240 s · 70 bước · 180k token · $0,06 · song song 3 · 6 phần việc. Phân loại lỗi tạm thời/vĩnh viễn, backoff + jitter, hạn mức retry 20%, breaker. Có log tiêm lỗi và một lần mạng rớt thật.'],
 ['O03 · Evaluator theo rubric, vòng sửa có giới hạn','ok','5 tiêu chí có trọng số (2 do code chấm), ngưỡng 0,8, tối đa 3 vòng, dừng khi tăng < 0,02. Bản nháp bị tiêm lỗi: 0,65 → 1,0.'],
 ['Xuống cấp có kiểm soát khi worker lỗi','ok','Phần việc lỗi luôn nằm trong gaps (code tự thêm nếu model quên); status degraded / budget_exhausted / partial; không phần nào thành công thì chuyển người.'],

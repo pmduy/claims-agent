@@ -91,7 +91,10 @@ export async function answerRequest({ request, chat, db, cfg, runsDir, onEvent, 
     const s = { id: "s1", worker: route.aspects[0], claim_id: route.claim_ids[0], question: request };
     const r = await runSub(s);
     if (!r.ok) return finish({ route: "single", status: "failed", answer: `Không trả lời được: ${r.worker} cho ${r.claim_id} thất bại (${r.reason}). Người thẩm định cần xem trực tiếp.`, subtasks: [r] });
-    return finish({ route: "single", status: "complete", answer: renderSingle(r), subtasks: [r] });
+    const [k] = policyChecks([s.claim_id], [r]);
+    const extra = k.report.checks.length ? ` Kiểm tra bằng code: ${k.report.checks.map((c) => c.detail).join("; ")}.` : "";
+    emit("policy_check", { subtask: k.id, claim_id: k.claim_id, checks: k.report.checks.map((c) => c.code) });
+    return finish({ route: "single", status: "complete", answer: renderSingle(r) + extra, subtasks: [r, k] });
   }
 
   // --- orchestrator-workers ---
@@ -107,10 +110,15 @@ export async function answerRequest({ request, chat, db, cfg, runsDir, onEvent, 
   }
   emit("plan", { ...planInfo, subtasks: subtasks.map(({ id, worker, claim_id, question }) => ({ id, worker, claim_id, question })) });
 
-  const done = await limited(subtasks.map((s) => () => runSub(s)), O.concurrency);
+  const workerDone = await limited(subtasks.map((s) => () => runSub(s)), O.concurrency);
+  // code checks per claim (no model): policy period, submission date, limits, waiting period — using the
+  // facts worker's date/amount when there is one. A worker that only reads clauses cannot see these.
+  const checks = policyChecks(route.claim_ids, workerDone);
+  for (const k of checks) emit("policy_check", { subtask: k.id, claim_id: k.claim_id, checks: k.report.checks.map((c) => c.code) });
+  const done = [...workerDone, ...checks];
   const failed = done.filter((s) => !s.ok);
-  emit("fanout_done", { ok: done.length - failed.length, failed: failed.map((s) => ({ id: s.id, reason: s.reason })) });
-  if (!done.some((s) => s.ok)) return finish({ route: "orchestrate", status: "failed", plan: planInfo, subtasks: done.map(slim), answer: "Không phần việc nào thành công; chuyển người thẩm định xem trực tiếp.", escalate: true });
+  emit("fanout_done", { ok: workerDone.filter((s) => s.ok).length, failed: failed.map((s) => ({ id: s.id, reason: s.reason })) });
+  if (!workerDone.some((s) => s.ok)) return finish({ route: "orchestrate", status: "failed", plan: planInfo, subtasks: done.map(slim), answer: "Không phần việc nào thành công; chuyển người thẩm định xem trực tiếp.", escalate: true });
 
   // --- synthesis + evaluator loop (best, not last) ---
   const rounds = [];
@@ -148,10 +156,32 @@ export async function answerRequest({ request, chat, db, cfg, runsDir, onEvent, 
   return finish({ route: "orchestrate", status, confidence: best.score >= O.evaluator.threshold ? "passed_evaluator" : "below_threshold", score: best.score, best_round: best.round, stop, plan: planInfo, subtasks: done.map(slim), rounds: rounds.map(({ memo: m, ...r }) => r), drafts: rounds.map((r) => r.memo), memo: shipped, rubric: RUBRIC });
 }
 
+/** One code-computed "kN" subtask per claim: always ok, cited like a worker, costs nothing. */
+export function policyChecks(claimIds, subs) {
+  return claimIds.map((cid, i) => {
+    const claim = getClaim(cid), policy = loadPolicy(claim.policy_id);
+    const facts = subs.find((s) => s.ok && s.worker === "facts" && s.claim_id === cid)?.report;
+    const sub = String(claim.submitted_at).slice(0, 10);
+    const checks = [];
+    if (sub > policy.period.end) checks.push({ code: "submitted_after_policy_end", detail: `nộp ${sub}, hợp đồng hết hạn ${policy.period.end}` });
+    if (sub < policy.period.start) checks.push({ code: "submitted_before_policy_start", detail: `nộp ${sub}, hợp đồng bắt đầu ${policy.period.start}` });
+    if (facts) {
+      const extraction = { status: facts.status, incident_type: facts.incident_type, treatment_setting: policy.product === "auto" ? "not_applicable" : facts.treatment_setting ?? "unknown", incident_date: facts.incident_date, incident_location: "unknown", amount_stated: facts.amount_vnd > 0, amount_claimed_vnd: facts.amount_vnd, police_report: "unknown", injury_reported: facts.injury_reported, red_flags: [], evidence: [], notes: "" };
+      try {
+        const r = checkExtraction(extraction, { claim, policy });
+        for (const v of r.violations) if (["date_outside_policy", "date_after_submission", "waiting_period", "amount_exceeds_limit"].includes(v.code)) checks.push({ code: v.code, detail: String(v.detail) });
+      } catch {}
+    }
+    return { id: `k${i + 1}`, worker: "policy_check", claim_id: cid, question: "Kiểm tra bằng code: hiệu lực hợp đồng, ngày nộp, thời gian chờ, giới hạn", ok: true, attempts: 0, tokens: 0,
+      report: { policy_id: policy.policy_id, period: `${policy.period.start} → ${policy.period.end}`, submitted_at: sub, incident_date_used: facts?.incident_date ?? "chưa có (không có worker facts)", sum_insured_vnd: policy.sum_insured_vnd, checks } };
+  });
+}
+
 const slim = (s) => ({ id: s.id, worker: s.worker, claim_id: s.claim_id, question: s.question, ok: s.ok, reason: s.reason ?? null, attempts: s.attempts, tokens: s.tokens, report: s.ok ? compactReport(s) : null });
 
 function renderSingle(s) {
   const r = s.report;
+  if (s.worker === "policy_check") return `${s.claim_id}: hợp đồng ${r.policy_id} hiệu lực ${r.period}, nộp ${r.submitted_at}; ${r.checks.length ? r.checks.map((c) => c.detail).join("; ") : "không có vấn đề về hiệu lực/thời hạn"}.`;
   if (s.worker === "coverage") return `${s.claim_id}: ${r.decision}. ${r.findings.map((f) => `${f.clause_id} (${f.relevance}): «${f.quote}»`).join(" ")}`;
   if (s.worker === "facts") return `${s.claim_id}: ${r.incident_type}, ngày ${r.incident_date}, ${r.amount_vnd ? r.amount_vnd.toLocaleString("vi-VN") + " đồng" : "chưa nêu số tiền"}. Cờ đỏ: ${[...r.red_flags.map((f) => `${f.code} («${f.quote}»)`), ...(s.derived_flags ?? []).map((c) => `${c} (code tính)`)].join(", ") || "không có"}.`;
   return `${s.claim_id}: cần ${r.required.join(", ")}; ${r.missing.length ? `còn thiếu ${r.missing.join(", ")}` : "đã đủ giấy tờ"}.`;

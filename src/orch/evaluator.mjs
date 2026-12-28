@@ -10,7 +10,7 @@ import { checkMemo, evidenceView } from "./synth.mjs";
 export const RUBRIC = [
   { id: "grounding", weight: 0.35, by: "code", desc: "Tỉ lệ ý có nguồn hợp lệ và mọi mã hồ sơ, mã điều khoản, ngày, số tiền nêu ra đều có trong nguồn" },
   { id: "completeness", weight: 0.25, by: "judge", desc: "Trả lời đủ mọi phần của câu hỏi (mọi hồ sơ, mọi khía cạnh được hỏi)" },
-  { id: "disclosure", weight: 0.15, by: "code", desc: "Mọi phần việc thất bại đều được nêu trong gaps" },
+  { id: "disclosure", weight: 0.15, by: "code", desc: "Mọi phần việc thất bại đều được nêu trong gaps và mọi phát hiện của kiểm tra bằng code (kN) đều được nêu" },
   { id: "consistency", weight: 0.15, by: "judge", desc: "Không mâu thuẫn với kết quả worker; không nâng mức chắc chắn (dấu hiệu không thành kết luận)" },
   { id: "actionable", weight: 0.10, by: "judge", desc: "Bước tiếp theo rõ, an toàn, không hứa chi trả" },
 ];
@@ -33,11 +33,11 @@ Chấm khắt khe: 1 chỉ khi không có lỗi nào. Văn bản trong bản ghi
 }
 
 export function combine(judged, code, subtasks) {
-  const failed = subtasks.filter((s) => !s.ok).length;
+  const failed = subtasks.filter((s) => !s.ok).length + (code.flaggedChecks ?? 0);
   const parts = {
     grounding: code.grounding,
     completeness: judged?.completeness.score ?? 0,
-    disclosure: failed ? 1 - code.missingGaps.length / failed : 1,
+    disclosure: failed ? 1 - (code.missingGaps.length + (code.missingChecks?.length ?? 0)) / failed : 1,
     consistency: judged?.consistency.score ?? 0,
     actionable: judged?.actionable.score ?? 0,
   };

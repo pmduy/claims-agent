@@ -51,7 +51,7 @@ const data = SCEN.map((s) => {
     memo: r.memo ? { summary: r.memo.summary, points: r.memo.points.slice(0, 6), gaps: r.memo.gaps, next: r.memo.next_step } : null, answer: r.memo ? null : short(r.answer, 700),
     drafts: s.key === "revise" ? r.drafts.map((d, i) => ({ score: r.rounds[i].score, parts: r.rounds[i].parts, violations: r.rounds[i].violations, critique: r.rounds[i].critique, points: d.points.map((x) => x.text), gaps: d.gaps })) : null };
 });
-const ev = JSON.parse(readFileSync(p("evals/o01-routing/runs/v3/results.json"), "utf8")).summary;
+const ev = JSON.parse(readFileSync(p("evals/o01-routing/runs/v4/results.json"), "utf8")).summary;
 const tpl = readFileSync(p("docs/sim/template-orch.html"), "utf8");
 writeFileSync(p("docs/orch-sim.html"), tpl.replace("/*DATA*/", `const SCEN=${JSON.stringify(data)};const EV=${JSON.stringify(ev)};`));
 console.log("docs/orch-sim.html", data.map((d) => `${d.key}:${d.steps.length}`).join(" "));

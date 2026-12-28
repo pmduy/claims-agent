@@ -1,0 +1,74 @@
+{
+  "run_id": "orch-20261228063551-f32b",
+  "request": "CLM-021 còn thiếu giấy tờ gì?",
+  "route": "single",
+  "status": "complete",
+  "answer": "CLM-021: cần claim_form, discharge_paper, invoice, itemized_bill; còn thiếu invoice, itemized_bill.",
+  "subtasks": [
+    {
+      "id": "s1",
+      "worker": "documents",
+      "claim_id": "CLM-021",
+      "question": "CLM-021 còn thiếu giấy tờ gì?",
+      "ok": true,
+      "report": {
+        "incident_type": "illness",
+        "treatment_setting": "inpatient",
+        "injury_reported": "unknown",
+        "required": [
+          "claim_form",
+          "discharge_paper",
+          "invoice",
+          "itemized_bill"
+        ],
+        "missing": [
+          "invoice",
+          "itemized_bill"
+        ],
+        "summary": "CLM-021 là hồ sơ sức khỏe điều trị nội trú (viêm phổi), yêu cầu 4 giấy tờ và còn thiếu hóa đơn tài chính (invoice) và bảng kê chi tiết (itemized_bill)."
+      },
+      "attempts": 1,
+      "tokens": 6136
+    },
+    {
+      "id": "k1",
+      "worker": "policy_check",
+      "claim_id": "CLM-021",
+      "question": "Kiểm tra bằng code: hiệu lực hợp đồng, ngày nộp, thời gian chờ, giới hạn",
+      "ok": true,
+      "attempts": 0,
+      "tokens": 0,
+      "report": {
+        "policy_id": "POL-HEALTH-001",
+        "period": "2026-01-01 → 2026-12-31",
+        "submitted_at": "2026-12-26",
+        "incident_date_used": "chưa có (không có worker facts)",
+        "sum_insured_vnd": 200000000,
+        "checks": []
+      }
+    }
+  ],
+  "budget": {
+    "tokens": 6136,
+    "cost_usd": 0.00115,
+    "seconds": 3.4,
+    "steps": 3,
+    "calls": 3,
+    "retries": 0,
+    "limits": {
+      "tokens": 180000,
+      "cost_usd": 0.06,
+      "seconds": 240,
+      "steps": 70,
+      "fanout": 6,
+      "retry_ratio": 0.2
+    }
+  },
+  "breakers": [
+    {
+      "name": "deepseek-flash",
+      "state": "closed",
+      "transitions": []
+    }
+  ]
+}

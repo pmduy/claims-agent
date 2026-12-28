@@ -129,7 +129,7 @@ test("orchestrator: plan checked, bounded fan-out, evaluator revises and ships t
   const r = await answerRequest({ request: Q, chat, ...s, opts: { ...s.opts, maxSubtasks: 3, evaluator: { threshold: 0.95, maxRounds: 3, minGain: 0.02 } } });
   assert.equal(r.route, "orchestrate");
   assert.equal(r.plan.kept, 3); assert.equal(r.plan.dropped.length, 2);
-  assert.equal(r.subtasks.filter((x) => x.ok).length, 3);
+  assert.equal(r.subtasks.filter((x) => x.ok && x.worker !== "policy_check").length, 3); assert.ok(r.subtasks.some((x) => x.id === "k1"), "code check added");
   assert.equal(r.rounds.length, 3, "at most maxRounds");
   assert.ok(r.rounds[1].score > r.rounds[2].score);
   assert.equal(r.best_round, 2, "best, not last");
@@ -219,4 +219,31 @@ test("synthesis impossible → code-rendered best-so-far, unreviewed, failed par
 test("retry allowance is fixed up front: an early transient failure is still retried", async () => {
   const b = new Budget({ maxSteps: 70, retryRatio: 0.2 });
   assert.equal(b.canRetry(), true); b.retries = 13; assert.equal(b.canRetry(), true); b.retries = 14; assert.equal(b.canRetry(), false);
+});
+
+test("R13 regression: policy expired before the incident → code check k1 cited, or added by code and scored down", async () => {
+  const s = await setup();
+  const F13 = { ...FACTS, incident_date: "2026-11-25", date_quote: "Ngày 25/11/2026", amount_vnd: 15000000, amount_quote: "15.000.000 đồng" };
+  const turns = {
+    coverage: (i) => (i % 2 === 0 ? tools(call("get_claim", { claim_id: "CLM-013" })) : tools(call("report_coverage", COV))),
+    facts: (i) => (i % 2 === 0 ? tools(call("get_claim", { claim_id: "CLM-013" })) : tools(call("report_facts", F13))),
+  };
+  const plan = { rationale: "x", subtasks: [{ id: "s1", worker: "coverage", claim_id: "CLM-013", question: "Phạm vi?" }, { id: "s2", worker: "facts", claim_id: "CLM-013", question: "Ngày?" }] };
+  const blind = { summary: "CLM-013 thuộc phạm vi theo AUTO-1.1.", points: [{ text: "Va chạm thuộc phạm vi theo AUTO-1.1.", sources: ["s1"] }], next_step: "Xem báo giá.", gaps: [] };
+  const chat = scripted({ plan: [tools(call("submit_plan", plan))], ...turns, synth: [tools(call("submit_memo", blind))], judge: [tools(call("submit_scores", scores(1, 1, 1)))] });
+  const r = await answerRequest({ request: "CLM-013 có thuộc phạm vi bảo hiểm và có dấu hiệu gì không?", chat, ...s, opts: { ...s.opts, evaluator: { threshold: 0.8, maxRounds: 1, minGain: 0.02 } } });
+  const k = r.subtasks.find((x) => x.id === "k1");
+  assert.deepEqual(k.report.checks.map((c) => c.code).sort(), ["date_outside_policy", "submitted_after_policy_end"]);
+  assert.match(r.rounds[0].violations.join(" "), /kiểm tra code k1 \(CLM-013: .*date_outside_policy/);
+  assert.ok(r.rounds[0].parts.disclosure < 1);
+  assert.ok(r.memo.points.some((p) => p.sources.includes("k1") && /2026-10-31/.test(p.text)), "shipped memo carries the finding");
+  await s.db.close();
+});
+
+test("single route appends code checks (expired policy shows even for a one-worker question)", async () => {
+  const s = await setup();
+  const chat = scripted({ coverage: (i) => (i % 2 === 0 ? tools(call("get_claim", { claim_id: "CLM-013" })) : tools(call("report_coverage", COV))) });
+  const r = await answerRequest({ request: "CLM-013 có được bồi thường không?", chat, ...s });
+  assert.equal(r.route, "single"); assert.match(r.answer, /hết hạn 2026-10-31/);
+  await s.db.close();
 });

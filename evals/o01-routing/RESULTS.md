@@ -5,7 +5,18 @@ Bộ câu hỏi: `evals/datasets/orch-requests.jsonl` — 16 câu hỏi của th
 - **baseline** = cách đơn giản: một lời gọi deepseek-flash, prompt chứa `get_claim` của mọi hồ sơ trong câu hỏi + **toàn bộ** hợp đồng.
 - **routed** = `answerRequest`: router bằng code → lookup / single worker / orchestrator-workers (+ tổng hợp + evaluator).
 
-## Kết quả v3 (16 câu × 2 lần = 32, mạng ổn định) — `runs/v3/results.json`, `run-v3.log`
+## Kết quả v4 — sau khi sửa lỗi R13 (16 câu × 2 = 32) — `runs/v4/results.json`, `run-v4.log`
+
+| | Dữ kiện bắt buộc | Câu đủ dữ kiện | Số tiền bịa | Token TB/câu | Tổng chi phí | Thời gian TB |
+|---|---|---|---|---|---|---|
+| baseline (một lời gọi) | **62/62** | 32/32 | 0 thật (2 cảnh báo giả: tổng 19.600.000 và "9.800.000 − 2.000.000 = tối đa 7.800.000" là số nó tự tính — baseline tự tính số tiền chi trả, orchestrator thì không) | **3.019** | **$0,048** | **5,7 s** |
+| routed + orchestrator | **62/62** | 32/32 | 0 | 33.662 | $0,365 | 21,5 s |
+
+Route đúng 32/32. R13 đúng cả 2 lần (bước kiểm tra bằng code `k1` báo hợp đồng POL-AUTO-002 hết hạn 31/10/2026 trước ngày tổn thất 25/11/2026). 20/20 bản nháp đạt ngưỡng ngay vòng 1 (thấp nhất 0,858). Kết luận không đổi: ngang về độ đúng, cách đơn giản rẻ hơn ~11 lần.
+
+**Lỗi R13 và cách sửa.** Worker `facts` có trích đúng ngày 25/11/2026, và `checkExtraction` có phát hiện `date_outside_policy`, nhưng orchestrator chỉ giữ `derivedFlags` và **bỏ `violations`** — phát hiện không bao giờ tới bước tổng hợp; worker `coverage` chỉ đọc điều khoản nên không thể thấy. Sửa (`policyChecks` trong `src/orch/orchestrator.mjs`): sau fan-out, code thêm một phần việc `kN` cho mỗi hồ sơ (không gọi model): hiệu lực hợp đồng, ngày nộp so với hạn, `date_outside_policy` / `waiting_period` / `amount_exceeds_limit` dùng ngày và số tiền của worker facts. `kN` được dẫn như worker; `checkMemo` bắt buộc bản ghi chú nêu mọi `kN` có phát hiện (thiếu → vi phạm, trừ điểm disclosure, và `withGaps` tự chèn ý vào bản giao đi). Đường `single` cũng gắn kết quả kiểm tra. Test hồi quy: `R13 regression`, `single route appends code checks`.
+
+## Kết quả v3 — trước khi sửa (16 câu × 2 lần = 32, mạng ổn định) — `runs/v3/results.json`, `run-v3.log`
 
 | | Dữ kiện bắt buộc | Câu đủ dữ kiện | Số tiền bịa | Token TB/câu | Tổng chi phí | Thời gian TB |
 |---|---|---|---|---|---|---|

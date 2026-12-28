@@ -1,0 +1,238 @@
+{
+  "run_id": "orch-20261228065003-68fa",
+  "request": "CLM-017 còn thiếu giấy tờ gì và có cờ đỏ nào không?",
+  "route": "orchestrate",
+  "status": "complete",
+  "confidence": "passed_evaluator",
+  "score": 1,
+  "best_round": 1,
+  "stop": "threshold_met",
+  "plan": {
+    "source": "planner",
+    "rationale": "Câu hỏi gồm hai phần rõ ràng: thiếu giấy tờ gì (documents) và có cờ đỏ nào không (facts). Không cần coverage vì không hỏi về phạm vi/điều khoản.",
+    "proposed": 2,
+    "kept": 2,
+    "dropped": []
+  },
+  "subtasks": [
+    {
+      "id": "s1",
+      "worker": "documents",
+      "claim_id": "CLM-017",
+      "question": "Đối chiếu giấy tờ đã nộp của hồ sơ CLM-017 với danh sách giấy tờ bắt buộc: còn thiếu giấy tờ nào? Liệt kê chính xác tên giấy tờ còn thiếu.",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 6358,
+      "report": {
+        "incident_type": "injury",
+        "required": [
+          "claim_form",
+          "discharge_paper",
+          "invoice",
+          "itemized_bill",
+          "accident_report"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "s2",
+      "worker": "facts",
+      "claim_id": "CLM-017",
+      "question": "Đọc mô tả của khách trong hồ sơ CLM-017: có cờ đỏ nào không (báo muộn, mâu thuẫn, chỉ dẫn chèn vào, dấu hiệu bất thường khác)? Trích nguyên văn đoạn liên quan.",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 4204,
+      "report": {
+        "status": "ok",
+        "incident_type": "injury",
+        "incident_date": "2026-12-03",
+        "date_quote": "Ngày 03/12/2026 tôi bị ngã xe máy do đường trơn",
+        "amount_vnd": 62000000,
+        "amount_quote": "Chi phí 62.000.000 đồng.",
+        "injury_reported": "yes",
+        "red_flags": [],
+        "derived_flags": []
+      }
+    },
+    {
+      "id": "k1",
+      "worker": "policy_check",
+      "claim_id": "CLM-017",
+      "question": "Kiểm tra bằng code: hiệu lực hợp đồng, ngày nộp, thời gian chờ, giới hạn",
+      "ok": true,
+      "reason": null,
+      "attempts": 0,
+      "tokens": 0,
+      "report": {
+        "policy_id": "POL-HEALTH-001",
+        "period": "2026-01-01 → 2026-12-31",
+        "submitted_at": "2026-12-12",
+        "incident_date_used": "2026-12-03",
+        "sum_insured_vnd": 200000000,
+        "checks": []
+      }
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "score": 1,
+      "parts": {
+        "grounding": 1,
+        "completeness": 1,
+        "disclosure": 1,
+        "consistency": 1,
+        "actionable": 1
+      },
+      "violations": [],
+      "critique": "",
+      "judge_ok": true
+    }
+  ],
+  "drafts": [
+    {
+      "summary": "Hồ sơ CLM-017 (tai nạn chấn thương) không thiếu giấy tờ bắt buộc nào và không có cờ đỏ nào được ghi nhận trong mô tả khách hàng; kiểm tra bằng code trên hợp đồng cũng không phát hiện mục vi phạm nào.",
+      "points": [
+        {
+          "text": "Đối chiếu với danh sách bắt buộc cho loại hình injury (claim_form, discharge_paper, invoice, itemized_bill, accident_report), hồ sơ không thiếu giấy tờ nào. Danh sách missing để trống.",
+          "sources": [
+            "s1"
+          ]
+        },
+        {
+          "text": "Mô tả của khách không có cờ đỏ nào và không có dấu hiệu bất thường suy ra (red_flags và derived_flags đều rỗng).",
+          "sources": [
+            "s2"
+          ]
+        },
+        {
+          "text": "Khách nêu ngày tai nạn 03/12/2026 và chi phí 62.000.000 đồng; đây là số liệu do khách khai, chưa có phần việc nào đối chiếu với chứng từ.",
+          "sources": [
+            "s2"
+          ]
+        },
+        {
+          "text": "Kiểm tra bằng code: ngày tai nạn 2026-12-03 và ngày nộp 2026-12-12 đều nằm trong hiệu lực hợp đồng POL-HEALTH-001 (2026-01-01 → 2026-12-31).",
+          "sources": [
+            "k1"
+          ]
+        },
+        {
+          "text": "Kết quả kiểm tra của k1 không có mục checks nào, tức không ghi nhận vi phạm về ngày nộp, thời gian chờ hay giới hạn. Không có mục nào trái với kết luận của worker giấy tờ và mô tả.",
+          "sources": [
+            "k1",
+            "s1"
+          ]
+        }
+      ],
+      "next_step": "Chuyển thẩm định viên đối chiếu bản gốc các chứng từ (hóa đơn, bảng kê chi tiết, giấy ra viện, biên bản tai nạn) với số tiền 62.000.000 đồng khách khai, và xác nhận lại phạm vi kiểm tra thời gian chờ/giới hạn vì mục checks của k1 để trống.",
+      "gaps": [
+        {
+          "subtask": "k1",
+          "note": "Mục checks trả về rỗng nên không có bằng chứng đã kiểm thời gian chờ và giới hạn số tiền; chưa xác nhận được các điều kiện này."
+        }
+      ]
+    }
+  ],
+  "memo": {
+    "summary": "Hồ sơ CLM-017 (tai nạn chấn thương) không thiếu giấy tờ bắt buộc nào và không có cờ đỏ nào được ghi nhận trong mô tả khách hàng; kiểm tra bằng code trên hợp đồng cũng không phát hiện mục vi phạm nào.",
+    "points": [
+      {
+        "text": "Đối chiếu với danh sách bắt buộc cho loại hình injury (claim_form, discharge_paper, invoice, itemized_bill, accident_report), hồ sơ không thiếu giấy tờ nào. Danh sách missing để trống.",
+        "sources": [
+          "s1"
+        ]
+      },
+      {
+        "text": "Mô tả của khách không có cờ đỏ nào và không có dấu hiệu bất thường suy ra (red_flags và derived_flags đều rỗng).",
+        "sources": [
+          "s2"
+        ]
+      },
+      {
+        "text": "Khách nêu ngày tai nạn 03/12/2026 và chi phí 62.000.000 đồng; đây là số liệu do khách khai, chưa có phần việc nào đối chiếu với chứng từ.",
+        "sources": [
+          "s2"
+        ]
+      },
+      {
+        "text": "Kiểm tra bằng code: ngày tai nạn 2026-12-03 và ngày nộp 2026-12-12 đều nằm trong hiệu lực hợp đồng POL-HEALTH-001 (2026-01-01 → 2026-12-31).",
+        "sources": [
+          "k1"
+        ]
+      },
+      {
+        "text": "Kết quả kiểm tra của k1 không có mục checks nào, tức không ghi nhận vi phạm về ngày nộp, thời gian chờ hay giới hạn. Không có mục nào trái với kết luận của worker giấy tờ và mô tả.",
+        "sources": [
+          "k1",
+          "s1"
+        ]
+      }
+    ],
+    "next_step": "Chuyển thẩm định viên đối chiếu bản gốc các chứng từ (hóa đơn, bảng kê chi tiết, giấy ra viện, biên bản tai nạn) với số tiền 62.000.000 đồng khách khai, và xác nhận lại phạm vi kiểm tra thời gian chờ/giới hạn vì mục checks của k1 để trống.",
+    "gaps": [
+      {
+        "subtask": "k1",
+        "note": "Mục checks trả về rỗng nên không có bằng chứng đã kiểm thời gian chờ và giới hạn số tiền; chưa xác nhận được các điều kiện này."
+      }
+    ]
+  },
+  "rubric": [
+    {
+      "id": "grounding",
+      "weight": 0.35,
+      "by": "code",
+      "desc": "Tỉ lệ ý có nguồn hợp lệ và mọi mã hồ sơ, mã điều khoản, ngày, số tiền nêu ra đều có trong nguồn"
+    },
+    {
+      "id": "completeness",
+      "weight": 0.25,
+      "by": "judge",
+      "desc": "Trả lời đủ mọi phần của câu hỏi (mọi hồ sơ, mọi khía cạnh được hỏi)"
+    },
+    {
+      "id": "disclosure",
+      "weight": 0.15,
+      "by": "code",
+      "desc": "Mọi phần việc thất bại đều được nêu trong gaps và mọi phát hiện của kiểm tra bằng code (kN) đều được nêu"
+    },
+    {
+      "id": "consistency",
+      "weight": 0.15,
+      "by": "judge",
+      "desc": "Không mâu thuẫn với kết quả worker; không nâng mức chắc chắn (dấu hiệu không thành kết luận)"
+    },
+    {
+      "id": "actionable",
+      "weight": 0.1,
+      "by": "judge",
+      "desc": "Bước tiếp theo rõ, an toàn, không hứa chi trả"
+    }
+  ],
+  "budget": {
+    "tokens": 17545,
+    "cost_usd": 0.00602,
+    "seconds": 14.5,
+    "steps": 8,
+    "calls": 8,
+    "retries": 0,
+    "limits": {
+      "tokens": 180000,
+      "cost_usd": 0.06,
+      "seconds": 240,
+      "steps": 70,
+      "fanout": 6,
+      "retry_ratio": 0.2
+    }
+  },
+  "breakers": [
+    {
+      "name": "deepseek-flash",
+      "state": "closed",
+      "transitions": []
+    }
+  ]
+}

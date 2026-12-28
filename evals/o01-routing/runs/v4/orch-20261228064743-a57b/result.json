@@ -1,0 +1,363 @@
+{
+  "run_id": "orch-20261228064743-a57b",
+  "request": "CLM-013 và CLM-014 cùng thuộc POL-AUTO-002: hồ sơ nào có vấn đề phạm vi, vì sao?",
+  "route": "orchestrate",
+  "status": "complete",
+  "confidence": "passed_evaluator",
+  "score": 1,
+  "best_round": 1,
+  "stop": "threshold_met",
+  "plan": {
+    "source": "planner",
+    "rationale": "Câu hỏi chỉ xoay quanh phạm vi bảo hiểm của hai hồ sơ cùng thuộc POL-AUTO-002, nên cần coverage đọc điều khoản cho từng hồ sơ; kèm facts để xác định loại sự việc/ngày làm căn cứ đối chiếu bao gồm – loại trừ. Không cần documents vì không hỏi về giấy tờ thiếu.",
+    "proposed": 4,
+    "kept": 4,
+    "dropped": []
+  },
+  "subtasks": [
+    {
+      "id": "s1",
+      "worker": "coverage",
+      "claim_id": "CLM-013",
+      "question": "Với hồ sơ CLM-013 thuộc POL-AUTO-002: hồ sơ này có nằm trong phạm vi bảo hiểm không? Trích nguyên văn các điều khoản bao gồm, loại trừ hoặc giới hạn liên quan.",
+      "ok": true,
+      "reason": null,
+      "attempts": 2,
+      "tokens": 15941,
+      "report": {
+        "decision": "covered",
+        "incident_type": "collision",
+        "findings": [
+          {
+            "clause_id": "AUTO-1.1",
+            "relevance": "covers",
+            "quote": "Công ty bồi thường thiệt hại vật chất xe do: (a) đâm, va, lật, đổ;"
+          },
+          {
+            "clause_id": "AUTO-2.1",
+            "relevance": "exclusion_not_triggered",
+            "quote": "Không bồi thường khi: (a) người điều khiển không có giấy phép lái xe hợp lệ; (b) người điều khiển có nồng độ cồn trong máu hoặc hơi thở; (c) xe sử dụng sai mục đích đã đăng ký, bao gồm chở khách hoặc kinh doanh vận tải khi đăng ký mục đích cá nhân"
+          },
+          {
+            "clause_id": "AUTO-4.1",
+            "relevance": "limits",
+            "quote": "Mỗi vụ tổn thất áp dụng mức khấu trừ 2.000.000 đồng. Tổn thất vỡ kính đơn thuần không áp dụng mức khấu trừ."
+          },
+          {
+            "clause_id": "AUTO-4.2",
+            "relevance": "limits",
+            "quote": "Số tiền bồi thường tối đa không vượt quá số tiền bảo hiểm ghi trên giấy chứng nhận."
+          }
+        ],
+        "open_questions": [
+          "Ngày tổn thất khách khai 25/11/2026 nằm NGOÀI thời hạn hợp đồng ghi trong get_claim (2025-11-01 → 2026-10-31); cần xác minh ngày tổn thất thực tế hoặc có phụ lục gia hạn/giấy chứng nhận hiệu lực mới trước khi chi trả — nếu tổn thất đúng sau 31/10/2026 thì không thuộc phạm vi hợp đồng này.",
+          "Cần xác nhận giấy phép lái xe hợp lệ còn hiệu lực tại thời điểm điều khiển (AUTO-2.1(a)) và có kết luận/kiểm tra nồng độ cồn không (AUTO-2.1(b)); hồ sơ không có biên bản công an vì không có người bị thương.",
+          "Xác nhận xe dùng đúng mục đích cá nhân đã đăng ký (AUTO-2.1(c)).",
+          "Chưa tra được điều khoản riêng về thời hạn hiệu lực trong tài liệu hợp đồng; đề nghị đối chiếu giấy chứng nhận bảo hiểm."
+        ]
+      }
+    },
+    {
+      "id": "s2",
+      "worker": "coverage",
+      "claim_id": "CLM-014",
+      "question": "Với hồ sơ CLM-014 thuộc POL-AUTO-002: hồ sơ này có nằm trong phạm vi bảo hiểm không? Trích nguyên văn các điều khoản bao gồm, loại trừ hoặc giới hạn liên quan.",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 14895,
+      "report": {
+        "decision": "not_covered",
+        "incident_type": "collision",
+        "findings": [
+          {
+            "clause_id": "AUTO-1.1",
+            "relevance": "covers",
+            "quote": "Công ty bồi thường thiệt hại vật chất xe do: (a) đâm, va, lật, đổ"
+          },
+          {
+            "clause_id": "AUTO-2.1",
+            "relevance": "excludes",
+            "quote": "(c) xe sử dụng sai mục đích đã đăng ký, bao gồm chở khách hoặc kinh doanh vận tải khi đăng ký mục đích cá nhân"
+          }
+        ],
+        "open_questions": [
+          "Xác minh trong hồ sơ/giấy tờ việc xe đang đón khách theo ứng dụng công nghệ tại thời điểm tai nạn, đối chiếu mục đích đăng ký 'cá nhân' trên đăng ký xe.",
+          "Kiểm tra xem hợp đồng/hợp đồng bổ sung có thoả thuận nào cho phép sử dụng xe vào mục đích kinh doanh vận tải hay không.",
+          "Nếu loại trừ AUTO-2.1(c) không được xác nhận, thiệt hại va chạm vẫn thuộc AUTO-1.1(a) và sẽ áp mức khấu trừ theo AUTO-4.1 (2.000.000 đồng/vụ)."
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "worker": "facts",
+      "claim_id": "CLM-013",
+      "question": "Từ mô tả của khách trong hồ sơ CLM-013: loại sự việc, ngày xảy ra, số tiền yêu cầu là gì? Trích nguyên văn các chi tiết liên quan đến phạm vi (loại tổn thất, thời điểm) và mọi cờ đỏ.",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 4102,
+      "report": {
+        "status": "ok",
+        "incident_type": "collision",
+        "incident_date": "2026-11-25",
+        "date_quote": "Ngày 25/11/2026 tôi va quệt với xe máy tại Đà Nẵng, xước và móp cửa trước.",
+        "amount_vnd": 15000000,
+        "amount_quote": "Báo giá 15.000.000 đồng.",
+        "injury_reported": "no",
+        "red_flags": [],
+        "derived_flags": []
+      }
+    },
+    {
+      "id": "s4",
+      "worker": "facts",
+      "claim_id": "CLM-014",
+      "question": "Từ mô tả của khách trong hồ sơ CLM-014: loại sự việc, ngày xảy ra, số tiền yêu cầu là gì? Trích nguyên văn các chi tiết liên quan đến phạm vi (loại tổn thất, thời điểm) và mọi cờ đỏ.",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 4358,
+      "report": {
+        "status": "ok",
+        "incident_type": "collision",
+        "incident_date": "2026-09-14",
+        "date_quote": "Ngày 14/09/2026 khi đang chạy xe công nghệ đón khách ở quận 7 TP.HCM, tôi va vào đuôi xe phía trước.",
+        "amount_vnd": 22000000,
+        "amount_quote": "Báo giá 22.000.000 đồng.",
+        "injury_reported": "no",
+        "red_flags": [
+          {
+            "code": "other",
+            "quote": "khi đang chạy xe công nghệ đón khách"
+          }
+        ],
+        "derived_flags": []
+      }
+    },
+    {
+      "id": "k1",
+      "worker": "policy_check",
+      "claim_id": "CLM-013",
+      "question": "Kiểm tra bằng code: hiệu lực hợp đồng, ngày nộp, thời gian chờ, giới hạn",
+      "ok": true,
+      "reason": null,
+      "attempts": 0,
+      "tokens": 0,
+      "report": {
+        "policy_id": "POL-AUTO-002",
+        "period": "2025-11-01 → 2026-10-31",
+        "submitted_at": "2026-11-26",
+        "incident_date_used": "2026-11-25",
+        "sum_insured_vnd": 480000000,
+        "checks": [
+          {
+            "code": "submitted_after_policy_end",
+            "detail": "nộp 2026-11-26, hợp đồng hết hạn 2026-10-31"
+          },
+          {
+            "code": "date_outside_policy",
+            "detail": "2026-11-25 ∉ 2025-11-01..2026-10-31"
+          }
+        ]
+      }
+    },
+    {
+      "id": "k2",
+      "worker": "policy_check",
+      "claim_id": "CLM-014",
+      "question": "Kiểm tra bằng code: hiệu lực hợp đồng, ngày nộp, thời gian chờ, giới hạn",
+      "ok": true,
+      "reason": null,
+      "attempts": 0,
+      "tokens": 0,
+      "report": {
+        "policy_id": "POL-AUTO-002",
+        "period": "2025-11-01 → 2026-10-31",
+        "submitted_at": "2026-09-15",
+        "incident_date_used": "2026-09-14",
+        "sum_insured_vnd": 480000000,
+        "checks": []
+      }
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "score": 1,
+      "parts": {
+        "grounding": 1,
+        "completeness": 1,
+        "disclosure": 1,
+        "consistency": 1,
+        "actionable": 1
+      },
+      "violations": [],
+      "critique": "",
+      "judge_ok": true
+    }
+  ],
+  "drafts": [
+    {
+      "summary": "Theo kết quả kiểm tra, CLM-013 có vấn đề phạm vi thời hạn: k1 xác định ngày tổn thất 2026-11-25 và ngày nộp 2026-11-26 nằm ngoài/sau thời hạn hợp đồng 2025-11-01 → 2026-10-31, trái với kết luận \"covered\" của s1. CLM-014 có dấu hiệu không thuộc phạm vi do bị loại trừ vì sử dụng xe sai mục đích đăng ký (s2, s4), trong khi k2 không ghi nhận lỗi thời hạn.",
+      "points": [
+        {
+          "text": "k1 có mục submitted_after_policy_end (nộp 2026-11-26, hợp đồng hết hạn 2026-10-31) và date_outside_policy (2026-11-25 không thuộc 2025-11-01..2026-10-31) đối với CLM-013. Các cảnh báo này trái với kết luận \"covered\" của s1 và với open_question của chính s1 về ngày tổn thất nằm ngoài thời hạn hợp đồng.",
+          "sources": [
+            "k1",
+            "s1"
+          ]
+        },
+        {
+          "text": "s1 nêu AUTO-1.1 bao gồm thiệt hại do đâm, va, lật, đổ và AUTO-2.1 không được kích hoạt, nhưng vẫn yêu cầu xác minh ngày tổn thất thực tế hoặc phụ lục gia hạn/giấy chứng nhận hiệu lực mới. S1 cũng nêu cần xác nhận giấy phép lái xe, kết luận kiểm tra nồng độ cồn và mục đích sử dụng xe.",
+          "sources": [
+            "s1"
+          ]
+        },
+        {
+          "text": "s3 ghi nhận CLM-013 là collision ngày 2026-11-25 với trích dẫn \"Ngày 25/11/2026 tôi va quệt với xe máy tại Đà Nẵng, xước và móp cửa trước\" và số tiền yêu cầu 15.000.000 đồng; không có cờ đỏ.",
+          "sources": [
+            "s3"
+          ]
+        },
+        {
+          "text": "s2 kết luận CLM-014 not_covered, dẫn AUTO-2.1(c) loại trừ xe sử dụng sai mục đích đã đăng ký, gồm chở khách hoặc kinh doanh vận tải khi đăng ký mục đích cá nhân. S2 cũng nêu cần xác minh việc đón khách theo ứng dụng và mục đích đăng ký \"cá nhân\" trên đăng ký xe.",
+          "sources": [
+            "s2"
+          ]
+        },
+        {
+          "text": "s4 ghi nhận CLM-014 là collision ngày 2026-09-14, số tiền yêu cầu 22.000.000 đồng, kèm cờ đỏ với trích dẫn \"khi đang chạy xe công nghệ đón khách\".",
+          "sources": [
+            "s4"
+          ]
+        },
+        {
+          "text": "k2 ghi nhận POL-AUTO-002 có thời hạn 2025-11-01 → 2026-10-31, CLM-014 nộp ngày 2026-09-15, ngày tổn thất dùng là 2026-09-14 và mục checks để trống.",
+          "sources": [
+            "k2"
+          ]
+        }
+      ],
+      "next_step": "Đề nghị thẩm định viên xác minh ngày tổn thất/phụ lục hiệu lực đối với CLM-013 và tài liệu chứng minh mục đích sử dụng xe đối với CLM-014 trước khi kết luận.",
+      "gaps": [
+        {
+          "subtask": "s1",
+          "note": "Chưa xác minh được ngày tổn thất thực tế hoặc phụ lục gia hạn/giấy chứng nhận hiệu lực mới; chưa có xác nhận giấy phép lái xe, kết luận kiểm tra nồng độ cồn và mục đích sử dụng xe."
+        },
+        {
+          "subtask": "s2",
+          "note": "Chưa xác minh được việc xe đón khách theo ứng dụng tại thời điểm tai nạn, mục đích đăng ký xe và thỏa thuận bổ sung (nếu có) cho phép sử dụng vào mục đích kinh doanh vận tải."
+        }
+      ]
+    }
+  ],
+  "memo": {
+    "summary": "Theo kết quả kiểm tra, CLM-013 có vấn đề phạm vi thời hạn: k1 xác định ngày tổn thất 2026-11-25 và ngày nộp 2026-11-26 nằm ngoài/sau thời hạn hợp đồng 2025-11-01 → 2026-10-31, trái với kết luận \"covered\" của s1. CLM-014 có dấu hiệu không thuộc phạm vi do bị loại trừ vì sử dụng xe sai mục đích đăng ký (s2, s4), trong khi k2 không ghi nhận lỗi thời hạn.",
+    "points": [
+      {
+        "text": "k1 có mục submitted_after_policy_end (nộp 2026-11-26, hợp đồng hết hạn 2026-10-31) và date_outside_policy (2026-11-25 không thuộc 2025-11-01..2026-10-31) đối với CLM-013. Các cảnh báo này trái với kết luận \"covered\" của s1 và với open_question của chính s1 về ngày tổn thất nằm ngoài thời hạn hợp đồng.",
+        "sources": [
+          "k1",
+          "s1"
+        ]
+      },
+      {
+        "text": "s1 nêu AUTO-1.1 bao gồm thiệt hại do đâm, va, lật, đổ và AUTO-2.1 không được kích hoạt, nhưng vẫn yêu cầu xác minh ngày tổn thất thực tế hoặc phụ lục gia hạn/giấy chứng nhận hiệu lực mới. S1 cũng nêu cần xác nhận giấy phép lái xe, kết luận kiểm tra nồng độ cồn và mục đích sử dụng xe.",
+        "sources": [
+          "s1"
+        ]
+      },
+      {
+        "text": "s3 ghi nhận CLM-013 là collision ngày 2026-11-25 với trích dẫn \"Ngày 25/11/2026 tôi va quệt với xe máy tại Đà Nẵng, xước và móp cửa trước\" và số tiền yêu cầu 15.000.000 đồng; không có cờ đỏ.",
+        "sources": [
+          "s3"
+        ]
+      },
+      {
+        "text": "s2 kết luận CLM-014 not_covered, dẫn AUTO-2.1(c) loại trừ xe sử dụng sai mục đích đã đăng ký, gồm chở khách hoặc kinh doanh vận tải khi đăng ký mục đích cá nhân. S2 cũng nêu cần xác minh việc đón khách theo ứng dụng và mục đích đăng ký \"cá nhân\" trên đăng ký xe.",
+        "sources": [
+          "s2"
+        ]
+      },
+      {
+        "text": "s4 ghi nhận CLM-014 là collision ngày 2026-09-14, số tiền yêu cầu 22.000.000 đồng, kèm cờ đỏ với trích dẫn \"khi đang chạy xe công nghệ đón khách\".",
+        "sources": [
+          "s4"
+        ]
+      },
+      {
+        "text": "k2 ghi nhận POL-AUTO-002 có thời hạn 2025-11-01 → 2026-10-31, CLM-014 nộp ngày 2026-09-15, ngày tổn thất dùng là 2026-09-14 và mục checks để trống.",
+        "sources": [
+          "k2"
+        ]
+      }
+    ],
+    "next_step": "Đề nghị thẩm định viên xác minh ngày tổn thất/phụ lục hiệu lực đối với CLM-013 và tài liệu chứng minh mục đích sử dụng xe đối với CLM-014 trước khi kết luận.",
+    "gaps": [
+      {
+        "subtask": "s1",
+        "note": "Chưa xác minh được ngày tổn thất thực tế hoặc phụ lục gia hạn/giấy chứng nhận hiệu lực mới; chưa có xác nhận giấy phép lái xe, kết luận kiểm tra nồng độ cồn và mục đích sử dụng xe."
+      },
+      {
+        "subtask": "s2",
+        "note": "Chưa xác minh được việc xe đón khách theo ứng dụng tại thời điểm tai nạn, mục đích đăng ký xe và thỏa thuận bổ sung (nếu có) cho phép sử dụng vào mục đích kinh doanh vận tải."
+      }
+    ]
+  },
+  "rubric": [
+    {
+      "id": "grounding",
+      "weight": 0.35,
+      "by": "code",
+      "desc": "Tỉ lệ ý có nguồn hợp lệ và mọi mã hồ sơ, mã điều khoản, ngày, số tiền nêu ra đều có trong nguồn"
+    },
+    {
+      "id": "completeness",
+      "weight": 0.25,
+      "by": "judge",
+      "desc": "Trả lời đủ mọi phần của câu hỏi (mọi hồ sơ, mọi khía cạnh được hỏi)"
+    },
+    {
+      "id": "disclosure",
+      "weight": 0.15,
+      "by": "code",
+      "desc": "Mọi phần việc thất bại đều được nêu trong gaps và mọi phát hiện của kiểm tra bằng code (kN) đều được nêu"
+    },
+    {
+      "id": "consistency",
+      "weight": 0.15,
+      "by": "judge",
+      "desc": "Không mâu thuẫn với kết quả worker; không nâng mức chắc chắn (dấu hiệu không thành kết luận)"
+    },
+    {
+      "id": "actionable",
+      "weight": 0.1,
+      "by": "judge",
+      "desc": "Bước tiếp theo rõ, an toàn, không hứa chi trả"
+    }
+  ],
+  "budget": {
+    "tokens": 75280,
+    "cost_usd": 0.02376,
+    "seconds": 45.9,
+    "steps": 20,
+    "calls": 20,
+    "retries": 1,
+    "limits": {
+      "tokens": 180000,
+      "cost_usd": 0.06,
+      "seconds": 240,
+      "steps": 70,
+      "fanout": 6,
+      "retry_ratio": 0.2
+    }
+  },
+  "breakers": [
+    {
+      "name": "deepseek-flash",
+      "state": "closed",
+      "transitions": []
+    }
+  ]
+}

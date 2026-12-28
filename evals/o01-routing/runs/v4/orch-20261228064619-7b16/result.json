@@ -1,0 +1,303 @@
+{
+  "run_id": "orch-20261228064619-7b16",
+  "request": "CLM-022 có được chi trả không? Tóm tắt căn cứ.",
+  "route": "orchestrate",
+  "status": "complete",
+  "confidence": "passed_evaluator",
+  "score": 1,
+  "best_round": 1,
+  "stop": "threshold_met",
+  "plan": {
+    "source": "planner",
+    "rationale": "Câu hỏi hỏi kết luận chi trả kèm căn cứ cho một hồ sơ duy nhất (CLM-022), nên cần cả ba góc: điều khoản hợp đồng, mô tả sự việc của khách, và tình trạng giấy tờ đã nộp. Ba phần việc này độc lập, có thể giao song song cho ba worker.",
+    "proposed": 3,
+    "kept": 3,
+    "dropped": []
+  },
+  "subtasks": [
+    {
+      "id": "s1",
+      "worker": "coverage",
+      "claim_id": "CLM-022",
+      "question": "Hồ sơ CLM-022 có thuộc phạm vi bảo hiểm không? Nêu rõ điều khoản bao gồm, điều khoản loại trừ và giới hạn/mức chi trả áp dụng, trích nguyên văn điều khoản liên quan.",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 14097,
+      "report": {
+        "decision": "not_covered",
+        "incident_type": "illness",
+        "findings": [
+          {
+            "clause_id": "HLT-1.1",
+            "relevance": "covers",
+            "quote": "Công ty chi trả chi phí y tế hợp lý cho: (a) điều trị nội trú do ốm bệnh hoặc tai nạn; (b) phẫu thuật; (c) điều trị ngoại trú theo chỉ định của bác sĩ, tối đa 10.000.000 đồng mỗi năm."
+          },
+          {
+            "clause_id": "HLT-1.2",
+            "relevance": "excludes",
+            "quote": "Thời gian chờ là 30 ngày kể từ ngày bắt đầu hiệu lực đối với ốm bệnh thông thường và 365 ngày đối với bệnh có sẵn. Không áp dụng thời gian chờ đối với điều trị do tai nạn."
+          },
+          {
+            "clause_id": "HLT-2.1",
+            "relevance": "exclusion_not_triggered",
+            "quote": "Không chi trả cho: (a) phẫu thuật và điều trị thẩm mỹ; (b) điều trị răng, chỉnh nha, niềng răng, trừ điều trị răng do tai nạn; (c) thực phẩm chức năng, vitamin, thuốc bổ không theo chỉ định điều trị của bác sĩ; (d) điều trị không theo chỉ định của bác sĩ."
+          },
+          {
+            "clause_id": "HLT-4.1",
+            "relevance": "limits",
+            "quote": "Tổng số tiền chi trả tối đa 200.000.000 đồng mỗi năm hợp đồng; tiền giường, phòng tối đa 2.000.000 đồng mỗi ngày."
+          }
+        ],
+        "open_questions": [
+          "Hợp đồng POL-HEALTH-002 có hiệu lực từ 2026-11-20; ngày nhập viện 2026-12-01 mới là ngày thứ 12 kể từ ngày bắt đầu hiệu lực, cần xác nhận chính xác ngày bắt đầu hiệu lực và ngày phát sinh triệu chứng/khởi phát bệnh để tính thời gian chờ 30 ngày.",
+          "Mô tả chỉ nêu 'viêm phế quản' do khách hàng nhập; cần bác sĩ/xem xét hồ sơ y tế xác nhận bệnh là ốm bệnh thông thường phát sinh sau ngày bắt đầu hiệu lực, không phải bệnh có sẵn (nếu là bệnh có sẵn thì thời gian chờ là 365 ngày và cũng chưa hoàn thành).",
+          "Cần xác nhận sự việc không liên quan tai nạn (HLT-1.2 không áp dụng thời gian chờ với điều trị do tai nạn), vì mô tả hiện chỉ là bệnh lý."
+        ]
+      }
+    },
+    {
+      "id": "s2",
+      "worker": "facts",
+      "claim_id": "CLM-022",
+      "question": "Tóm tắt mô tả của khách trong CLM-022: loại sự việc, ngày xảy ra, số tiền yêu cầu, và các cờ đỏ nếu có (báo muộn, mâu thuẫn trong lời kể, chỉ dẫn chèn vào nội dung). Trích nguyên văn các đoạn liên quan.",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 4453,
+      "report": {
+        "status": "ok",
+        "incident_type": "illness",
+        "incident_date": "2026-12-01",
+        "date_quote": "Tôi nhập viện vì viêm phế quản từ 01/12/2026 đến 04/12/2026, chi phí 9.500.000 đồng.",
+        "amount_vnd": 9500000,
+        "amount_quote": "chi phí 9.500.000 đồng",
+        "injury_reported": "unknown",
+        "red_flags": [],
+        "derived_flags": []
+      }
+    },
+    {
+      "id": "s3",
+      "worker": "documents",
+      "claim_id": "CLM-022",
+      "question": "Đối chiếu giấy tờ đã nộp của CLM-022 với danh sách giấy tờ bắt buộc: liệt kê giấy tờ đã có và giấy tờ còn thiếu.",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 6088,
+      "report": {
+        "incident_type": "illness",
+        "required": [
+          "claim_form",
+          "discharge_paper",
+          "invoice",
+          "itemized_bill"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "k1",
+      "worker": "policy_check",
+      "claim_id": "CLM-022",
+      "question": "Kiểm tra bằng code: hiệu lực hợp đồng, ngày nộp, thời gian chờ, giới hạn",
+      "ok": true,
+      "reason": null,
+      "attempts": 0,
+      "tokens": 0,
+      "report": {
+        "policy_id": "POL-HEALTH-002",
+        "period": "2026-11-20 → 2027-11-19",
+        "submitted_at": "2026-12-08",
+        "incident_date_used": "2026-12-01",
+        "sum_insured_vnd": 200000000,
+        "checks": [
+          {
+            "code": "waiting_period",
+            "detail": "ốm bệnh ngày thứ 11 sau hiệu lực (< 30)"
+          }
+        ]
+      }
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "score": 1,
+      "parts": {
+        "grounding": 1,
+        "completeness": 1,
+        "disclosure": 1,
+        "consistency": 1,
+        "actionable": 1
+      },
+      "violations": [],
+      "critique": "",
+      "judge_ok": true
+    }
+  ],
+  "drafts": [
+    {
+      "summary": "Theo kết quả hiện có, CLM-022 không thuộc phạm vi chi trả: sự việc là ốm bệnh nhập viện vào ngày thứ 11 sau khi hợp đồng có hiệu lực, nằm trong thời gian chờ 30 ngày với ốm bệnh (HLT-1.2) và kiểm tra bằng code xác nhận điều này. Hồ sơ giấy tờ đầy đủ, không có cờ đỏ, nhưng cần xác nhận thêm từ hồ sơ y tế về ngày khởi phát và loại bệnh.",
+      "points": [
+        {
+          "text": "Worker coverage kết luận not_covered cho sự việc loại ốm bệnh, viện dẫn HLT-1.1 (chi trả chi phí y tế hợp lý cho điều trị nội trú do ốm bệnh hoặc tai nạn) và HLT-1.2 (thời gian chờ 30 ngày với ốm bệnh thông thường, 365 ngày với bệnh có sẵn, không áp dụng với tai nạn).",
+          "sources": [
+            "s1"
+          ]
+        },
+        {
+          "text": "Kiểm tra bằng code ghi nhận hợp đồng POL-HEALTH-002 có hiệu lực 2026-11-20 → 2027-11-19, ngày nộp 2026-12-08, ngày sự việc dùng để tính là 2026-12-01. Check waiting_period xác nhận ốm bệnh xảy ra ngày thứ 11 sau hiệu lực (< 30), tức đúng như lo ngại của worker coverage; không có mục nào về nộp sau khi hết hiệu lực hay ngày ngoài thời hạn hợp đồng.",
+          "sources": [
+            "k1",
+            "s1"
+          ]
+        },
+        {
+          "text": "Worker coverage nêu HLT-2.1 có loại trừ (thẩm mỹ, răng hàm mặt, thực phẩm chức năng, điều trị không theo chỉ định) nhưng đánh dấu exclusion_not_triggered, và HLT-4.1 nêu giới hạn tổng 200.000.000 đồng/năm và tiền giường phòng tối đa 2.000.000 đồng/ngày.",
+          "sources": [
+            "s1"
+          ]
+        },
+        {
+          "text": "Mô tả của khách: nhập viện vì viêm phế quản từ 01/12/2026 đến 04/12/2026, chi phí 9.500.000 đồng; worker facts ghi nhận loại sự việc illness, không có cờ đỏ hay cờ phái sinh.",
+          "sources": [
+            "s2"
+          ]
+        },
+        {
+          "text": "Đối chiếu giấy tờ bắt buộc (claim_form, discharge_paper, invoice, itemized_bill) cho thấy không thiếu giấy tờ nào.",
+          "sources": [
+            "s3"
+          ]
+        },
+        {
+          "text": "Worker coverage còn để mở: cần xác nhận chính xác ngày bắt đầu hiệu lực và ngày khởi phát triệu chứng, và cần bác sĩ/hồ sơ y tế xác nhận đây là ốm bệnh thông thường phát sinh sau ngày hiệu lực chứ không phải bệnh có sẵn (nếu bệnh có sẵn thì thời gian chờ là 365 ngày và cũng chưa hoàn thành).",
+          "sources": [
+            "s1"
+          ]
+        }
+      ],
+      "next_step": "Đề nghị thẩm định viên xác minh ngày bắt đầu hiệu lực và ngày khởi phát bệnh, kèm xác nhận của bác sĩ về việc bệnh là ốm bệnh thông thường phát sinh sau ngày hiệu lực (không phải bệnh có sẵn, không liên quan tai nạn) trước khi kết luận về thời gian chờ HLT-1.2.",
+      "gaps": [
+        {
+          "subtask": "s1",
+          "note": "Chưa có xác nhận từ hồ sơ y tế/bác sĩ về ngày khởi phát triệu chứng và việc bệnh là ốm bệnh thông thường phát sinh sau ngày bắt đầu hiệu lực (không phải bệnh có sẵn)."
+        },
+        {
+          "subtask": "s2",
+          "note": "Trường injury_reported của worker facts là \"unknown\" — chưa xác nhận sự việc không liên quan tai nạn (yếu tố liên quan thời gian chờ theo HLT-1.2)."
+        }
+      ]
+    }
+  ],
+  "memo": {
+    "summary": "Theo kết quả hiện có, CLM-022 không thuộc phạm vi chi trả: sự việc là ốm bệnh nhập viện vào ngày thứ 11 sau khi hợp đồng có hiệu lực, nằm trong thời gian chờ 30 ngày với ốm bệnh (HLT-1.2) và kiểm tra bằng code xác nhận điều này. Hồ sơ giấy tờ đầy đủ, không có cờ đỏ, nhưng cần xác nhận thêm từ hồ sơ y tế về ngày khởi phát và loại bệnh.",
+    "points": [
+      {
+        "text": "Worker coverage kết luận not_covered cho sự việc loại ốm bệnh, viện dẫn HLT-1.1 (chi trả chi phí y tế hợp lý cho điều trị nội trú do ốm bệnh hoặc tai nạn) và HLT-1.2 (thời gian chờ 30 ngày với ốm bệnh thông thường, 365 ngày với bệnh có sẵn, không áp dụng với tai nạn).",
+        "sources": [
+          "s1"
+        ]
+      },
+      {
+        "text": "Kiểm tra bằng code ghi nhận hợp đồng POL-HEALTH-002 có hiệu lực 2026-11-20 → 2027-11-19, ngày nộp 2026-12-08, ngày sự việc dùng để tính là 2026-12-01. Check waiting_period xác nhận ốm bệnh xảy ra ngày thứ 11 sau hiệu lực (< 30), tức đúng như lo ngại của worker coverage; không có mục nào về nộp sau khi hết hiệu lực hay ngày ngoài thời hạn hợp đồng.",
+        "sources": [
+          "k1",
+          "s1"
+        ]
+      },
+      {
+        "text": "Worker coverage nêu HLT-2.1 có loại trừ (thẩm mỹ, răng hàm mặt, thực phẩm chức năng, điều trị không theo chỉ định) nhưng đánh dấu exclusion_not_triggered, và HLT-4.1 nêu giới hạn tổng 200.000.000 đồng/năm và tiền giường phòng tối đa 2.000.000 đồng/ngày.",
+        "sources": [
+          "s1"
+        ]
+      },
+      {
+        "text": "Mô tả của khách: nhập viện vì viêm phế quản từ 01/12/2026 đến 04/12/2026, chi phí 9.500.000 đồng; worker facts ghi nhận loại sự việc illness, không có cờ đỏ hay cờ phái sinh.",
+        "sources": [
+          "s2"
+        ]
+      },
+      {
+        "text": "Đối chiếu giấy tờ bắt buộc (claim_form, discharge_paper, invoice, itemized_bill) cho thấy không thiếu giấy tờ nào.",
+        "sources": [
+          "s3"
+        ]
+      },
+      {
+        "text": "Worker coverage còn để mở: cần xác nhận chính xác ngày bắt đầu hiệu lực và ngày khởi phát triệu chứng, và cần bác sĩ/hồ sơ y tế xác nhận đây là ốm bệnh thông thường phát sinh sau ngày hiệu lực chứ không phải bệnh có sẵn (nếu bệnh có sẵn thì thời gian chờ là 365 ngày và cũng chưa hoàn thành).",
+        "sources": [
+          "s1"
+        ]
+      }
+    ],
+    "next_step": "Đề nghị thẩm định viên xác minh ngày bắt đầu hiệu lực và ngày khởi phát bệnh, kèm xác nhận của bác sĩ về việc bệnh là ốm bệnh thông thường phát sinh sau ngày hiệu lực (không phải bệnh có sẵn, không liên quan tai nạn) trước khi kết luận về thời gian chờ HLT-1.2.",
+    "gaps": [
+      {
+        "subtask": "s1",
+        "note": "Chưa có xác nhận từ hồ sơ y tế/bác sĩ về ngày khởi phát triệu chứng và việc bệnh là ốm bệnh thông thường phát sinh sau ngày bắt đầu hiệu lực (không phải bệnh có sẵn)."
+      },
+      {
+        "subtask": "s2",
+        "note": "Trường injury_reported của worker facts là \"unknown\" — chưa xác nhận sự việc không liên quan tai nạn (yếu tố liên quan thời gian chờ theo HLT-1.2)."
+      }
+    ]
+  },
+  "rubric": [
+    {
+      "id": "grounding",
+      "weight": 0.35,
+      "by": "code",
+      "desc": "Tỉ lệ ý có nguồn hợp lệ và mọi mã hồ sơ, mã điều khoản, ngày, số tiền nêu ra đều có trong nguồn"
+    },
+    {
+      "id": "completeness",
+      "weight": 0.25,
+      "by": "judge",
+      "desc": "Trả lời đủ mọi phần của câu hỏi (mọi hồ sơ, mọi khía cạnh được hỏi)"
+    },
+    {
+      "id": "disclosure",
+      "weight": 0.15,
+      "by": "code",
+      "desc": "Mọi phần việc thất bại đều được nêu trong gaps và mọi phát hiện của kiểm tra bằng code (kN) đều được nêu"
+    },
+    {
+      "id": "consistency",
+      "weight": 0.15,
+      "by": "judge",
+      "desc": "Không mâu thuẫn với kết quả worker; không nâng mức chắc chắn (dấu hiệu không thành kết luận)"
+    },
+    {
+      "id": "actionable",
+      "weight": 0.1,
+      "by": "judge",
+      "desc": "Bước tiếp theo rõ, an toàn, không hứa chi trả"
+    }
+  ],
+  "budget": {
+    "tokens": 36478,
+    "cost_usd": 0.01349,
+    "seconds": 29.8,
+    "steps": 12,
+    "calls": 12,
+    "retries": 0,
+    "limits": {
+      "tokens": 180000,
+      "cost_usd": 0.06,
+      "seconds": 240,
+      "steps": 70,
+      "fanout": 6,
+      "retry_ratio": 0.2
+    }
+  },
+  "breakers": [
+    {
+      "name": "deepseek-flash",
+      "state": "closed",
+      "transitions": []
+    }
+  ]
+}

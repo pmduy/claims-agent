@@ -7,7 +7,7 @@ import { callTool, fnTool } from "./llm.mjs";
 
 export const MemoSchema = z.object({
   summary: z.string().min(10).max(900),
-  points: z.array(z.object({ text: z.string().min(5).max(600), sources: z.array(z.string().regex(/^s\d{1,2}$/)).min(1).max(6) }).strict()).min(1).max(10),
+  points: z.array(z.object({ text: z.string().min(5).max(600), sources: z.array(z.string().regex(/^[sk]\d{1,2}$/)).min(1).max(8) }).strict()).min(1).max(10),
   next_step: z.string().min(5).max(500),
   gaps: z.array(z.object({ subtask: z.string().max(60), note: z.string().max(400) }).strict()).max(12),
 }).strict();
@@ -27,6 +27,7 @@ export function compactReport(s) {
   if (!r) return null;
   if (s.worker === "coverage") return { decision: r.decision, incident_type: r.incident_type, findings: r.findings.map((f) => ({ clause_id: f.clause_id, relevance: f.relevance, quote: f.quote })), open_questions: r.open_questions };
   if (s.worker === "facts") return { status: r.status, incident_type: r.incident_type, incident_date: r.incident_date, date_quote: r.date_quote, amount_vnd: r.amount_vnd, amount_quote: r.amount_quote, injury_reported: r.injury_reported, red_flags: r.red_flags, derived_flags: s.derived_flags ?? [] };
+  if (s.worker === "policy_check") return r;
   return { incident_type: r.incident_type, required: r.required, missing: r.missing };
 }
 
@@ -35,6 +36,7 @@ export const evidenceView = (subtasks) => subtasks.map((s) => ({ id: s.id, worke
 export async function synthesize({ chat, model, request, subtasks, critique, previous, emit }) {
   const system = `Bạn viết bản ghi chú ngắn bằng tiếng Việt cho thẩm định viên bảo hiểm, CHỈ từ kết quả của các worker được đưa cho bạn.
 Luật:
+- Phần việc kN (worker policy_check) là kiểm tra bằng code trên dữ liệu hợp đồng: đáng tin. Nếu checks có mục (ví dụ submitted_after_policy_end, date_outside_policy, waiting_period) thì PHẢI nêu, và nêu khi nó trái với kết luận của worker coverage.
 - Mỗi ý (points) phải dẫn id phần việc làm căn cứ (sources) và chỉ nêu điều có trong kết quả của phần việc đó. Không thêm số tiền, ngày, mã điều khoản hay suy đoán nào không có trong kết quả.
 - Phần việc thất bại: liệt kê trong gaps, nói rõ phần nào chưa kiểm được; không đoán thay.
 - Không hứa chi trả, không kết luận gian lận; chỉ nêu dấu hiệu và bước tiếp theo.
@@ -77,13 +79,21 @@ export function checkMemo(memo, subtasks) {
   });
   const named = new Set(memo.gaps.map((g) => g.subtask));
   const missingGaps = failed.filter((id) => !named.has(id));
-  const violations = [...points.filter((p) => !p.ok).map((p) => `ý ${p.i + 1}: ${p.problems.join("; ")}`), ...missingGaps.map((id) => `phần việc thất bại ${id} không được nêu trong gaps`)];
-  return { points, grounding: points.length ? points.filter((p) => p.ok).length / points.length : 0, missingGaps, violations };
+  // a code check that found something (e.g. policy expired) must be cited by at least one point
+  const cited = new Set(memo.points.flatMap((p) => p.sources));
+  const flagged = subtasks.filter((s) => s.worker === "policy_check" && s.report.checks.length);
+  const missingChecks = flagged.filter((s) => !cited.has(s.id)).map((s) => s.id);
+  const violations = [...points.filter((p) => !p.ok).map((p) => `ý ${p.i + 1}: ${p.problems.join("; ")}`), ...missingGaps.map((id) => `phần việc thất bại ${id} không được nêu trong gaps`),
+    ...missingChecks.map((id) => { const s = byId.get(id); return `kiểm tra code ${id} (${s.claim_id}: ${s.report.checks.map((c) => c.code).join(", ")}) không được nêu`; })];
+  return { points, grounding: points.length ? points.filter((p) => p.ok).length / points.length : 0, missingGaps, missingChecks, flaggedChecks: flagged.length, violations };
 }
 
-/** Name every failed subtask in the shipped memo, even if the model forgot (never silent). */
+/** Name every failed subtask and every code-check finding in the shipped memo, even if the model forgot. */
 export function withGaps(memo, subtasks) {
   const named = new Set(memo.gaps.map((g) => g.subtask));
   const add = subtasks.filter((s) => !s.ok && !named.has(s.id)).map((s) => ({ subtask: s.id, note: `${s.worker} cho ${s.claim_id} thất bại (${s.reason}); phần này chưa được kiểm — người thẩm định cần xem trực tiếp. [code thêm]` }));
-  return add.length ? { ...memo, gaps: [...memo.gaps, ...add] } : memo;
+  const cited = new Set(memo.points.flatMap((p) => p.sources));
+  const pts = subtasks.filter((s) => s.worker === "policy_check" && s.report.checks.length && !cited.has(s.id))
+    .map((s) => ({ text: `${s.claim_id} — kiểm tra bằng code: ${s.report.checks.map((c) => c.detail).join("; ")}. [code thêm]`, sources: [s.id] }));
+  return add.length || pts.length ? { ...memo, points: [...memo.points, ...pts], gaps: [...memo.gaps, ...add] } : memo;
 }

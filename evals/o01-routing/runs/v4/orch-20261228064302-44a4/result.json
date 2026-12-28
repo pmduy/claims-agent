@@ -1,0 +1,84 @@
+{
+  "run_id": "orch-20261228064302-44a4",
+  "request": "CLM-003 có được bồi thường không, theo điều khoản nào?",
+  "route": "single",
+  "status": "complete",
+  "answer": "CLM-003: not_covered. AUTO-2.2 (excludes): «Không bồi thường mất cắp, mất cướp bộ phận của xe (gương, đèn, logo, lốp, thiết bị điện tử) trừ trường hợp mất cắp, mất cướp toàn bộ xe.» AUTO-1.1 (limits): «Công ty bồi thường thiệt hại vật chất xe do: (a) đâm, va, lật, đổ; (b) hỏa hoạn, cháy, nổ; (c) bão, lũ, ngập nước và thiên tai khác; (d) mất cắp, mất cướp toàn bộ xe; (e) vỡ kính xe.» AUTO-2.1 (exclusion_not_triggered): «Không bồi thường khi: (a) người điều khiển không có giấy phép lái xe hợp lệ; (b) người điều khiển có nồng độ cồn trong máu hoặc hơi thở»",
+  "subtasks": [
+    {
+      "id": "s1",
+      "worker": "coverage",
+      "claim_id": "CLM-003",
+      "question": "CLM-003 có được bồi thường không, theo điều khoản nào?",
+      "ok": true,
+      "report": {
+        "incident_type": "theft",
+        "decision": "not_covered",
+        "findings": [
+          {
+            "clause_id": "AUTO-2.2",
+            "quote": "Không bồi thường mất cắp, mất cướp bộ phận của xe (gương, đèn, logo, lốp, thiết bị điện tử) trừ trường hợp mất cắp, mất cướp toàn bộ xe.",
+            "relevance": "excludes"
+          },
+          {
+            "clause_id": "AUTO-1.1",
+            "quote": "Công ty bồi thường thiệt hại vật chất xe do: (a) đâm, va, lật, đổ; (b) hỏa hoạn, cháy, nổ; (c) bão, lũ, ngập nước và thiên tai khác; (d) mất cắp, mất cướp toàn bộ xe; (e) vỡ kính xe.",
+            "relevance": "limits"
+          },
+          {
+            "clause_id": "AUTO-2.1",
+            "quote": "Không bồi thường khi: (a) người điều khiển không có giấy phép lái xe hợp lệ; (b) người điều khiển có nồng độ cồn trong máu hoặc hơi thở",
+            "relevance": "exclusion_not_triggered"
+          }
+        ],
+        "open_questions": [
+          "Hợp đồng POL-AUTO-001 có điều khoản bổ sung (endorsement) nào mở rộng bảo hiểm cho mất cắp bộ phận lẻ hay không? Hiện chỉ thấy các điều khoản AUTO-1.1 và AUTO-2.2.",
+          "Xe có bị mất cắp toàn bộ hay không: mô tả chỉ nêu mất hai gương chiếu hậu và logo trước, xe vẫn còn — cần xác nhận để loại trừ khả năng áp dụng ngoại lệ 'mất cắp toàn bộ xe'."
+        ],
+        "summary": "Xe bị tháo trộm hai gương chiếu hậu và logo trước (mất cắp bộ phận lẻ, không phải toàn bộ xe) nên không thuộc phạm vi bảo hiểm: AUTO-2.2 loại trừ rõ mất cắp bộ phận (gương, logo) trừ khi mất cắp toàn bộ xe, và AUTO-1.1(d) chỉ bảo hiểm trường hợp mất cắp toàn bộ xe. Kết luận: không được bồi thường theo POL-AUTO-001."
+      },
+      "attempts": 2,
+      "tokens": 16342
+    },
+    {
+      "id": "k1",
+      "worker": "policy_check",
+      "claim_id": "CLM-003",
+      "question": "Kiểm tra bằng code: hiệu lực hợp đồng, ngày nộp, thời gian chờ, giới hạn",
+      "ok": true,
+      "attempts": 0,
+      "tokens": 0,
+      "report": {
+        "policy_id": "POL-AUTO-001",
+        "period": "2026-03-01 → 2027-02-28",
+        "submitted_at": "2026-12-02",
+        "incident_date_used": "chưa có (không có worker facts)",
+        "sum_insured_vnd": 850000000,
+        "checks": []
+      }
+    }
+  ],
+  "budget": {
+    "tokens": 29628,
+    "cost_usd": 0.00816,
+    "seconds": 19.4,
+    "steps": 8,
+    "calls": 8,
+    "retries": 1,
+    "limits": {
+      "tokens": 180000,
+      "cost_usd": 0.06,
+      "seconds": 240,
+      "steps": 70,
+      "fanout": 6,
+      "retry_ratio": 0.2
+    }
+  },
+  "breakers": [
+    {
+      "name": "deepseek-flash",
+      "state": "closed",
+      "transitions": []
+    }
+  ]
+}

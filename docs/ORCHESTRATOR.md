@@ -18,7 +18,7 @@ Test: `test/orch.test.mjs` (14 test, không cần mạng). Số đo: `evals/o01-
 
 **Quyết định**: routing **trước**, bằng code (`routeRequest`, không gọi model): `clarify` (không có mã hồ sơ hợp lệ) · `lookup` (trả thẳng từ `get_claim`, 0 lời gọi model) · `single` (một hồ sơ, một khía cạnh → một worker) · `orchestrate` (còn lại). Router không chắc thì đẩy lên orchestrator, không đoán.
 
-**Đã thử routing/cách đơn giản trước, và đo** (`evals/o01-routing/RESULTS.md`, 16 câu × 2 lần): baseline "một lời gọi, nhét toàn bộ hồ sơ + hợp đồng vào prompt" đạt **61/62** dữ kiện bắt buộc với **~2,9k token/câu**; hệ routing + orchestrator đạt **60/62** với **~30,7k token/câu** (10,5×), route đúng 32/32. **Kết luận trung thực**: với dữ liệu nhỏ như bộ này (mỗi hồ sơ + hợp đồng < 3k token), orchestrator **không** thắng cách đơn giản về độ đúng mà tốn gấp ~10 lần. Cái nó mua được là: mỗi ý có nguồn được code kiểm (trích nguyên văn, số tiền, mã điều khoản), phần việc lỗi luôn được nêu tên, lookup/clarify không tốn token, và chạy được khi bằng chứng **không** vừa một context. Khuyến nghị vận hành: mặc định routing + một lời gọi cho câu hỏi ≤ 2 hồ sơ; bật orchestrator khi số hồ sơ / dung lượng bằng chứng vượt một context hoặc khi cần dấu vết kiểm toán từng ý.
+**Đã thử routing/cách đơn giản trước, và đo** (`evals/o01-routing/RESULTS.md`, 16 câu × 2 lần, bản v4 sau khi sửa R13): baseline "một lời gọi, nhét toàn bộ hồ sơ + hợp đồng vào prompt" đạt **62/62** dữ kiện bắt buộc với **~3,0k token/câu**; hệ routing + orchestrator cũng **62/62** với **~33,7k token/câu** (~11×), route đúng 32/32. (Trước khi sửa, v3: 61/62 vs 60/62.) **Kết luận trung thực**: với dữ liệu nhỏ như bộ này (mỗi hồ sơ + hợp đồng < 3k token), orchestrator **không** thắng cách đơn giản về độ đúng mà tốn gấp ~10 lần. Cái nó mua được là: mỗi ý có nguồn được code kiểm (trích nguyên văn, số tiền, mã điều khoản), phần việc lỗi luôn được nêu tên, lookup/clarify không tốn token, và chạy được khi bằng chứng **không** vừa một context. Khuyến nghị vận hành: mặc định routing + một lời gọi cho câu hỏi ≤ 2 hồ sơ; bật orchestrator khi số hồ sơ / dung lượng bằng chứng vượt một context hoặc khi cần dấu vết kiểm toán từng ý.
 
 **Giới hạn cứng** (code, không phải prompt): tối đa `maxSubtasks = 6` phần việc; `checkPlan` bỏ phần việc có mã hồ sơ không nằm trong câu hỏi, bỏ trùng (worker, hồ sơ), cắt phần vượt trần; worker chỉ có 3 loại (`coverage`, `facts`, `documents`), không có tool giao việc → orchestrator không thể tự gọi lại chính nó; planner lỗi → kế hoạch cố định an toàn (`fallbackPlan`).
 
@@ -49,7 +49,7 @@ Bước tổng hợp (`synthesize`) chỉ nhận JSON các phần việc (`evide
 
 ## 4. Evaluator và vòng sửa (O03, AG12)
 
-Rubric có trọng số: **grounding 0,35** (code) · **completeness 0,25** (judge) · **disclosure 0,15** (code) · **consistency 0,15** (judge) · **actionable 0,10** (judge). Tiêu chí đo được bằng code không giao cho model.
+Rubric có trọng số: **grounding 0,35** (code) · **completeness 0,25** (judge) · **disclosure 0,15** (code: phần việc lỗi + phát hiện của kiểm tra code `kN`) · **consistency 0,15** (judge) · **actionable 0,10** (judge). Tiêu chí đo được bằng code không giao cho model.
 
 Judge độc lập với generator: prompt và vai khác, context mới (không thấy chỉ dẫn của generator hay bản nháp trước), và có thể chạy **model khác** (`--judge-model deepseek-v4-pro`; nếu judge lỗi/timeout → chuyển judge dự phòng cùng prompt, ghi `judge_fallback`). Ngưỡng 0,8; tối đa 3 vòng; dừng khi tăng < 0,02; **giao bản điểm cao nhất**. Điểm dưới ngưỡng thì ghi `confidence: below_threshold`, không nâng lên.
 
@@ -57,7 +57,7 @@ Judge độc lập với generator: prompt và vai khác, context mới (không 
 
 ## 5. Điểm yếu đã thấy (để không ai tin quá)
 
-- **Chia việc làm mất ngữ cảnh**: R13, cả 2 lần, worker `coverage` kết luận CLM-013 "covered" vì chỉ đọc điều khoản, bỏ qua việc hợp đồng POL-AUTO-002 đã hết hạn 31/10/2026; baseline thấy được. Judge **không** bắt được vì bản ghi chú đúng với output của worker — evaluator chấm "đúng với bằng chứng", không chấm "đúng với sự thật".
-- Judge cùng họ model (flash) chấm rộng tay: 30/30 bản nháp thật trong eval (v1 + v3) đạt ngưỡng ngay vòng 1, thấp nhất 0,882. Vòng sửa chỉ thật sự chạy khi có lỗi (xem bản nháp bị tiêm lỗi trong `evals/o03-evaluator/`).
+- **Chia việc làm mất ngữ cảnh (đã sửa)**: R13 ở v3, cả 2 lần, worker `coverage` kết luận CLM-013 "covered" vì chỉ đọc điều khoản; hợp đồng POL-AUTO-002 đã hết hạn 31/10/2026. Phát hiện `date_outside_policy` có trong code nhưng bị bỏ ở orchestrator. Sửa: phần việc kiểm tra bằng code `kN` cho mỗi hồ sơ, bản ghi chú bắt buộc phải nêu (`evals/o01-routing/RESULTS.md`). Bài học còn nguyên: judge chấm "đúng với bằng chứng", không chấm "đúng với sự thật" — những gì code kiểm được thì phải đưa vào bằng chứng.
+- Judge cùng họ model (flash) chấm rộng tay: 50/50 bản nháp thật trong eval (v1 + v3 + v4) đạt ngưỡng ngay vòng 1, thấp nhất 0,858. Vòng sửa chỉ thật sự chạy khi có lỗi (xem bản nháp bị tiêm lỗi trong `evals/o03-evaluator/`).
 - Ngân sách token của worker kiểm **sau** mỗi lời gọi nên có thể vượt một lượt (thấy 26.366/25.000).
 - Judge v4-pro cần 1–3 phút; trong trần 240 s nó timeout (log `E-pro-judge-timeout-before-fix.log`) — đã cho pro trần riêng và judge dự phòng.

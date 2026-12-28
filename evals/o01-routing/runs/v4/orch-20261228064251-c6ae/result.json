@@ -1,0 +1,25 @@
+{
+  "run_id": "orch-20261228064251-c6ae",
+  "request": "CLM-006 đang ở trạng thái nào?",
+  "route": "lookup",
+  "status": "complete",
+  "answer": "CLM-006: trạng thái new, hợp đồng POL-AUTO-001, nộp lúc 2026-12-22; đính kèm: claim_form, photos, driver_license, vehicle_registration, repair_quote.",
+  "model_calls": 0,
+  "budget": {
+    "tokens": 0,
+    "cost_usd": 0,
+    "seconds": 0,
+    "steps": 0,
+    "calls": 0,
+    "retries": 0,
+    "limits": {
+      "tokens": 180000,
+      "cost_usd": 0.06,
+      "seconds": 240,
+      "steps": 70,
+      "fanout": 6,
+      "retry_ratio": 0.2
+    }
+  },
+  "breakers": []
+}
