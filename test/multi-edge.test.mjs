@@ -68,7 +68,7 @@ test("edge: not_covered + missing documents → adjuster_review, never asks the 
   assert.equal(out.unresolved, false);
   assert.deepEqual(out.missing_documents, ["driver_license"]);
   const c = out.decisions.find((d) => d.kind === "conflict" && d.field === "next_step");
-  assert.equal(c.type, "semantic");
+  assert.equal(c.conflict_type, "semantic");
   assert.equal(c.resolution, "adjuster_review");
 });
 

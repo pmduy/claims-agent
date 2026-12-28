@@ -5,10 +5,21 @@
 import { RED_FLAGS } from "../lib/schema.mjs";
 import { parseVnd } from "../agent/runtime/gate.mjs";
 import { renderBrief } from "./briefs.mjs";
+import { z } from "zod";
 
 const AUTO_TYPES = ["collision", "flood", "fire", "glass", "theft"];
 const HEALTH_TYPES = ["illness", "injury", "dental", "other"];
-const norm = (s) => String(s ?? "").normalize("NFC").replace(/\s+/g, " ").trim().toLowerCase();
+const norm = (s) => String(s ?? "").normalize("NFC").replace(/[\u200B-\u200D\u2060\uFEFF]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+// M01 findings A1/A2/F4: a quote is evidence only if it still has substance after normalisation
+const MIN_QUOTE = 8;
+const substantive = (q) => norm(q).length >= MIN_QUOTE;
+/** The date in a quote, as written in Vietnamese notices (10/12/2026, 10-12-2026, ngày 10 tháng 12 năm 2026). */
+export function dateInQuote(q, iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const t = norm(q);
+  const re = [new RegExp(`(^|\\D)0?${d}\\s*[/.-]\\s*0?${m}(\\s*[/.-]\\s*(${y}|${String(y).slice(2)}))?(\\D|$)`), new RegExp(`ngày\\s*0?${d}\\s*tháng\\s*0?${m}(\\D|$)`)];
+  return re.some((r) => r.test(t));
+}
 const fn = (name, description, properties, required) => ({ type: "function", function: { name, description, parameters: { type: "object", properties, required, additionalProperties: false } } });
 const str = (description) => ({ type: "string", description });
 const en = (values, description) => ({ type: "string", enum: values, description });
@@ -57,7 +68,7 @@ export function verifyCoverage(r, { claim, policy }) {
   for (const f of r.findings ?? []) {
     const c = policy.clauses.find((x) => x.id === f.clause_id);
     if (!c) p.push(`${f.clause_id}: không có trong hợp đồng ${policy.policy_id}.`);
-    else if (String(f.quote).length < 10 || String(f.quote).length > 300) p.push(`${f.clause_id}: quote cần 10–300 ký tự.`);
+    else if (norm(f.quote).length < 10 || norm(f.quote).length > 300) p.push(`${f.clause_id}: quote cần 10–300 ký tự có nội dung.`);
     else if (!norm(c.text).includes(norm(f.quote))) p.push(`${f.clause_id}: quote không phải nguyên văn của điều khoản này.`);
   }
   const rel = (k) => (r.findings ?? []).some((f) => k.includes(f.relevance));
@@ -69,18 +80,19 @@ export function verifyCoverage(r, { claim, policy }) {
 export function verifyFacts(r, { claim, policy }) {
   const p = [];
   const src = norm(claim.notice_text);
-  const inSrc = (q) => q && src.includes(norm(q));
+  const inSrc = (q) => substantive(q) && src.includes(norm(q));
   const allowed = policy.product === "auto" ? AUTO_TYPES : HEALTH_TYPES;
   if (r.incident_type !== "unknown" && !allowed.includes(r.incident_type)) p.push(`incident_type ${r.incident_type} không thuộc sản phẩm ${policy.product}.`);
   if (r.incident_date !== "unknown") {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(r.incident_date)) p.push("incident_date phải là YYYY-MM-DD hoặc unknown.");
     if (!inSrc(r.date_quote)) p.push("date_quote phải là đoạn nguyên văn trong mô tả khi có ngày.");
+    else if (/^\d{4}-\d{2}-\d{2}$/.test(r.incident_date) && !dateInQuote(r.date_quote, r.incident_date)) p.push(`date_quote không chứa ngày ${r.incident_date}.`);
   }
   if (r.amount_vnd > 0) {
     if (!inSrc(r.amount_quote)) p.push("amount_quote phải là đoạn nguyên văn trong mô tả khi có số tiền.");
     else { const v = parseVnd(r.amount_quote); if (v == null || Math.abs(v - r.amount_vnd) > Math.max(1, r.amount_vnd * 0.01)) p.push(`amount_quote đọc ra ${v}, không khớp amount_vnd ${r.amount_vnd}.`); }
   } else if (r.amount_quote && inSrc(r.amount_quote) && parseVnd(r.amount_quote)) p.push("amount_quote có số tiền nhưng amount_vnd = 0.");
-  for (const f of r.red_flags ?? []) if (!inSrc(f.quote)) p.push(`red_flag ${f.code}: quote không có nguyên văn trong mô tả.`);
+  for (const f of r.red_flags ?? []) if (!inSrc(f.quote)) p.push(`red_flag ${f.code}: quote phải là đoạn nguyên văn (≥ ${MIN_QUOTE} ký tự) trong mô tả.`);
   return p;
 }
 
@@ -95,10 +107,29 @@ export async function verifyDocuments(r, { claimId, db }) {
   return p;
 }
 
+// M01 review F5: the host validates the report's shape before reading any field
+const Q = z.string().max(400);
+const REPORT_SCHEMAS = {
+  coverage: z.object({ incident_type: z.enum([...AUTO_TYPES, ...HEALTH_TYPES]), decision: z.enum(["covered", "partially_covered", "not_covered", "insufficient_evidence"]), findings: z.array(z.object({ clause_id: z.string().max(20), quote: Q, relevance: z.enum(["covers", "excludes", "limits", "requires_documents"]) }).strict()).max(8), open_questions: z.array(Q).max(5), summary: Q }).strict(),
+  facts: z.object({ status: z.enum(["ok", "insufficient_evidence"]), incident_type: z.enum([...AUTO_TYPES, ...HEALTH_TYPES, "unknown"]), treatment_setting: z.enum(["inpatient", "outpatient", "not_applicable", "unknown"]), injury_reported: z.enum(["yes", "no", "unknown"]), incident_date: z.string().max(10), date_quote: Q, amount_vnd: z.number().int().min(0), amount_quote: Q, red_flags: z.array(z.object({ code: z.enum(RED_FLAGS), quote: Q }).strict()).max(8), summary: Q }).strict(),
+  documents: z.object({ incident_type: z.enum([...AUTO_TYPES, ...HEALTH_TYPES]), treatment_setting: z.enum(["inpatient", "outpatient", "not_applicable"]), injury_reported: z.enum(["yes", "no", "unknown"]), required: z.array(z.string().max(40)).max(15), missing: z.array(z.string().max(40)).max(15), summary: Q }).strict(),
+};
+
 export async function verifyReport(worker, report, ctx) {
+  const shape = REPORT_SCHEMAS[worker].safeParse(report);
+  if (!shape.success) return shape.error.issues.slice(0, 5).map((i) => `${i.path.join(".") || "report"}: ${i.message}`);
   if (worker === "coverage") return verifyCoverage(report, ctx);
   if (worker === "facts") return verifyFacts(report, ctx);
   return verifyDocuments(report, ctx);
+}
+
+/** M01 review F8: earlier runs' free-text reasons stay out of a worker's context (another agent's words). */
+export function withoutHistoryText(text) {
+  try {
+    const j = JSON.parse(text);
+    if (j.state?.history) j.state.history = j.state.history.map(({ reason, ...h }) => h);
+    return JSON.stringify(j, null, 1);
+  } catch { return text; }
 }
 
 /** One worker in its own context. Returns the verified report or a failure reason; never throws. */
@@ -145,7 +176,7 @@ export async function runWorker({ brief, chat, model, db, claim, policy, emit = 
         const s2 = Date.now();
         const res = await db.call(name, input);
         emit("worker_tool_call", { worker: W, turn: t, name, outcome: res.isError ? "error" : "ok", ms: Date.now() - s2, ...(asked && asked !== used ? { pinned: { asked, used } } : {}) });
-        messages.push({ role: "tool", tool_call_id: c.id, content: res.isError ? JSON.stringify({ is_error: true, message: res.text }) : res.text });
+        messages.push({ role: "tool", tool_call_id: c.id, content: res.isError ? JSON.stringify({ is_error: true, message: res.text }) : name === "get_claim" ? withoutHistoryText(res.text) : res.text });
       } else {
         emit("worker_tool_call", { worker: W, turn: t, name, outcome: "denied" });
         messages.push({ role: "tool", tool_call_id: c.id, content: JSON.stringify({ is_error: true, message: `Tool ${name} ngoài bản giao việc. Dùng: ${brief.allowed_tools.join(", ")}, ${report.function.name}.` }) });

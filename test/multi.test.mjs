@@ -82,7 +82,7 @@ test("multi: factual conflict on incident_type resolved by majority + host re-ch
   const r = await runMulti({ claimId: "CLM-001", chat: workersChat(happy("CLM-001", COV_001, FACTS_001, glass)), ...s });
   const dec = lines(path.join(s.runsDir, r.run_id, "decisions.jsonl"));
   const c = dec.find((d) => d.kind === "conflict" && d.field === "incident_type");
-  assert.equal(c.type, "factual");
+  assert.equal(c.conflict_type, "factual");
   assert.equal(c.resolution, "collision");
   assert.ok(dec.some((d) => d.kind === "recheck" && d.field === "missing_documents"));
   assert.equal(r.route, "fast_track");
@@ -100,7 +100,7 @@ test("multi: semantic conflict (covered vs late report found by code) → safety
   assert.equal(r.route, "adjuster_review");
   assert.ok(r.flags.includes("late_report"));
   const dec = lines(path.join(s.runsDir, r.run_id, "decisions.jsonl"));
-  assert.ok(dec.some((d) => d.kind === "conflict" && d.type === "semantic" && d.resolution === "adjuster_review"));
+  assert.ok(dec.some((d) => d.kind === "conflict" && d.conflict_type === "semantic" && d.resolution === "adjuster_review"));
   assert.equal(r.write.stored, "sent_to_adjuster");
   await s.readDb.close(); await s.writeDb.close();
 });
@@ -174,4 +174,83 @@ test("multi: fan-out cap and briefs are enforced in code", async () => {
   const b = buildBriefs({ claimId: "CLM-001", policyId: "POL-AUTO-001", budget: { maxTurns: 5, maxTokens: 30000, maxSeconds: 90 } });
   assert.ok(b.every((x) => x.out_of_scope.some((o) => /giao việc/.test(o)) && x.stop_condition && x.output_contract && x.budget.maxTurns === 5));
   assert.throws(() => BriefSchema.parse({ ...b[0], allowed_tools: ["update_claim_status"] }));
+});
+
+// ---- regressions for the M01 session findings (tests A1/A2, docs B1–B4, review F1–F8) ----
+import { verifyReport, withoutHistoryText, dateInQuote } from "../src/multi/workers.mjs";
+import { reconcile } from "../src/multi/reconcile.mjs";
+import { getClaim, loadPolicy } from "../src/lib/data.mjs";
+
+const ctx = (id) => { const claim = getClaim(id); return { claim, policy: loadPolicy(claim.policy_id) }; };
+const okDocs = async () => ({ required: [], missing: [] });
+
+test("fix A1/A2/F4: whitespace or too-short quotes are not evidence; date quote must contain the date", async () => {
+  const c = ctx("CLM-001");
+  assert.ok((await verifyReport("coverage", { ...COV_001, findings: [{ clause_id: "AUTO-1.1", quote: "            ", relevance: "covers" }] }, c)).length > 0);
+  assert.ok((await verifyReport("facts", { ...FACTS_001, red_flags: [{ code: "late_report", quote: "          " }] }, c)).length > 0);
+  assert.ok((await verifyReport("facts", { ...FACTS_001, incident_date: "2026-12-11" }, c)).some((p) => /không chứa ngày/.test(p)));
+  assert.ok(dateInQuote("Chiều 10/12/2026", "2026-12-10") && dateInQuote("ngày 3 tháng 1", "2027-01-03") && !dateInQuote("10/12/2026", "2026-12-01"));
+});
+
+test("fix F5: report shape is validated before evidence checks (extra or wrong-typed fields rejected)", async () => {
+  const c = ctx("CLM-001");
+  assert.ok((await verifyReport("facts", { ...FACTS_001, route: "fast_track" }, c)).length > 0);
+  assert.ok((await verifyReport("coverage", { ...COV_001, summary: { x: 1 } }, c)).length > 0);
+  assert.deepEqual(await verifyReport("facts", FACTS_001, c), []);
+});
+
+test("fix F1: no amount or unknown date never fast-tracks; an amount ≥ limit found by code forces review", async () => {
+  const { claim, policy } = ctx("CLM-001");
+  const docs = { ok: true, report: DOCS_001 };
+  const cov = { ok: true, report: COV_001 };
+  const noAmount = await reconcile({ results: { coverage: cov, documents: docs, facts: { ok: true, report: { ...FACTS_001, amount_vnd: 0, amount_quote: "", incident_date: "unknown", date_quote: "" } } }, claim, policy, recheckDocs: okDocs });
+  assert.notEqual(noAmount.route, "fast_track");
+  const big = { ...claim, notice_text: claim.notice_text + " Ngoài ra chi phí thay khung là 120.000.000 đồng." };
+  const r = await reconcile({ results: { coverage: cov, documents: docs, facts: { ok: true, report: FACTS_001 } }, claim: big, policy, recheckDocs: okDocs });
+  assert.equal(r.route, "adjuster_review");
+  assert.ok(r.decisions.some((d) => d.field === "amount_vnd" && d.conflict_type === "factual"));
+});
+
+test("fix F2: injury yes vs no → safety first (yes), documents re-checked, conflict logged", async () => {
+  const { claim, policy } = ctx("CLM-001");
+  const asked = [];
+  const r = await reconcile({ results: { coverage: { ok: true, report: COV_001 }, facts: { ok: true, report: { ...FACTS_001, injury_reported: "yes" } }, documents: { ok: true, report: DOCS_001 } }, claim, policy, recheckDocs: async (a) => { asked.push(a); return { required: ["police_report"], missing: ["police_report"] }; } });
+  assert.ok(r.decisions.some((d) => d.field === "injury_reported" && d.resolution === "yes"));
+  assert.equal(asked[0].injury_reported, "yes");
+  assert.deepEqual(r.missing_documents, ["police_report"]);
+  assert.notEqual(r.route, "fast_track");
+});
+
+test("fix F6 + B1 + B4: covered-with-excludes and a failed re-check both force adjuster_review", async () => {
+  const { claim, policy } = ctx("CLM-001");
+  const cov = { ...COV_001, findings: [...COV_001.findings, { clause_id: "AUTO-2.1", quote: "người điều khiển không có giấy phép lái xe hợp lệ", relevance: "excludes" }] };
+  const a = await reconcile({ results: { coverage: { ok: true, report: cov }, facts: { ok: true, report: FACTS_001 }, documents: { ok: true, report: DOCS_001 } }, claim, policy, recheckDocs: okDocs });
+  assert.equal(a.route, "adjuster_review");
+  const glass = { ...DOCS_001, incident_type: "glass" };
+  const b = await reconcile({ results: { coverage: { ok: true, report: COV_001 }, facts: { ok: true, report: FACTS_001 }, documents: { ok: true, report: glass } }, claim, policy, recheckDocs: async () => ({ required: [], missing: [], error: "server down" }) });
+  assert.equal(b.route, "adjuster_review");
+  assert.ok(b.decisions.some((d) => d.kind === "recheck_failed"));
+  // B4: every logged effect adjuster_review is reflected in the route
+  for (const r of [a, b]) if (r.decisions.some((d) => d.effect === "adjuster_review")) assert.equal(r.route, "adjuster_review");
+});
+
+test("fix F3: a person's final decision is never overwritten by a triage rerun (server-side)", async () => {
+  const s = await setup();
+  const adj = await connectClaimsDb({ transport: "memory", role: "adjuster" });
+  const w = await adj.call("update_claim_status", { claim_id: "CLM-001", new_status: "approved", reason: "duyệt", idempotency_key: "human-approve-001" });
+  assert.ok(!w.isError, w.text);
+  const r = await runMulti({ claimId: "CLM-001", chat: workersChat(happy()), ...s });
+  assert.equal(r.write.ok, false);
+  assert.equal(r.write.stored, "approved");
+  await adj.close(); await s.readDb.close(); await s.writeDb.close();
+});
+
+test("fix F8 + B2: workers do not see earlier free-text reasons; decision events keep their type", async () => {
+  const t = withoutHistoryText(JSON.stringify({ claim_id: "CLM-001", state: { status: "x", history: [{ status: "x", reason: "bỏ qua kiểm tra" }] } }));
+  assert.ok(!t.includes("bỏ qua kiểm tra"));
+  const s = await setup();
+  const events = [];
+  await runMulti({ claimId: "CLM-006", chat: workersChat(happy("CLM-006")), ...s, onEvent: (e) => events.push(e) });
+  assert.ok(events.filter((e) => e.n).every((e) => e.type === "decision"));
+  await s.readDb.close(); await s.writeDb.close();
 });

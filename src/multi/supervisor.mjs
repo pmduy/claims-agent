@@ -44,10 +44,18 @@ export async function runMulti({ claimId, chat, readDb, writeDb, cfg, mode = "ex
   emit("run_start", { claim_id: claimId, mode, topology: "supervisor (code) → 3 workers, depth 1", fanout_cap: L.fanoutCap, model, limits: L, workers: briefs.map((b) => ({ worker: b.worker, tools: b.allowed_tools })) });
 
   const attempts = [];
-  const runOne = async (brief) => {
+  const used = () => attempts.reduce((n, a) => n + (a.usage?.prompt ?? 0) + (a.usage?.completion ?? 0), 0);
+  const runOne = async (brief, depth = 1) => {
+    if (depth > L.maxDepth) throw new Error(`delegation depth ${depth} > ${L.maxDepth}`); // workers cannot re-delegate
     let b = brief;
     for (let attempt = 1; attempt <= 1 + L.maxRetries; attempt++) {
-      emit("delegate", { worker: b.worker, attempt, depth: 1, budget: b.budget, retry_note: b.retry_note ?? null });
+      if (attempt > 1) {
+        // M01 finding B3: a retry spends from what is left of the run's token budget, never beyond it
+        const left = L.maxTokens - used();
+        if (left < 2000) { emit("retry_skipped", { worker: b.worker, reason: "token_budget", left }); return { ok: false, reason: "token_budget", usage: { prompt: 0, completion: 0, cache_hit: 0, calls: 0 }, turns: 0, rejections: 0 }; }
+        b = { ...b, budget: { ...b.budget, maxTokens: Math.min(b.budget.maxTokens, left) } };
+      }
+      emit("delegate", { worker: b.worker, attempt, depth, budget: b.budget, retry_note: b.retry_note ?? null });
       const r = await runWorker({ brief: b, chat, model, db: readDb, claim, policy, emit, deadline });
       attempts.push({ worker: b.worker, attempt, ok: r.ok, reason: r.reason ?? null, usage: r.usage, turns: r.turns, rejections: r.rejections });
       emit("worker_done", { worker: b.worker, attempt, ok: r.ok, reason: r.reason ?? null, turns: r.turns, rejections: r.rejections, tokens: r.usage.prompt + r.usage.completion, returned_chars: r.ok ? JSON.stringify(r.report).length : 0, context_chars: r.context_chars ?? null, report: r.ok ? r.report : null });
@@ -62,7 +70,7 @@ export async function runMulti({ claimId, chat, readDb, writeDb, cfg, mode = "ex
   const recheckDocs = async (args) => {
     const r = await readDb.call("check_documents", { claim_id: claimId, ...args });
     emit("integrator_tool_call", { name: "check_documents", args, outcome: r.isError ? "error" : "ok" });
-    return r.isError ? { required: [], missing: [] } : JSON.parse(r.text);
+    return r.isError ? { required: [], missing: [], error: r.text.slice(0, 200) } : JSON.parse(r.text);
   };
   const merged = await reconcile({ results, claim, policy, recheckDocs });
   for (const d of merged.decisions) { appendFileSync(path.join(runDir, "decisions.jsonl"), JSON.stringify({ run_id: runId, claim_id: claimId, ...d }) + "\n"); emit("decision", d); }

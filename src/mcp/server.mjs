@@ -156,6 +156,9 @@ export function buildServer({ role = process.env.CLAIMS_MCP_ROLE ?? "triage_agen
     if (r.error) return fail(r.error);
     if (!args.reason.trim()) return fail("reason đang trống. Ghi lý do ngắn có mã điều khoản hoặc kết quả kiểm tra.");
     if (args.idempotency_key.length < 8) return fail("idempotency_key quá ngắn (< 8 ký tự). Dùng dạng <run_id>:<claim_id>:status.");
+    // M01 review F3: a person's final decision (approved / rejected) is never overwritten by triage
+    const current = getClaimState(args.claim_id).status;
+    if (role !== "adjuster" && ["approved", "rejected"].includes(current)) return fail(`Từ chối: hồ sơ ${args.claim_id} đã được người thẩm định chốt (${current}); phân loại không được đổi. Không thử lại.`);
     const res = idempotent("update_claim_status", args.idempotency_key, args, () => {
       const s = setClaimStatus(args.claim_id, args.new_status, { by: role, reason: args.reason, key: args.idempotency_key });
       return { claim_id: args.claim_id, status: s.status, history_length: s.history.length };
