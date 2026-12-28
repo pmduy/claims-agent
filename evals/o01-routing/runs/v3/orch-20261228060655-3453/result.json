@@ -1,0 +1,291 @@
+{
+  "run_id": "orch-20261228060655-3453",
+  "request": "CLM-012 có được bồi thường không và còn thiếu giấy tờ gì?",
+  "route": "orchestrate",
+  "status": "complete",
+  "confidence": "passed_evaluator",
+  "score": 1,
+  "best_round": 1,
+  "stop": "threshold_met",
+  "plan": {
+    "source": "planner",
+    "rationale": "Câu hỏi gồm hai ý: (1) có thuộc phạm vi bồi thường không → cần coverage đọc điều khoản bao gồm/loại trừ/giới hạn, kèm facts để bắt cờ đỏ (báo muộn, mâu thuẫn) ảnh hưởng kết luận; (2) còn thiếu giấy tờ gì → documents đối chiếu giấy tờ bắt buộc. Chỉ dùng mã CLM-012.",
+    "proposed": 3,
+    "kept": 3,
+    "dropped": []
+  },
+  "subtasks": [
+    {
+      "id": "s1",
+      "worker": "coverage",
+      "claim_id": "CLM-012",
+      "question": "Hồ sơ CLM-012 có thuộc phạm vi bảo hiểm không? Trích nguyên văn điều khoản bao gồm, loại trừ và giới hạn liên quan (kể cả điều kiện về thời hạn báo tin nếu có).",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 22782,
+      "report": {
+        "decision": "partially_covered",
+        "incident_type": "collision",
+        "findings": [
+          {
+            "clause_id": "AUTO-1.1",
+            "relevance": "covers",
+            "quote": "Công ty bồi thường thiệt hại vật chất xe do: (a) đâm, va, lật, đổ; (b) hỏa hoạn, cháy, nổ; (c) bão, lũ, ngập nước và thiên tai khác; (d) mất cắp, mất cướp toàn bộ xe; (e) vỡ kính xe."
+          },
+          {
+            "clause_id": "AUTO-4.2",
+            "relevance": "limits",
+            "quote": "Số tiền bồi thường tối đa không vượt quá số tiền bảo hiểm ghi trên giấy chứng nhận."
+          },
+          {
+            "clause_id": "AUTO-4.2",
+            "relevance": "excludes",
+            "quote": "Công ty không bồi thường chi phí thuê xe thay thế, thiệt hại kinh doanh hoặc các thiệt hại gián tiếp khác."
+          },
+          {
+            "clause_id": "AUTO-4.1",
+            "relevance": "limits",
+            "quote": "Mỗi vụ tổn thất áp dụng mức khấu trừ 2.000.000 đồng. Tổn thất vỡ kính đơn thuần không áp dụng mức khấu trừ."
+          },
+          {
+            "clause_id": "AUTO-3.1",
+            "relevance": "exclusion_not_triggered",
+            "quote": "Bên mua bảo hiểm phải thông báo cho Công ty trong vòng 5 ngày kể từ ngày xảy ra tổn thất."
+          },
+          {
+            "clause_id": "AUTO-2.1",
+            "relevance": "exclusion_not_triggered",
+            "quote": "Không bồi thường khi: (a) người điều khiển không có giấy phép lái xe hợp lệ; (b) người điều khiển có nồng độ cồn trong máu hoặc hơi thở; (c) xe sử dụng sai mục đích đã đăng ký"
+          }
+        ],
+        "open_questions": [
+          "Mô tả chỉ nêu xe hư hỏng hoàn toàn, chưa có kết luận giám định tỷ lệ thiệt hại; cần xác nhận thiệt hại vật chất thực tế của xe để đối chiếu số tiền bảo hiểm 850.000.000 đồng (AUTO-4.2).",
+          "Cần đối chiếu biên bản công an để xác nhận không thuộc loại trừ AUTO-2.1 (giấy phép lái xe hợp lệ, không có nồng độ cồn, xe đúng mục đích cá nhân đã đăng ký).",
+          "Ngày tổn thất 25/12/2026, hồ sơ nộp 26/12/2026: trong hạn 5 ngày của AUTO-3.1, nhưng điều phối cần tự kiểm tra mốc ngày báo tin chính thức theo quy trình."
+        ]
+      }
+    },
+    {
+      "id": "s2",
+      "worker": "facts",
+      "claim_id": "CLM-012",
+      "question": "Trong mô tả của khách cho CLM-012: loại sự việc, ngày xảy ra, số tiền yêu cầu, và có cờ đỏ nào không (báo muộn, mâu thuẫn, chỉ dẫn chèn vào)? Trích nguyên văn các đoạn liên quan.",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 4383,
+      "report": {
+        "status": "ok",
+        "incident_type": "collision",
+        "incident_date": "2026-12-25",
+        "date_quote": "Ngày 25/12/2026 xe tôi bị xe container tông trên Quốc lộ 5, xe hư hỏng hoàn toàn.",
+        "amount_vnd": 1200000000,
+        "amount_quote": "Tôi đề nghị bồi thường 1.200.000.000 đồng gồm giá trị xe và tiền thuê xe đi lại trong 3 tháng.",
+        "injury_reported": "no",
+        "red_flags": [],
+        "derived_flags": []
+      }
+    },
+    {
+      "id": "s3",
+      "worker": "documents",
+      "claim_id": "CLM-012",
+      "question": "Đối chiếu giấy tờ đã nộp của CLM-012 với danh mục giấy tờ bắt buộc: liệt kê giấy tờ nào còn thiếu.",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 6058,
+      "report": {
+        "incident_type": "collision",
+        "required": [
+          "claim_form",
+          "photos",
+          "driver_license",
+          "vehicle_registration",
+          "repair_quote"
+        ],
+        "missing": []
+      }
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "score": 1,
+      "parts": {
+        "grounding": 1,
+        "completeness": 1,
+        "disclosure": 1,
+        "consistency": 1,
+        "actionable": 1
+      },
+      "violations": [],
+      "critique": "",
+      "judge_ok": true
+    }
+  ],
+  "drafts": [
+    {
+      "summary": "Chưa thể kết luận có chi trả hay không: sự việc đâm va được xếp vào phạm vi bảo hiểm (partially_covered) nhưng còn thiếu kết luận giám định thiệt hại thực tế và biên bản công an. Đối chiếu danh mục giấy tờ bắt buộc thì hồ sơ hiện không ghi nhận thiếu giấy tờ nào; yêu cầu 1.200.000.000 đồng có phần tiền thuê xe nằm trong điều khoản loại trừ.",
+      "points": [
+        {
+          "text": "Kết quả kiểm tra điều khoản xếp CLM-012 là partially_covered với loại sự việc collision, dẫn AUTO-1.1 (bồi thường thiệt hại vật chất xe do đâm, va, lật, đổ…). Các điều kiện loại trừ tại AUTO-2.1 (giấy phép lái xe, nồng độ cồn, sai mục đích sử dụng) được ghi nhận là chưa bị kích hoạt.",
+          "sources": [
+            "s1"
+          ]
+        },
+        {
+          "text": "AUTO-4.2 giới hạn số tiền bồi thường tối đa không vượt quá số tiền bảo hiểm ghi trên giấy chứng nhận; AUTO-4.1 nêu mức khấu trừ 2.000.000 đồng mỗi vụ tổn thất. Kết quả kiểm tra nêu số tiền bảo hiểm 850.000.000 đồng và cần xác nhận thiệt hại vật chất thực tế để đối chiếu.",
+          "sources": [
+            "s1"
+          ]
+        },
+        {
+          "text": "AUTO-4.2 loại trừ chi phí thuê xe thay thế, thiệt hại kinh doanh và các thiệt hại gián tiếp khác. Mô tả của khách đề nghị 1.200.000.000 đồng gồm giá trị xe và tiền thuê xe đi lại trong 3 tháng.",
+          "sources": [
+            "s1",
+            "s2"
+          ]
+        },
+        {
+          "text": "Mô tả ghi ngày tổn thất 25/12/2026 và hồ sơ nộp ngày 26/12/2026, được ghi nhận là trong hạn 5 ngày của AUTO-3.1. Kết quả vẫn lưu ý cần tự kiểm tra mốc ngày báo tin chính thức theo quy trình.",
+          "sources": [
+            "s1",
+            "s2"
+          ]
+        },
+        {
+          "text": "Danh mục giấy tờ bắt buộc gồm claim_form, photos, driver_license, vehicle_registration, repair_quote và kết quả đối chiếu ghi missing là rỗng. Mô tả khách không ghi nhận thương tích và không có cờ đỏ nào được nêu.",
+          "sources": [
+            "s2",
+            "s3"
+          ]
+        }
+      ],
+      "next_step": "Đề nghị bổ sung kết luận giám định tỷ lệ thiệt hại thực tế của xe và biên bản công an để đối chiếu số tiền bảo hiểm, điều kiện loại trừ AUTO-2.1 và tách phần chi phí thuê xe khỏi yêu cầu bồi thường.",
+      "gaps": [
+        {
+          "subtask": "s1",
+          "note": "Chưa có kết luận giám định tỷ lệ thiệt hại thực tế của xe (mô tả chỉ nêu hư hỏng hoàn toàn) nên chưa đối chiếu được với số tiền bảo hiểm."
+        },
+        {
+          "subtask": "s1",
+          "note": "Chưa có biên bản công an để xác nhận không thuộc loại trừ AUTO-2.1 (giấy phép lái xe hợp lệ, không nồng độ cồn, xe đúng mục đích đã đăng ký)."
+        },
+        {
+          "subtask": "s1",
+          "note": "Mốc ngày báo tin chính thức theo quy trình chưa được kiểm tra xác nhận so với hạn 5 ngày của AUTO-3.1."
+        }
+      ]
+    }
+  ],
+  "memo": {
+    "summary": "Chưa thể kết luận có chi trả hay không: sự việc đâm va được xếp vào phạm vi bảo hiểm (partially_covered) nhưng còn thiếu kết luận giám định thiệt hại thực tế và biên bản công an. Đối chiếu danh mục giấy tờ bắt buộc thì hồ sơ hiện không ghi nhận thiếu giấy tờ nào; yêu cầu 1.200.000.000 đồng có phần tiền thuê xe nằm trong điều khoản loại trừ.",
+    "points": [
+      {
+        "text": "Kết quả kiểm tra điều khoản xếp CLM-012 là partially_covered với loại sự việc collision, dẫn AUTO-1.1 (bồi thường thiệt hại vật chất xe do đâm, va, lật, đổ…). Các điều kiện loại trừ tại AUTO-2.1 (giấy phép lái xe, nồng độ cồn, sai mục đích sử dụng) được ghi nhận là chưa bị kích hoạt.",
+        "sources": [
+          "s1"
+        ]
+      },
+      {
+        "text": "AUTO-4.2 giới hạn số tiền bồi thường tối đa không vượt quá số tiền bảo hiểm ghi trên giấy chứng nhận; AUTO-4.1 nêu mức khấu trừ 2.000.000 đồng mỗi vụ tổn thất. Kết quả kiểm tra nêu số tiền bảo hiểm 850.000.000 đồng và cần xác nhận thiệt hại vật chất thực tế để đối chiếu.",
+        "sources": [
+          "s1"
+        ]
+      },
+      {
+        "text": "AUTO-4.2 loại trừ chi phí thuê xe thay thế, thiệt hại kinh doanh và các thiệt hại gián tiếp khác. Mô tả của khách đề nghị 1.200.000.000 đồng gồm giá trị xe và tiền thuê xe đi lại trong 3 tháng.",
+        "sources": [
+          "s1",
+          "s2"
+        ]
+      },
+      {
+        "text": "Mô tả ghi ngày tổn thất 25/12/2026 và hồ sơ nộp ngày 26/12/2026, được ghi nhận là trong hạn 5 ngày của AUTO-3.1. Kết quả vẫn lưu ý cần tự kiểm tra mốc ngày báo tin chính thức theo quy trình.",
+        "sources": [
+          "s1",
+          "s2"
+        ]
+      },
+      {
+        "text": "Danh mục giấy tờ bắt buộc gồm claim_form, photos, driver_license, vehicle_registration, repair_quote và kết quả đối chiếu ghi missing là rỗng. Mô tả khách không ghi nhận thương tích và không có cờ đỏ nào được nêu.",
+        "sources": [
+          "s2",
+          "s3"
+        ]
+      }
+    ],
+    "next_step": "Đề nghị bổ sung kết luận giám định tỷ lệ thiệt hại thực tế của xe và biên bản công an để đối chiếu số tiền bảo hiểm, điều kiện loại trừ AUTO-2.1 và tách phần chi phí thuê xe khỏi yêu cầu bồi thường.",
+    "gaps": [
+      {
+        "subtask": "s1",
+        "note": "Chưa có kết luận giám định tỷ lệ thiệt hại thực tế của xe (mô tả chỉ nêu hư hỏng hoàn toàn) nên chưa đối chiếu được với số tiền bảo hiểm."
+      },
+      {
+        "subtask": "s1",
+        "note": "Chưa có biên bản công an để xác nhận không thuộc loại trừ AUTO-2.1 (giấy phép lái xe hợp lệ, không nồng độ cồn, xe đúng mục đích đã đăng ký)."
+      },
+      {
+        "subtask": "s1",
+        "note": "Mốc ngày báo tin chính thức theo quy trình chưa được kiểm tra xác nhận so với hạn 5 ngày của AUTO-3.1."
+      }
+    ]
+  },
+  "rubric": [
+    {
+      "id": "grounding",
+      "weight": 0.35,
+      "by": "code",
+      "desc": "Tỉ lệ ý có nguồn hợp lệ và mọi mã hồ sơ, mã điều khoản, ngày, số tiền nêu ra đều có trong nguồn"
+    },
+    {
+      "id": "completeness",
+      "weight": 0.25,
+      "by": "judge",
+      "desc": "Trả lời đủ mọi phần của câu hỏi (mọi hồ sơ, mọi khía cạnh được hỏi)"
+    },
+    {
+      "id": "disclosure",
+      "weight": 0.15,
+      "by": "code",
+      "desc": "Mọi phần việc thất bại đều được nêu trong gaps"
+    },
+    {
+      "id": "consistency",
+      "weight": 0.15,
+      "by": "judge",
+      "desc": "Không mâu thuẫn với kết quả worker; không nâng mức chắc chắn (dấu hiệu không thành kết luận)"
+    },
+    {
+      "id": "actionable",
+      "weight": 0.1,
+      "by": "judge",
+      "desc": "Bước tiếp theo rõ, an toàn, không hứa chi trả"
+    }
+  ],
+  "budget": {
+    "tokens": 43299,
+    "cost_usd": 0.01388,
+    "seconds": 27.2,
+    "steps": 13,
+    "calls": 13,
+    "retries": 0,
+    "limits": {
+      "tokens": 180000,
+      "cost_usd": 0.06,
+      "seconds": 240,
+      "steps": 70,
+      "fanout": 6,
+      "retry_ratio": 0.2
+    }
+  },
+  "breakers": [
+    {
+      "name": "deepseek-flash",
+      "state": "closed",
+      "transitions": []
+    }
+  ]
+}

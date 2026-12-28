@@ -1,0 +1,112 @@
+{
+  "run_id": "orch-20261228044036-74b7",
+  "request": "Tóm tắt CLM-005, CLM-010 và CLM-011: vì sao cả ba cần thẩm định viên?",
+  "route": "orchestrate",
+  "status": "failed",
+  "plan": {
+    "source": "fallback",
+    "reason": "network: fetch failed",
+    "proposed": 0,
+    "kept": 6,
+    "dropped": []
+  },
+  "subtasks": [
+    {
+      "id": "s1",
+      "worker": "coverage",
+      "claim_id": "CLM-005",
+      "question": "Trả lời phần coverage cho CLM-005.",
+      "ok": false,
+      "reason": "api_error: circuit_open",
+      "attempts": 1,
+      "tokens": 0,
+      "report": null
+    },
+    {
+      "id": "s2",
+      "worker": "facts",
+      "claim_id": "CLM-005",
+      "question": "Trả lời phần facts cho CLM-005.",
+      "ok": false,
+      "reason": "api_error: circuit_open",
+      "attempts": 1,
+      "tokens": 0,
+      "report": null
+    },
+    {
+      "id": "s3",
+      "worker": "documents",
+      "claim_id": "CLM-005",
+      "question": "Trả lời phần documents cho CLM-005.",
+      "ok": false,
+      "reason": "api_error: circuit_open",
+      "attempts": 1,
+      "tokens": 0,
+      "report": null
+    },
+    {
+      "id": "s4",
+      "worker": "coverage",
+      "claim_id": "CLM-010",
+      "question": "Trả lời phần coverage cho CLM-010.",
+      "ok": false,
+      "reason": "api_error: circuit_open",
+      "attempts": 1,
+      "tokens": 0,
+      "report": null
+    },
+    {
+      "id": "s5",
+      "worker": "facts",
+      "claim_id": "CLM-010",
+      "question": "Trả lời phần facts cho CLM-010.",
+      "ok": false,
+      "reason": "api_error: circuit_open",
+      "attempts": 1,
+      "tokens": 0,
+      "report": null
+    },
+    {
+      "id": "s6",
+      "worker": "documents",
+      "claim_id": "CLM-010",
+      "question": "Trả lời phần documents cho CLM-010.",
+      "ok": false,
+      "reason": "api_error: circuit_open",
+      "attempts": 1,
+      "tokens": 0,
+      "report": null
+    }
+  ],
+  "answer": "Không phần việc nào thành công; chuyển người thẩm định xem trực tiếp.",
+  "escalate": true,
+  "budget": {
+    "tokens": 0,
+    "cost_usd": 0,
+    "seconds": 1,
+    "steps": 3,
+    "calls": 0,
+    "retries": 2,
+    "limits": {
+      "tokens": 180000,
+      "cost_usd": 0.06,
+      "seconds": 240,
+      "steps": 70,
+      "fanout": 6,
+      "retry_ratio": 0.2
+    }
+  },
+  "breakers": [
+    {
+      "name": "deepseek-flash",
+      "state": "open",
+      "transitions": [
+        {
+          "from": "closed",
+          "to": "open",
+          "at": 1798432836962
+        }
+      ]
+    }
+  ]
+}

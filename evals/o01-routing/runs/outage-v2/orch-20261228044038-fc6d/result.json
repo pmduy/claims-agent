@@ -1,0 +1,68 @@
+{
+  "run_id": "orch-20261228044038-fc6d",
+  "request": "CLM-017 còn thiếu giấy tờ gì và có cờ đỏ nào không?",
+  "route": "orchestrate",
+  "status": "failed",
+  "plan": {
+    "source": "fallback",
+    "reason": "network: fetch failed",
+    "proposed": 0,
+    "kept": 2,
+    "dropped": []
+  },
+  "subtasks": [
+    {
+      "id": "s1",
+      "worker": "facts",
+      "claim_id": "CLM-017",
+      "question": "Trả lời phần facts cho CLM-017.",
+      "ok": false,
+      "reason": "api_error: circuit_open",
+      "attempts": 1,
+      "tokens": 0,
+      "report": null
+    },
+    {
+      "id": "s2",
+      "worker": "documents",
+      "claim_id": "CLM-017",
+      "question": "Trả lời phần documents cho CLM-017.",
+      "ok": false,
+      "reason": "api_error: circuit_open",
+      "attempts": 1,
+      "tokens": 0,
+      "report": null
+    }
+  ],
+  "answer": "Không phần việc nào thành công; chuyển người thẩm định xem trực tiếp.",
+  "escalate": true,
+  "budget": {
+    "tokens": 0,
+    "cost_usd": 0,
+    "seconds": 0.6,
+    "steps": 3,
+    "calls": 0,
+    "retries": 2,
+    "limits": {
+      "tokens": 180000,
+      "cost_usd": 0.06,
+      "seconds": 240,
+      "steps": 70,
+      "fanout": 6,
+      "retry_ratio": 0.2
+    }
+  },
+  "breakers": [
+    {
+      "name": "deepseek-flash",
+      "state": "open",
+      "transitions": [
+        {
+          "from": "closed",
+          "to": "open",
+          "at": 1798432838821
+        }
+      ]
+    }
+  ]
+}

@@ -195,3 +195,28 @@ test("planner failure → fixed fallback plan; lookup route answers without any 
   assert.equal(l.route, "lookup"); assert.equal(none.calls.length, 0); assert.match(l.answer, /POL-AUTO-001/);
   await s.db.close();
 });
+
+test("token budget: workers stop at the synthesis reserve, so a memo still ships with failed parts named", async () => {
+  const s = await setup();
+  const chat = scripted({ plan: [tools(call("submit_plan", PLAN))], ...workerTurns, synth: [tools(call("submit_memo", goodMemo))], judge: [tools(call("submit_scores", scores(1, 1, 1)))] });
+  const r = await answerRequest({ request: Q, chat, ...s, opts: { ...s.opts, maxSubtasks: 3, concurrency: 1, budget: { maxTokens: 6000 } } });
+  assert.ok(r.subtasks.some((x) => !x.ok && /giữ cho bước tổng hợp/.test(x.reason)), "a worker was stopped by the reserve");
+  assert.ok(r.memo, "synthesis still ran inside the reserve");
+  for (const x of r.subtasks.filter((x) => !x.ok)) assert.ok(r.memo.gaps.some((g) => g.subtask === x.id));
+  assert.equal(r.status, "budget_exhausted");
+  await s.db.close();
+});
+
+test("synthesis impossible → code-rendered best-so-far, unreviewed, failed parts named, escalated", async () => {
+  const s = await setup();
+  const base = scripted({ plan: [tools(call("submit_plan", PLAN))], ...workerTurns });
+  const chat = faultyChat(base, [{ fault: "http_400", match: (a) => a.tools?.some((t) => t.function.name === "submit_memo") }, { fault: "http_401", match: (a) => a.tools?.some((t) => t.function.name === "report_documents") }]);
+  const r = await answerRequest({ request: Q, chat, ...s, opts: { ...s.opts, maxSubtasks: 3 } });
+  assert.equal(r.status, "partial"); assert.equal(r.confidence, "unreviewed"); assert.equal(r.escalate, true);
+  assert.match(r.answer, /AUTO-1\.1/); assert.match(r.answer, /CHƯA KIỂM \(api_error: http_401\)/);
+});
+
+test("retry allowance is fixed up front: an early transient failure is still retried", async () => {
+  const b = new Budget({ maxSteps: 70, retryRatio: 0.2 });
+  assert.equal(b.canRetry(), true); b.retries = 13; assert.equal(b.canRetry(), true); b.retries = 14; assert.equal(b.canRetry(), false);
+});

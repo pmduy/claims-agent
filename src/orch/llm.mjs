@@ -1,9 +1,9 @@
 // One structured model call through a tool: ask, parse, validate with zod, one repair round.
-export async function callTool({ chat, model, system, user, tool, schema, maxTokens = 3000, emit = () => {}, label }) {
+export async function callTool({ chat, model, system, user, tool, schema, maxTokens = 3000, timeoutMs, emit = () => {}, label }) {
   const messages = [{ role: "system", content: system }, { role: "user", content: user }];
   const usage = { prompt: 0, completion: 0 };
   for (let round = 0; round < 3; round++) {
-    const r = await chat({ model, messages, tools: [tool], tool_choice: "auto", max_tokens: maxTokens });
+    const r = await chat({ model, messages, tools: [tool], tool_choice: "auto", max_tokens: maxTokens, ...(timeoutMs ? { timeoutMs } : {}) });
     if (!r.ok) return { ok: false, reason: r.reason, usage, budget_stop: r.budget_stop };
     usage.prompt += r.usage?.prompt_tokens ?? 0; usage.completion += r.usage?.completion_tokens ?? 0;
     emit("model_call", { label, round, prompt_tokens: r.usage?.prompt_tokens, completion_tokens: r.usage?.completion_tokens });

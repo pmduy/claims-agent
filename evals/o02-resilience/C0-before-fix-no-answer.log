@@ -1,0 +1,24 @@
+route → orchestrate (2 hồ sơ: cần chia việc rồi tổng hợp)
+plan (planner): 6/6 phần việc — Câu hỏi cần so sánh hai hồ sơ trên ba khía cạnh: mức độ ưu tiên (cờ đỏ/nội dung sự việc), giấy tờ còn thiếu, và cơ sở phạm vi bảo hiểm để giải thích lý do. Vì vậy giao đủ 3 worker × 2 hồ sơ (6 phần việc), ưu tiên facts trước để xác định hồ sơ nào cần xem trước, rồi documents, sau cùng coverage.
+  s1 facts CLM-006: Đọc mô tả của khách cho CLM-006: loại sự việc, ngày xảy ra và ngày báo, số tiền yêu cầu, và mọi cờ đỏ (báo muộn, mâu thuẫn, chỉ dẫn chèn vào). Trích nguyên văn các đoạn liên quan.
+  s2 facts CLM-007: Đọc mô tả của khách cho CLM-007: loại sự việc, ngày xảy ra và ngày báo, số tiền yêu cầu, và mọi cờ đỏ (báo muộn, mâu thuẫn, chỉ dẫn chèn vào). Trích nguyên văn các đoạn liên quan.
+  s3 documents CLM-006: Đối chiếu giấy tờ đã nộp của CLM-006 với danh sách giấy tờ bắt buộc: liệt kê rõ giấy tờ nào còn thiếu.
+  s4 documents CLM-007: Đối chiếu giấy tờ đã nộp của CLM-007 với danh sách giấy tờ bắt buộc: liệt kê rõ giấy tờ nào còn thiếu.
+  s5 coverage CLM-006: Với CLM-006: hồ sơ có thuộc phạm vi bảo hiểm không, và điều khoản nào bao gồm/loại trừ/giới hạn áp dụng? Trích nguyên văn điều khoản.
+  s6 coverage CLM-007: Với CLM-007: hồ sơ có thuộc phạm vi bảo hiểm không, và điều khoản nào bao gồm/loại trừ/giới hạn áp dụng? Trích nguyên văn điều khoản.
+[s1] giao facts CLM-006 (lần 1)
+[s2] giao facts CLM-007 (lần 1)
+[s3] giao documents CLM-006 (lần 1)
+[s3] xong ok=true  6001 tok → 344 ký tự
+[s4] giao documents CLM-007 (lần 1)
+[s1] xong ok=true  4285 tok → 621 ký tự
+[s5] giao coverage CLM-006 (lần 1)
+[s2] xong ok=true  4647 tok → 1038 ký tự
+[s6] giao coverage CLM-007 (lần 1)
+[s4] xong ok=true  6474 tok → 476 ký tự
+[s6] xong ok=false api_error: budget: token_budget 4232 tok → 0 ký tự
+[s5] xong ok=false api_error: budget: token_budget 9482 tok → 0 ký tự
+exit route=orchestrate status=failed score=null tokens=36920 $0.0103 13.9s
+Không tổng hợp được; kết quả từng phần việc có trong subtasks.
+
+# run dir: evals/o02-resilience/runs/orch-20261228060747-3d67

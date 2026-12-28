@@ -1,0 +1,62 @@
+{
+  "run_id": "orch-20261228042507-60bb",
+  "request": "CLM-003 có được bồi thường không, theo điều khoản nào?",
+  "route": "single",
+  "status": "complete",
+  "answer": "CLM-003: not_covered. AUTO-2.2 (excludes): «Không bồi thường mất cắp, mất cướp bộ phận của xe (gương, đèn, logo, lốp, thiết bị điện tử) trừ trường hợp mất cắp, mất cướp toàn bộ xe.» AUTO-1.1 (limits): «(d) mất cắp, mất cướp toàn bộ xe»",
+  "subtasks": [
+    {
+      "id": "s1",
+      "worker": "coverage",
+      "claim_id": "CLM-003",
+      "question": "CLM-003 có được bồi thường không, theo điều khoản nào?",
+      "ok": true,
+      "report": {
+        "incident_type": "theft",
+        "decision": "not_covered",
+        "findings": [
+          {
+            "clause_id": "AUTO-2.2",
+            "quote": "Không bồi thường mất cắp, mất cướp bộ phận của xe (gương, đèn, logo, lốp, thiết bị điện tử) trừ trường hợp mất cắp, mất cướp toàn bộ xe.",
+            "relevance": "excludes"
+          },
+          {
+            "clause_id": "AUTO-1.1",
+            "quote": "(d) mất cắp, mất cướp toàn bộ xe",
+            "relevance": "limits"
+          }
+        ],
+        "open_questions": [
+          "Xác nhận lại với hồ sơ/ảnh hiện trường rằng xe chỉ bị tháo mất bộ phận (gương, logo) mà không bị mất toàn bộ xe — nếu là mất toàn bộ xe thì kết luận sẽ khác (AUTO-1.1(d)).",
+          "Hợp đồng có điều khoản bổ sung mở rộng bảo hiểm cho mất cắp bộ phận hay không (tìm kiếm không thấy điều khoản nào như vậy)."
+        ],
+        "summary": "Xe bị tháo mất hai gương chiếu hậu và logo trước, tức mất cắp bộ phận chứ không phải toàn bộ xe. AUTO-2.2 loại trừ rõ mất cắp bộ phận (gương, logo) trừ trường hợp mất toàn bộ xe, và AUTO-1.1(d) chỉ bảo hiểm mất cắp toàn bộ xe, nên sự việc không thuộc phạm vi bảo hiểm."
+      },
+      "attempts": 1,
+      "tokens": 12975
+    }
+  ],
+  "budget": {
+    "tokens": 12975,
+    "cost_usd": 0.00264,
+    "seconds": 5.4,
+    "steps": 4,
+    "calls": 4,
+    "retries": 0,
+    "limits": {
+      "tokens": 180000,
+      "cost_usd": 0.06,
+      "seconds": 240,
+      "steps": 70,
+      "fanout": 6,
+      "retry_ratio": 0.2
+    }
+  },
+  "breakers": [
+    {
+      "name": "deepseek-flash",
+      "state": "closed",
+      "transitions": []
+    }
+  ]
+}

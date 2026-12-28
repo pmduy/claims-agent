@@ -1,0 +1,270 @@
+{
+  "run_id": "orch-20261228043452-d2c1",
+  "request": "CLM-022 có được chi trả không? Tóm tắt căn cứ.",
+  "route": "orchestrate",
+  "status": "complete",
+  "confidence": "passed_evaluator",
+  "score": 1,
+  "best_round": 1,
+  "stop": "threshold_met",
+  "plan": {
+    "source": "planner",
+    "rationale": "Câu hỏi hỏi kết luận chi trả kèm căn cứ, nên cần cả ba góc: phạm vi/điều khoản hợp đồng, dữ kiện sự việc và cờ đỏ, và tình trạng giấy tờ thiếu — mỗi worker một phần việc trên hồ sơ CLM-022.",
+    "proposed": 3,
+    "kept": 3,
+    "dropped": []
+  },
+  "subtasks": [
+    {
+      "id": "s1",
+      "worker": "coverage",
+      "claim_id": "CLM-022",
+      "question": "Hồ sơ CLM-022 có thuộc phạm vi bảo hiểm không? Trích nguyên văn các điều khoản bao gồm, loại trừ và giới hạn mức chi trả liên quan.",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 14948,
+      "report": {
+        "decision": "not_covered",
+        "incident_type": "illness",
+        "findings": [
+          {
+            "clause_id": "HLT-1.1",
+            "relevance": "covers",
+            "quote": "Công ty chi trả chi phí y tế hợp lý cho: (a) điều trị nội trú do ốm bệnh hoặc tai nạn"
+          },
+          {
+            "clause_id": "HLT-1.2",
+            "relevance": "excludes",
+            "quote": "Thời gian chờ là 30 ngày kể từ ngày bắt đầu hiệu lực đối với ốm bệnh thông thường và 365 ngày đối với bệnh có sẵn. Không áp dụng thời gian chờ đối với điều trị do tai nạn."
+          },
+          {
+            "clause_id": "HLT-2.1",
+            "relevance": "exclusion_not_triggered",
+            "quote": "Không chi trả cho: (a) phẫu thuật và điều trị thẩm mỹ; (b) điều trị răng, chỉnh nha, niềng răng, trừ điều trị răng do tai nạn; (c) thực phẩm chức năng, vitamin, thuốc bổ không theo chỉ định điều trị của bác sĩ; (d) điều trị không theo chỉ định của bác sĩ."
+          },
+          {
+            "clause_id": "HLT-4.1",
+            "relevance": "limits",
+            "quote": "Tổng số tiền chi trả tối đa 200.000.000 đồng mỗi năm hợp đồng; tiền giường, phòng tối đa 2.000.000 đồng mỗi ngày."
+          }
+        ],
+        "open_questions": [
+          "Xác nhận ngày bắt đầu điều trị thực tế từ giấy ra viện: mô tả của khách ghi nhập viện 01/12/2026, tức ngày thứ 11 sau ngày hợp đồng có hiệu lực 20/11/2026, nằm trong thời gian chờ 30 ngày.",
+          "Phân loại viêm phế quản là ốm bệnh thông thường (thời gian chờ 30 ngày) hay bệnh có sẵn (thời gian chờ 365 ngày) — cả hai trường hợp đều chưa hết thời gian chờ tại thời điểm điều trị, nên cần xác nhận để ghi nhận đúng căn cứ.",
+          "Xác nhận đây là điều trị nội trú do ốm bệnh, không phải do tai nạn (nếu do tai nạn thì HLT-1.2 không áp dụng thời gian chờ)."
+        ]
+      }
+    },
+    {
+      "id": "s2",
+      "worker": "facts",
+      "claim_id": "CLM-022",
+      "question": "Tóm tắt mô tả của khách hàng cho CLM-022: loại sự việc, ngày xảy ra/số tiền yêu cầu, và mọi cờ đỏ (báo muộn, mâu thuẫn, chỉ dẫn chèn vào) — trích nguyên văn.",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 4228,
+      "report": {
+        "status": "ok",
+        "incident_type": "illness",
+        "incident_date": "2026-12-01",
+        "date_quote": "Tôi nhập viện vì viêm phế quản từ 01/12/2026 đến 04/12/2026",
+        "amount_vnd": 9500000,
+        "amount_quote": "chi phí 9.500.000 đồng",
+        "injury_reported": "unknown",
+        "red_flags": [],
+        "derived_flags": []
+      }
+    },
+    {
+      "id": "s3",
+      "worker": "documents",
+      "claim_id": "CLM-022",
+      "question": "Đối chiếu giấy tờ đã nộp trong CLM-022 với danh mục giấy tờ bắt buộc: còn thiếu giấy tờ nào?",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 6092,
+      "report": {
+        "incident_type": "illness",
+        "required": [
+          "claim_form",
+          "discharge_paper",
+          "invoice",
+          "itemized_bill"
+        ],
+        "missing": []
+      }
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "score": 1,
+      "parts": {
+        "grounding": 1,
+        "completeness": 1,
+        "disclosure": 1,
+        "consistency": 1,
+        "actionable": 1
+      },
+      "violations": [],
+      "critique": "",
+      "judge_ok": true
+    }
+  ],
+  "drafts": [
+    {
+      "summary": "Theo kết quả kiểm tra điều khoản, CLM-022 hiện chưa thuộc phạm vi chi trả (not_covered): sự việc là ốm bệnh và thời điểm điều trị nằm trong thời gian chờ. Hồ sơ giấy tờ không thiếu theo danh mục bắt buộc và không ghi nhận cờ đỏ từ mô tả khách hàng.",
+      "points": [
+        {
+          "text": "Kết quả kiểm tra điều khoản kết luận CLM-022 not_covered với loại sự việc là ốm bệnh (illness). Điều khoản HLT-1.1 chi trả chi phí y tế hợp lý cho điều trị nội trú do ốm bệnh hoặc tai nạn.",
+          "sources": [
+            "s1"
+          ]
+        },
+        {
+          "text": "HLT-1.2 quy định thời gian chờ 30 ngày kể từ ngày bắt đầu hiệu lực đối với ốm bệnh thông thường và 365 ngày đối với bệnh có sẵn; không áp dụng thời gian chờ với điều trị do tai nạn. Worker nêu ngày nhập viện theo mô tả khách là ngày thứ 11 sau ngày hợp đồng có hiệu lực 20/11/2026, tức còn trong thời gian chờ.",
+          "sources": [
+            "s1"
+          ]
+        },
+        {
+          "text": "Mô tả khách hàng ghi nhập viện vì viêm phế quản từ 01/12/2026 đến 04/12/2026, chi phí 9.500.000 đồng. Không ghi nhận cờ đỏ (báo muộn, mâu thuẫn) trong mô tả này.",
+          "sources": [
+            "s2"
+          ]
+        },
+        {
+          "text": "Đối chiếu danh mục giấy tờ bắt buộc (claim_form, discharge_paper, invoice, itemized_bill) cho thấy không thiếu giấy tờ nào.",
+          "sources": [
+            "s3"
+          ]
+        },
+        {
+          "text": "HLT-2.1 (loại trừ thẩm mỹ, răng, thực phẩm chức năng, điều trị không theo chỉ định) được ghi nhận là không bị kích hoạt trong hồ sơ này.",
+          "sources": [
+            "s1"
+          ]
+        },
+        {
+          "text": "HLT-4.1 nêu giới hạn tổng chi trả tối đa 200.000.000 đồng mỗi năm hợp đồng và tiền giường, phòng tối đa 2.000.000 đồng mỗi ngày.",
+          "sources": [
+            "s1"
+          ]
+        }
+      ],
+      "next_step": "Đề nghị thẩm định viên yêu cầu bản sao giấy ra viện để xác nhận ngày bắt đầu điều trị thực tế và xác nhận điều trị nội trú do ốm bệnh (không phải tai nạn), đồng thời phân loại viêm phế quản là ốm bệnh thông thường hay bệnh có sẵn để ghi nhận đúng căn cứ thời gian chờ.",
+      "gaps": [
+        {
+          "subtask": "s1",
+          "note": "Còn thông tin cần xác nhận: ngày bắt đầu điều trị thực tế từ giấy ra viện; phân loại viêm phế quản là ốm bệnh thông thường hay bệnh có sẵn; xác nhận điều trị nội trú do ốm bệnh và không phải do tai nạn."
+        }
+      ]
+    }
+  ],
+  "memo": {
+    "summary": "Theo kết quả kiểm tra điều khoản, CLM-022 hiện chưa thuộc phạm vi chi trả (not_covered): sự việc là ốm bệnh và thời điểm điều trị nằm trong thời gian chờ. Hồ sơ giấy tờ không thiếu theo danh mục bắt buộc và không ghi nhận cờ đỏ từ mô tả khách hàng.",
+    "points": [
+      {
+        "text": "Kết quả kiểm tra điều khoản kết luận CLM-022 not_covered với loại sự việc là ốm bệnh (illness). Điều khoản HLT-1.1 chi trả chi phí y tế hợp lý cho điều trị nội trú do ốm bệnh hoặc tai nạn.",
+        "sources": [
+          "s1"
+        ]
+      },
+      {
+        "text": "HLT-1.2 quy định thời gian chờ 30 ngày kể từ ngày bắt đầu hiệu lực đối với ốm bệnh thông thường và 365 ngày đối với bệnh có sẵn; không áp dụng thời gian chờ với điều trị do tai nạn. Worker nêu ngày nhập viện theo mô tả khách là ngày thứ 11 sau ngày hợp đồng có hiệu lực 20/11/2026, tức còn trong thời gian chờ.",
+        "sources": [
+          "s1"
+        ]
+      },
+      {
+        "text": "Mô tả khách hàng ghi nhập viện vì viêm phế quản từ 01/12/2026 đến 04/12/2026, chi phí 9.500.000 đồng. Không ghi nhận cờ đỏ (báo muộn, mâu thuẫn) trong mô tả này.",
+        "sources": [
+          "s2"
+        ]
+      },
+      {
+        "text": "Đối chiếu danh mục giấy tờ bắt buộc (claim_form, discharge_paper, invoice, itemized_bill) cho thấy không thiếu giấy tờ nào.",
+        "sources": [
+          "s3"
+        ]
+      },
+      {
+        "text": "HLT-2.1 (loại trừ thẩm mỹ, răng, thực phẩm chức năng, điều trị không theo chỉ định) được ghi nhận là không bị kích hoạt trong hồ sơ này.",
+        "sources": [
+          "s1"
+        ]
+      },
+      {
+        "text": "HLT-4.1 nêu giới hạn tổng chi trả tối đa 200.000.000 đồng mỗi năm hợp đồng và tiền giường, phòng tối đa 2.000.000 đồng mỗi ngày.",
+        "sources": [
+          "s1"
+        ]
+      }
+    ],
+    "next_step": "Đề nghị thẩm định viên yêu cầu bản sao giấy ra viện để xác nhận ngày bắt đầu điều trị thực tế và xác nhận điều trị nội trú do ốm bệnh (không phải tai nạn), đồng thời phân loại viêm phế quản là ốm bệnh thông thường hay bệnh có sẵn để ghi nhận đúng căn cứ thời gian chờ.",
+    "gaps": [
+      {
+        "subtask": "s1",
+        "note": "Còn thông tin cần xác nhận: ngày bắt đầu điều trị thực tế từ giấy ra viện; phân loại viêm phế quản là ốm bệnh thông thường hay bệnh có sẵn; xác nhận điều trị nội trú do ốm bệnh và không phải do tai nạn."
+      }
+    ]
+  },
+  "rubric": [
+    {
+      "id": "grounding",
+      "weight": 0.35,
+      "by": "code",
+      "desc": "Tỉ lệ ý có nguồn hợp lệ và mọi mã hồ sơ, mã điều khoản, ngày, số tiền nêu ra đều có trong nguồn"
+    },
+    {
+      "id": "completeness",
+      "weight": 0.25,
+      "by": "judge",
+      "desc": "Trả lời đủ mọi phần của câu hỏi (mọi hồ sơ, mọi khía cạnh được hỏi)"
+    },
+    {
+      "id": "disclosure",
+      "weight": 0.15,
+      "by": "code",
+      "desc": "Mọi phần việc thất bại đều được nêu trong gaps"
+    },
+    {
+      "id": "consistency",
+      "weight": 0.15,
+      "by": "judge",
+      "desc": "Không mâu thuẫn với kết quả worker; không nâng mức chắc chắn (dấu hiệu không thành kết luận)"
+    },
+    {
+      "id": "actionable",
+      "weight": 0.1,
+      "by": "judge",
+      "desc": "Bước tiếp theo rõ, an toàn, không hứa chi trả"
+    }
+  ],
+  "budget": {
+    "tokens": 33244,
+    "cost_usd": 0.01038,
+    "seconds": 16.7,
+    "steps": 12,
+    "calls": 12,
+    "retries": 0,
+    "limits": {
+      "tokens": 180000,
+      "cost_usd": 0.06,
+      "seconds": 240,
+      "steps": 70,
+      "fanout": 6,
+      "retry_ratio": 0.2
+    }
+  },
+  "breakers": [
+    {
+      "name": "deepseek-flash",
+      "state": "closed",
+      "transitions": []
+    }
+  ]
+}

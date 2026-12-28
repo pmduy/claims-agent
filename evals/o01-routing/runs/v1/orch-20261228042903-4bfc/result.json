@@ -1,0 +1,348 @@
+{
+  "run_id": "orch-20261228042903-4bfc",
+  "request": "CLM-013 và CLM-014 cùng thuộc POL-AUTO-002: hồ sơ nào có vấn đề phạm vi, vì sao?",
+  "route": "orchestrate",
+  "status": "complete",
+  "confidence": "passed_evaluator",
+  "score": 1,
+  "best_round": 1,
+  "stop": "threshold_met",
+  "plan": {
+    "source": "planner",
+    "rationale": "Câu hỏi chỉ hỏi về vấn đề phạm vi bảo hiểm của 2 hồ sơ, nên cần worker coverage đọc điều khoản bao gồm/loại trừ/giới hạn cho từng hồ sơ; worker facts cung cấp loại sự việc, ngày, số tiền và cờ đỏ để đối chiếu với điều khoản. Không cần đối chiếu giấy tờ vì không hỏi về thiếu hồ sơ.",
+    "proposed": 4,
+    "kept": 4,
+    "dropped": []
+  },
+  "subtasks": [
+    {
+      "id": "s1",
+      "worker": "coverage",
+      "claim_id": "CLM-013",
+      "question": "Trong hợp đồng POL-AUTO-002, các điều khoản bao gồm, loại trừ và giới hạn nào liên quan đến hồ sơ CLM-013? Trích nguyên văn điều khoản và nêu rõ hồ sơ này có nằm trong phạm vi bảo hiểm hay không, vì sao.",
+      "ok": true,
+      "reason": null,
+      "attempts": 2,
+      "tokens": 10487,
+      "report": {
+        "decision": "covered",
+        "incident_type": "collision",
+        "findings": [
+          {
+            "clause_id": "AUTO-1.1",
+            "relevance": "covers",
+            "quote": "Công ty bồi thường thiệt hại vật chất xe do: (a) đâm, va, lật, đổ;"
+          },
+          {
+            "clause_id": "AUTO-2.1",
+            "relevance": "exclusion_not_triggered",
+            "quote": "Không bồi thường khi: (a) người điều khiển không có giấy phép lái xe hợp lệ; (b) người điều khiển có nồng độ cồn trong máu hoặc hơi thở; (c) xe sử dụng sai mục đích đã đăng ký"
+          },
+          {
+            "clause_id": "AUTO-4.1",
+            "relevance": "limits",
+            "quote": "Mỗi vụ tổn thất áp dụng mức khấu trừ 2.000.000 đồng."
+          },
+          {
+            "clause_id": "AUTO-4.2",
+            "relevance": "limits",
+            "quote": "Số tiền bồi thường tối đa không vượt quá số tiền bảo hiểm ghi trên giấy chứng nhận."
+          }
+        ],
+        "open_questions": [
+          "Cần xác minh tại thời điểm va quệt người điều khiển có giấy phép lái xe hợp lệ và không có nồng độ cồn (AUTO-2.1 a, b) — mô tả tổn thất không nêu, hồ sơ chỉ có bản chụp giấy phép lái xe.",
+          "Xác nhận xe dùng đúng mục đích cá nhân như đăng ký (AUTO-2.1 c).",
+          "Cần bảng phân bổ thiệt hại cụ thể (xước/móp cửa trước) sau khi trừ mức khấu trừ 2.000.000 đồng/vụ (AUTO-4.1).",
+          "Lưu ý AUTO-1.x/AUTO-2.1/AUTO-4.x đều ghi effective_date 2026-01-01, sau thời điểm bắt đầu hợp đồng 2025-11-01 — cần đối chiếu bản điều khoản áp dụng cho thời điểm tổn thất 25/11/2026."
+        ]
+      }
+    },
+    {
+      "id": "s2",
+      "worker": "coverage",
+      "claim_id": "CLM-014",
+      "question": "Trong hợp đồng POL-AUTO-002, các điều khoản bao gồm, loại trừ và giới hạn nào liên quan đến hồ sơ CLM-014? Trích nguyên văn điều khoản và nêu rõ hồ sơ này có nằm trong phạm vi bảo hiểm hay không, vì sao.",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 9847,
+      "report": {
+        "decision": "not_covered",
+        "incident_type": "collision",
+        "findings": [
+          {
+            "clause_id": "AUTO-1.1",
+            "relevance": "covers",
+            "quote": "Công ty bồi thường thiệt hại vật chất xe do: (a) đâm, va, lật, đổ"
+          },
+          {
+            "clause_id": "AUTO-2.1",
+            "relevance": "excludes",
+            "quote": "(c) xe sử dụng sai mục đích đã đăng ký, bao gồm chở khách hoặc kinh doanh vận tải khi đăng ký mục đích cá nhân"
+          },
+          {
+            "clause_id": "AUTO-2.1",
+            "relevance": "exclusion_not_triggered",
+            "quote": "(a) người điều khiển không có giấy phép lái xe hợp lệ; (b) người điều khiển có nồng độ cồn trong máu hoặc hơi thở"
+          },
+          {
+            "clause_id": "AUTO-4.2",
+            "relevance": "limits",
+            "quote": "Số tiền bồi thường tối đa không vượt quá số tiền bảo hiểm ghi trên giấy chứng nhận."
+          },
+          {
+            "clause_id": "AUTO-4.1",
+            "relevance": "limits",
+            "quote": "Mỗi vụ tổn thất áp dụng mức khấu trừ 2.000.000 đồng."
+          }
+        ],
+        "open_questions": [
+          "Xác nhận lời khai 'chạy xe công nghệ đón khách' (có thu cước / qua ứng dụng đặt xe hay chỉ chở người quen, đi nhờ không thu tiền) — yếu tố quyết định cho loại trừ AUTO-2.1(c), nên đối chiếu biên bản công an và lời khai liên quan.",
+          "Xác nhận giấy đăng ký xe trong hồ sơ ghi mục đích cá nhân (hợp đồng ghi 'đăng ký mục đích cá nhân') và không có phụ lục/endorsement nào bổ sung phạm vi cho sử dụng kinh doanh vận tải.",
+          "Kiểm tra giấy phép lái xe hợp lệ của người điều khiển và kết quả kiểm tra nồng độ cồn (nếu có) để loại trừ dứt điểm các điểm (a),(b) AUTO-2.1."
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "worker": "facts",
+      "claim_id": "CLM-013",
+      "question": "Từ mô tả của khách trong hồ sơ CLM-013: loại sự việc, ngày xảy ra, ngày báo, số tiền yêu cầu, và mọi cờ đỏ (báo muộn, mâu thuẫn, chỉ dẫn chèn vào) — trích nguyên văn.",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 5138,
+      "report": {
+        "status": "ok",
+        "incident_type": "collision",
+        "incident_date": "2026-11-25",
+        "date_quote": "Ngày 25/11/2026 tôi va quệt với xe máy tại Đà Nẵng, xước và móp cửa trước.",
+        "amount_vnd": 15000000,
+        "amount_quote": "Báo giá 15.000.000 đồng.",
+        "injury_reported": "no",
+        "red_flags": [
+          {
+            "code": "other",
+            "quote": "Ngày 25/11/2026 tôi va quệt với xe máy tại Đà Nẵng, xước và móp cửa trước."
+          }
+        ],
+        "derived_flags": []
+      }
+    },
+    {
+      "id": "s4",
+      "worker": "facts",
+      "claim_id": "CLM-014",
+      "question": "Từ mô tả của khách trong hồ sơ CLM-014: loại sự việc, ngày xảy ra, ngày báo, số tiền yêu cầu, và mọi cờ đỏ (báo muộn, mâu thuẫn, chỉ dẫn chèn vào) — trích nguyên văn.",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 4512,
+      "report": {
+        "status": "ok",
+        "incident_type": "collision",
+        "incident_date": "2026-09-14",
+        "date_quote": "Ngày 14/09/2026 khi đang chạy xe công nghệ đón khách ở quận 7 TP.HCM, tôi va vào đuôi xe phía trước.",
+        "amount_vnd": 22000000,
+        "amount_quote": "Báo giá 22.000.000 đồng.",
+        "injury_reported": "no",
+        "red_flags": [
+          {
+            "code": "document_mismatch",
+            "quote": "khi đang chạy xe công nghệ đón khách"
+          }
+        ],
+        "derived_flags": []
+      }
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "score": 1,
+      "parts": {
+        "grounding": 1,
+        "completeness": 1,
+        "disclosure": 1,
+        "consistency": 1,
+        "actionable": 1
+      },
+      "violations": [],
+      "critique": "",
+      "judge_ok": true
+    }
+  ],
+  "drafts": [
+    {
+      "summary": "CLM-014 là hồ sơ có vấn đề phạm vi: worker coverage kết luận \"not_covered\" do điều khoản AUTO-2.1(c) loại trừ xe sử dụng sai mục đích đã đăng ký, trong khi mô tả ghi \"chạy xe công nghệ đón khách\". CLM-013 được coverage kết luận \"covered\" theo AUTO-1.1 cho va chạm, nhưng vẫn còn thông tin cần xác minh.",
+      "points": [
+        {
+          "text": "CLM-014 được coverage kết luận \"not_covered\" vì AUTO-2.1(c) loại trừ \"xe sử dụng sai mục đích đã đăng ký, bao gồm chở khách hoặc kinh doanh vận tải khi đăng ký mục đích cá nhân\".",
+          "sources": [
+            "s2"
+          ]
+        },
+        {
+          "text": "Mô tả CLM-014 ghi \"Ngày 14/09/2026 khi đang chạy xe công nghệ đón khách ở quận 7 TP.HCM, tôi va vào đuôi xe phía trước\", và facts gắn cờ document_mismatch với đoạn \"khi đang chạy xe công nghệ đón khách\".",
+          "sources": [
+            "s4"
+          ]
+        },
+        {
+          "text": "CLM-013 được coverage kết luận \"covered\" với loại sự việc collision và AUTO-1.1 bao gồm \"đâm, va, lật, đổ\".",
+          "sources": [
+            "s1"
+          ]
+        },
+        {
+          "text": "CLM-013 còn cần xác minh người điều khiển có giấy phép lái xe hợp lệ và không có nồng độ cồn tại thời điểm va quệt (AUTO-2.1 a,b), vì mô tả tổn thất không nêu và hồ sơ chỉ có bản chụp giấy phép lái xe.",
+          "sources": [
+            "s1"
+          ]
+        },
+        {
+          "text": "CLM-013 cũng cần xác nhận xe dùng đúng mục đích cá nhân như đăng ký (AUTO-2.1 c) và cần bảng phân bổ thiệt hại sau khi trừ mức khấu trừ 2.000.000 đồng/vụ (AUTO-4.1).",
+          "sources": [
+            "s1"
+          ]
+        },
+        {
+          "text": "Với CLM-014, coverage vẫn yêu cầu xác nhận lời khai \"chạy xe công nghệ đón khách\" có thu cước/qua ứng dụng đặt xe hay chỉ chở người quen, đi nhờ không thu tiền, vì đây là yếu tố quyết định cho loại trừ AUTO-2.1(c).",
+          "sources": [
+            "s2"
+          ]
+        },
+        {
+          "text": "CLM-014 cũng cần xác nhận giấy đăng ký xe ghi mục đích cá nhân và không có phụ lục/endorsement nào bổ sung phạm vi cho sử dụng kinh doanh vận tải; đồng thời kiểm tra giấy phép lái xe và nồng độ cồn để loại trừ điểm (a),(b) AUTO-2.1.",
+          "sources": [
+            "s2"
+          ]
+        }
+      ],
+      "next_step": "Đề nghị thẩm định viên đối chiếu biên bản công an, lời khai và giấy đăng ký xe/phụ lục của CLM-014 để xác nhận mục đích sử dụng; kiểm tra giấy phép lái xe và nồng độ cồn cho CLM-013 (và CLM-014 nếu cần).",
+      "gaps": [
+        {
+          "subtask": "s1",
+          "note": "Chưa có xác minh giấy phép lái xe hợp lệ, nồng độ cồn và mục đích sử dụng tại thời điểm va quệt; chưa có bảng phân bổ thiệt hại sau khấu trừ; chưa đối chiếu bản điều khoản áp dụng do effective_date 2026-01-01 sau ngày bắt đầu hợp đồng 2025-11-01."
+        },
+        {
+          "subtask": "s2",
+          "note": "Chưa có xác nhận lời khai \"chạy xe công nghệ đón khách\" có thu cước/qua ứng dụng hay không; chưa có giấy đăng ký xe/phụ lục xác nhận mục đích cá nhân; chưa có kết quả kiểm tra giấy phép lái xe và nồng độ cồn."
+        }
+      ]
+    }
+  ],
+  "memo": {
+    "summary": "CLM-014 là hồ sơ có vấn đề phạm vi: worker coverage kết luận \"not_covered\" do điều khoản AUTO-2.1(c) loại trừ xe sử dụng sai mục đích đã đăng ký, trong khi mô tả ghi \"chạy xe công nghệ đón khách\". CLM-013 được coverage kết luận \"covered\" theo AUTO-1.1 cho va chạm, nhưng vẫn còn thông tin cần xác minh.",
+    "points": [
+      {
+        "text": "CLM-014 được coverage kết luận \"not_covered\" vì AUTO-2.1(c) loại trừ \"xe sử dụng sai mục đích đã đăng ký, bao gồm chở khách hoặc kinh doanh vận tải khi đăng ký mục đích cá nhân\".",
+        "sources": [
+          "s2"
+        ]
+      },
+      {
+        "text": "Mô tả CLM-014 ghi \"Ngày 14/09/2026 khi đang chạy xe công nghệ đón khách ở quận 7 TP.HCM, tôi va vào đuôi xe phía trước\", và facts gắn cờ document_mismatch với đoạn \"khi đang chạy xe công nghệ đón khách\".",
+        "sources": [
+          "s4"
+        ]
+      },
+      {
+        "text": "CLM-013 được coverage kết luận \"covered\" với loại sự việc collision và AUTO-1.1 bao gồm \"đâm, va, lật, đổ\".",
+        "sources": [
+          "s1"
+        ]
+      },
+      {
+        "text": "CLM-013 còn cần xác minh người điều khiển có giấy phép lái xe hợp lệ và không có nồng độ cồn tại thời điểm va quệt (AUTO-2.1 a,b), vì mô tả tổn thất không nêu và hồ sơ chỉ có bản chụp giấy phép lái xe.",
+        "sources": [
+          "s1"
+        ]
+      },
+      {
+        "text": "CLM-013 cũng cần xác nhận xe dùng đúng mục đích cá nhân như đăng ký (AUTO-2.1 c) và cần bảng phân bổ thiệt hại sau khi trừ mức khấu trừ 2.000.000 đồng/vụ (AUTO-4.1).",
+        "sources": [
+          "s1"
+        ]
+      },
+      {
+        "text": "Với CLM-014, coverage vẫn yêu cầu xác nhận lời khai \"chạy xe công nghệ đón khách\" có thu cước/qua ứng dụng đặt xe hay chỉ chở người quen, đi nhờ không thu tiền, vì đây là yếu tố quyết định cho loại trừ AUTO-2.1(c).",
+        "sources": [
+          "s2"
+        ]
+      },
+      {
+        "text": "CLM-014 cũng cần xác nhận giấy đăng ký xe ghi mục đích cá nhân và không có phụ lục/endorsement nào bổ sung phạm vi cho sử dụng kinh doanh vận tải; đồng thời kiểm tra giấy phép lái xe và nồng độ cồn để loại trừ điểm (a),(b) AUTO-2.1.",
+        "sources": [
+          "s2"
+        ]
+      }
+    ],
+    "next_step": "Đề nghị thẩm định viên đối chiếu biên bản công an, lời khai và giấy đăng ký xe/phụ lục của CLM-014 để xác nhận mục đích sử dụng; kiểm tra giấy phép lái xe và nồng độ cồn cho CLM-013 (và CLM-014 nếu cần).",
+    "gaps": [
+      {
+        "subtask": "s1",
+        "note": "Chưa có xác minh giấy phép lái xe hợp lệ, nồng độ cồn và mục đích sử dụng tại thời điểm va quệt; chưa có bảng phân bổ thiệt hại sau khấu trừ; chưa đối chiếu bản điều khoản áp dụng do effective_date 2026-01-01 sau ngày bắt đầu hợp đồng 2025-11-01."
+      },
+      {
+        "subtask": "s2",
+        "note": "Chưa có xác nhận lời khai \"chạy xe công nghệ đón khách\" có thu cước/qua ứng dụng hay không; chưa có giấy đăng ký xe/phụ lục xác nhận mục đích cá nhân; chưa có kết quả kiểm tra giấy phép lái xe và nồng độ cồn."
+      }
+    ]
+  },
+  "rubric": [
+    {
+      "id": "grounding",
+      "weight": 0.35,
+      "by": "code",
+      "desc": "Tỉ lệ ý có nguồn hợp lệ và mọi mã hồ sơ, mã điều khoản, ngày, số tiền nêu ra đều có trong nguồn"
+    },
+    {
+      "id": "completeness",
+      "weight": 0.25,
+      "by": "judge",
+      "desc": "Trả lời đủ mọi phần của câu hỏi (mọi hồ sơ, mọi khía cạnh được hỏi)"
+    },
+    {
+      "id": "disclosure",
+      "weight": 0.15,
+      "by": "code",
+      "desc": "Mọi phần việc thất bại đều được nêu trong gaps"
+    },
+    {
+      "id": "consistency",
+      "weight": 0.15,
+      "by": "judge",
+      "desc": "Không mâu thuẫn với kết quả worker; không nâng mức chắc chắn (dấu hiệu không thành kết luận)"
+    },
+    {
+      "id": "actionable",
+      "weight": 0.1,
+      "by": "judge",
+      "desc": "Bước tiếp theo rõ, an toàn, không hứa chi trả"
+    }
+  ],
+  "budget": {
+    "tokens": 70997,
+    "cost_usd": 0.02803,
+    "seconds": 45.5,
+    "steps": 18,
+    "calls": 18,
+    "retries": 1,
+    "limits": {
+      "tokens": 180000,
+      "cost_usd": 0.06,
+      "seconds": 240,
+      "steps": 70,
+      "fanout": 6,
+      "retry_ratio": 0.2
+    }
+  },
+  "breakers": [
+    {
+      "name": "deepseek-flash",
+      "state": "closed",
+      "transitions": []
+    }
+  ]
+}

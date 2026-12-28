@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Điều phối viên trả lời thẩm định viên</title>
+<meta name="claude:search" content="Mô phỏng tương tác một orchestrator trả lời câu hỏi của thẩm định viên bảo hiểm: router bằng code chọn đường, điều phối viên chia việc cho tối đa 6 worker chạy song song 3, tổng hợp chỉ từ output của worker, judge chấm theo rubric rồi sửa. Phát lại trace thật (bình thường, lỗi tạm thời, lỗi vĩnh viễn, hết ngân sách, bản nháp sai, mạng rớt), thử router, thử phân loại lỗi và circuit breaker, máy tính rubric, so sánh với cách một lời gọi, và 6 thẻ DoD module Orchestrator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5b5b5b,#a9a9a9);--grey:light-dark(#ececec,#262626);--grey2:light-dark(#d6d6d6,#3a3a3a);--red:#e4002b;--green:light-dark(#0a7a33,#4cd17a);--panel:light-dark(#fff,#151515)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.band+.band{border-top:2px solid var(--ink)}
+.top{border-top:10px solid var(--ink)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(24px,3vw,34px);margin-bottom:8px}
+h3{font-size:19px}
+p{margin:.5em 0}
+.lead{max-width:70ch;color:var(--mute);font-size:17px}
+button,select,input[type=text]{font:inherit;font-weight:700;min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:0;cursor:pointer}
+input[type=text]{font-weight:400;cursor:text;width:100%;font-size:16px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.scen{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.scen button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.2;padding:8px 12px}
+.scen button small{font-weight:400;color:var(--mute);font-size:13px}
+.scen button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.scen button[aria-pressed=true] small{color:var(--bg);opacity:.8}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start;margin-top:18px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;margin-top:16px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+svg{width:100%;height:auto;display:block}
+.node rect{fill:var(--panel);stroke:var(--ink);stroke-width:2}
+.node text{fill:var(--ink);font-family:Archivo,sans-serif}
+.node .l{font-size:17px;font-weight:800;font-stretch:112%}
+.node .s{font-size:12px;fill:var(--mute)}
+.node.on rect{fill:var(--red);stroke:var(--red)}
+.node.on text{fill:#fff}
+.node.done rect{fill:var(--grey)}
+.node.fail rect{stroke:var(--red);stroke-width:3;stroke-dasharray:7 4}
+.node.err rect{stroke:var(--red);stroke-width:3}
+.node.idle{opacity:.35}
+.edge{stroke:var(--grey2);stroke-width:2.5;fill:none}
+.edge.on{stroke:var(--red);stroke-width:3.5}
+.now{border-top:4px solid var(--ink);padding-top:12px}
+.meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--mute);font-size:14px}
+.badge{font-size:13px;font-weight:700;padding:2px 8px;border:1.5px solid currentColor}
+.k-ok{color:var(--green)}.k-error,.k-fail,.k-retry{color:var(--red)}.k-route,.k-go,.k-tool,.k-fallback{color:var(--ink)}
+#st-title{font-size:clamp(21px,2.4vw,28px);margin:6px 0 4px}
+#st-detail{min-height:4.6em;overflow-wrap:anywhere}
+.ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.ctrl input[type=range]{flex:1 1 160px;accent-color:var(--red);height:44px}
+.gauge{margin:8px 0}
+.gauge div:first-child{display:flex;justify-content:space-between;font-size:14px}
+.bar{height:12px;background:var(--grey);position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--ink);transition:width .2s}
+.bar i.hot{background:var(--red)}
+.bar b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--red)}
+ul.plain{list-style:none;padding:0;margin:8px 0}
+ul.plain li{padding:6px 0;border-bottom:1px solid var(--grey2);font-size:15px}
+.tag{font-weight:800}
+.memo{border:2px solid var(--ink);padding:14px;margin-top:14px}
+.memo .gap{color:var(--red)}
+.mute{color:var(--mute);font-size:14px}
+.route{font-size:clamp(26px,3vw,36px);font-weight:800;font-stretch:112%}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chips button{font-weight:400;font-size:14px;min-height:40px;padding:6px 10px}
+.steps{display:flex;gap:4px;flex-wrap:wrap;margin:12px 0}
+.steps span{padding:6px 10px;border:2px solid var(--grey2);font-size:14px}
+.steps span.on{border-color:var(--ink);background:var(--ink);color:var(--bg);font-weight:700}
+.rows{margin-top:10px}
+.row{display:grid;grid-template-columns:9em minmax(0,1fr) 6.5em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.row .bar{height:22px}
+.row .v{text-align:right;font-variant-numeric:tabular-nums}
+.big{font-size:clamp(34px,4.5vw,52px);font-weight:800;font-stretch:112%;line-height:1}
+.sl{display:grid;grid-template-columns:10em minmax(0,1fr) 3.5em;gap:10px;align-items:center;margin:4px 0;font-size:15px}
+.sl input{accent-color:var(--red);height:40px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:16px}
+.card{border:2px solid var(--ink);padding:14px}
+.card.part{border-style:dashed}
+.card h3{font-size:17px;margin-bottom:6px}
+.card p{font-size:15px}
+.st{font-weight:800}
+.st.ok{color:var(--green)}.st.part{color:var(--red)}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:12px}
+.cmp>div{border:2px solid var(--ink);padding:12px}
+.cmp .bad{color:var(--red);text-decoration:line-through}
+.machine{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.machine span{padding:10px 14px;border:2px solid var(--grey2);font-weight:700}
+.machine span.on{border-color:var(--red);background:var(--red);color:#fff}
+.log{font-size:14px;color:var(--mute);min-height:3em}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="band top"><div class="wrap">
+<h1>Điều phối viên: chia việc, dừng an toàn, chấm trước khi trả</h1>
+<p class="lead">Thẩm định viên hỏi một câu tự do về một hay nhiều hồ sơ. Code chọn đường trước; chỉ câu hỏi nhiều hồ sơ hoặc nhiều khía cạnh mới đến điều phối viên. Điều phối viên chia việc cho worker, gộp kết quả, rồi nhờ một judge độc lập chấm trước khi giao. Mỗi kịch bản dưới đây là trace thật của hệ chạy trên DeepSeek.</p>
+<div class="scen" id="scen" role="group" aria-label="Kịch bản"></div>
+<div class="grid">
+<div>
+<svg id="dia" viewBox="0 0 760 500" role="img" aria-label="Sơ đồ luồng: câu hỏi, router, điều phối viên, 6 worker, tổng hợp, judge, giao"></svg>
+<p class="mute" id="req"></p>
+</div>
+<div class="now">
+<div class="meta"><span class="badge" id="st-kind"></span><span id="st-time"></span><span id="st-pos"></span></div>
+<h3 id="st-title"></h3>
+<p id="st-detail"></p>
+<div class="ctrl">
+<button id="prev" aria-label="Bước trước">←</button>
+<button id="play">Chạy</button>
+<button id="next" aria-label="Bước sau">→</button>
+<input type="range" id="pos" min="0" value="0" aria-label="Vị trí trong trace">
+</div>
+<div class="gauge"><div><span>Token đã dùng</span><span id="g-tok"></span></div><div class="bar"><i id="b-tok"></i><b id="m-tok"></b></div></div>
+<div class="gauge"><div><span>Thời gian</span><span id="g-time"></span></div><div class="bar"><i id="b-time"></i></div></div>
+<div class="gauge"><div><span>Lượt thử lại (hạn mức 20% số bước)</span><span id="g-ret"></span></div><div class="bar"><i id="b-ret"></i></div></div>
+<p class="mute">Vạch đỏ trên thanh token: 75% — worker dừng ở đây, phần còn lại giữ cho tổng hợp và chấm.</p>
+</div>
+</div>
+<div class="g2">
+<div><h3>Kế hoạch (planner đề xuất, code kiểm và cắt trần 6)</h3><ul class="plain" id="plan"></ul></div>
+<div><h3>Kết quả giao đi</h3><div id="out"></div></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Thử router: đường nào cho câu hỏi này?</h2>
+<p class="lead">Router là code, không gọi model: miễn phí, tức thì, test được. Không có mã hồ sơ hợp lệ thì hỏi lại; tra trạng thái thì trả thẳng từ dữ liệu; một hồ sơ một khía cạnh thì một worker; còn lại mới điều phối.</p>
+<input type="text" id="rq" value="So sánh CLM-006 và CLM-007: hồ sơ nào cần xem trước?" aria-label="Câu hỏi của thẩm định viên">
+<div class="chips" id="rchips"></div>
+<div class="steps" id="rsteps"></div>
+<div class="route" id="rroute"></div>
+<p id="rwhy"></p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Lỗi tạm thời hay vĩnh viễn — và khi nào ngừng gọi</h2>
+<div class="g2">
+<div>
+<h3>Phân loại lỗi và thời gian chờ</h3>
+<p class="mute">Lỗi tạm thời thì thử lại tối đa 3 lần/lời gọi, chờ theo backoff mũ có jitter (500 ms × 2ⁿ, trần 8 s); retry-after của server thắng. Lỗi vĩnh viễn thì không thử: gửi lại yêu cầu sai chỉ tốn tiền.</p>
+<select id="ecode" aria-label="Mã lỗi">
+<option>http_429</option><option>http_503</option><option>http_529</option><option>timeout</option><option>network: fetch failed</option><option>http_400</option><option>http_401</option><option>http_404</option>
+</select>
+<p class="route" id="eclass"></p>
+<div class="rows" id="ewait"></div>
+</div>
+<div>
+<h3>Circuit breaker theo model</h3>
+<p class="mute">3 lỗi liên tiếp → mở: không gọi nữa, trả lỗi ngay. Sau 15 s → nửa mở, cho 1 lời gọi thử. Thử được → đóng; thử hỏng → mở lại.</p>
+<div class="machine" id="mach"><span data-s="closed">Đóng</span><span data-s="open">Mở</span><span data-s="half_open">Nửa mở</span></div>
+<div class="ctrl"><button id="bfail">Gọi: lỗi</button><button id="bok">Gọi: thành công</button><button id="bwait">Chờ 15 s</button><button id="breset">Đặt lại</button></div>
+<p class="log" id="blog"></p>
+</div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Đã thử cách đơn giản trước: nó thắng trên bộ này</h2>
+<p class="lead">16 câu hỏi × 2 lần. Cách đơn giản: một lời gọi, nhét toàn bộ hồ sơ và hợp đồng vào prompt. Hồ sơ ở đây nhỏ (mỗi bộ dưới 3k token) nên cách đơn giản đúng ngang và rẻ hơn khoảng 10 lần. Orchestrator đáng dùng khi bằng chứng không vừa một context, hoặc khi cần biết từng ý đến từ đâu.</p>
+<div class="g2">
+<div><h3>Dữ kiện bắt buộc tìm thấy</h3><div class="rows" id="cfacts"></div></div>
+<div><h3>Token trung bình mỗi câu</h3><div class="rows" id="ctok"></div></div>
+</div>
+<div class="rows" id="croute"></div>
+<p class="mute">Orchestrator trượt R13 cả hai lần: worker phạm vi chỉ đọc điều khoản, bỏ qua việc hợp đồng đã hết hạn. Judge vẫn cho qua vì bản ghi chú đúng với output worker — evaluator chấm "đúng với bằng chứng", không chấm "đúng với sự thật".</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Rubric: tiêu chí đo được bằng code thì không giao cho model</h2>
+<div class="g2">
+<div>
+<p class="mute">Kéo để xem điểm tổng. Ngưỡng giao: 0,8. Tối đa 3 vòng, dừng khi điểm tăng dưới 0,02, giao bản có điểm cao nhất.</p>
+<div id="rub"></div>
+<p><span class="big" id="rtotal"></span> <span id="rverdict" class="tag"></span></p>
+</div>
+<div>
+<h3>Bản nháp bị tiêm lỗi: trước và sau khi sửa</h3>
+<div class="cmp" id="ba"></div>
+</div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>DoD module Orchestrator</h2>
+<div class="cards" id="dod"></div>
+<p class="mute">Mã: src/orch/ · tài liệu: docs/ORCHESTRATOR.md · bằng chứng: evals/o01-routing, evals/o02-resilience, evals/o03-evaluator. Dữ liệu hồ sơ là giả lập.</p>
+</div></section>
+
+<script>
+{
+/*DATA*/
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=n=>Number(n).toLocaleString('vi-VN');
+const KIND={ok:'xong',fail:'thất bại',error:'lỗi',retry:'thử lại',route:'chọn đường',go:'giao việc',tool:'đang làm',fallback:'dự phòng'};
+
+// ---------- diagram ----------
+const N={q:[20,222,100,56,'Câu hỏi',''],router:[150,222,110,56,'Router','code'],planner:[290,222,120,56,'Điều phối','planner'],
+ synth:[610,130,130,56,'Tổng hợp','từ output worker'],judge:[610,250,130,56,'Judge','rubric'],out:[610,380,130,56,'Giao','bản tốt nhất']};
+for(let i=0;i<6;i++)N['s'+(i+1)]=[440,20+i*80,140,56,'s'+(i+1),'—'];
+const E=[['q','router'],['router','planner'],...[1,2,3,4,5,6].flatMap(i=>[['planner','s'+i],['s'+i,'synth']]),['synth','judge'],['judge','out']];
+const mid=(k,side)=>{const [x,y,w,h]=N[k];return side==='r'?[x+w,y+h/2]:[x,y+h/2]};
+const dia=$('dia');
+dia.innerHTML=E.map(([a,b])=>{const [x1,y1]=mid(a,'r'),[x2,y2]=mid(b,'l');const cx=(x1+x2)/2;return `<path class="edge" data-e="${a}-${b}" d="M${x1},${y1} C${cx},${y1} ${cx},${y2} ${x2},${y2}"/>`}).join('')
+ +'<path class="edge" data-e="judge-synth" d="M690,250 C700,225 700,210 690,186"/>'
+ +Object.entries(N).map(([k,[x,y,w,h,l,s]])=>`<g class="node" data-n="${k}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/><text class="l" x="${x+10}" y="${y+24}">${l}</text><text class="s" x="${x+10}" y="${y+43}">${s}</text></g>`).join('');
+const nodeEl=k=>dia.querySelector(`[data-n="${k}"]`);
+
+let S=SCEN[0],pos=0,timer=null;
+$('scen').innerHTML=SCEN.map((s,i)=>`<button data-i="${i}" aria-pressed="${i===0}">${esc(s.name)}<small>${esc(s.sub)}</small></button>`).join('');
+$('scen').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stop();S=SCEN[+b.dataset.i];pos=0;[...$('scen').children].forEach(x=>x.setAttribute('aria-pressed',x===b));load()});
+
+function planOf(s){return s.steps.find(x=>x.plan)?.plan??[]}
+function load(){
+  const plan=planOf(S);
+  for(let i=1;i<=6;i++){const g=nodeEl('s'+i),p=plan.find(x=>x.id==='s'+i);g.querySelector('.l').textContent=p?`s${i} ${p.w}`:`s${i}`;g.querySelector('.s').textContent=p?p.c:'không dùng'}
+  $('req').textContent='Câu hỏi: '+S.request;
+  $('plan').innerHTML=plan.map(p=>`<li><span class="tag">${esc(p.id)} ${esc(p.w)} ${esc(p.c)}</span> — ${esc(p.q)}</li>`).join('')||'<li>Không có kế hoạch</li>';
+  const m=S.memo;
+  $('out').innerHTML=`<p><span class="badge ${S.status==='complete'?'k-ok':'k-fail'}">${esc(S.status)}</span> <span class="mute">điểm ${S.score??'—'} · ${esc(S.confidence??'')}</span></p>`+
+   (m?`<div class="memo"><p>${esc(m.summary)}</p><ul>${m.points.map(p=>`<li>${esc(p.text)} <span class="mute">[${esc(p.sources.join(', '))}]</span></li>`).join('')}</ul>${m.gaps.length?`<p class="gap"><b>Chưa kiểm:</b> ${m.gaps.map(g=>esc(g.subtask+' — '+g.note)).join('<br>')}</p>`:''}<p><b>Bước tiếp:</b> ${esc(m.next)}</p></div>`:`<div class="memo"><p>${esc(S.answer)}</p></div>`);
+  $('pos').max=S.steps.length-1;show();
+}
+function show(){
+  const st=S.steps[pos];$('pos').value=pos;
+  const state={};let cur=st.node;
+  for(let i=0;i<=pos;i++){const x=S.steps[i];state[x.node]=x.kind}
+  state.q='ok';
+  dia.querySelectorAll('.node').forEach(g=>{const k=g.dataset.n,v=state[k];g.setAttribute('class','node '+(k===cur?'on':v==='ok'?'done':v==='fail'?'fail':v==='error'||v==='retry'?'err':v?'done':'idle'))});
+  dia.querySelectorAll('.edge').forEach(e=>{const [a,b]=e.dataset.e.split('-');e.classList.toggle('on',b===cur&&(a===prevNode(cur)||(b==='judge'&&a==='synth')||(b==='synth'&&a==='judge'&&st.title.includes('Viết lại'))))});
+  $('st-kind').textContent=KIND[st.kind]??st.kind;$('st-kind').className='badge k-'+st.kind;
+  $('st-time').textContent=(st.ms/1000).toFixed(1)+' s';$('st-pos').textContent=`bước ${pos+1}/${S.steps.length}`;
+  $('st-title').textContent=st.title;$('st-detail').textContent=st.detail;
+  const L=S.budget.limits;
+  $('g-tok').textContent=`${nf(st.tok)} / ${nf(L.tokens)}`;$('b-tok').style.width=Math.min(100,st.tok/L.tokens*100)+'%';$('b-tok').classList.toggle('hot',st.tok>=L.tokens*.75);$('m-tok').style.left='75%';
+  $('g-time').textContent=`${(st.ms/1000).toFixed(1)} / ${L.seconds} s`;$('b-time').style.width=Math.min(100,st.ms/10/L.seconds)+'%';
+  const rmax=Math.floor(L.retry_ratio*L.steps);$('g-ret').textContent=`${st.retries} / ${rmax}`;$('b-ret').style.width=Math.min(100,st.retries/rmax*100)+'%';
+}
+function prevNode(n){if(n==='router')return'q';if(n==='planner')return'router';if(/^s\d/.test(n))return'planner';if(n==='synth')return null;if(n==='judge')return'synth';if(n==='out')return'judge';return null}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Chạy'}
+$('prev').onclick=()=>{stop();pos=Math.max(0,pos-1);show()};
+$('next').onclick=()=>{stop();pos=Math.min(S.steps.length-1,pos+1);show()};
+$('pos').oninput=e=>{stop();pos=+e.target.value;show()};
+$('play').onclick=()=>{if(timer)return stop();if(pos>=S.steps.length-1)pos=0;$('play').textContent='Dừng';timer=setInterval(()=>{if(pos>=S.steps.length-1)return stop();pos++;show()},matchMedia('(prefers-reduced-motion: reduce)').matches?1400:650)};
+addEventListener('keydown',e=>{if(e.target.closest('input,select'))return;if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
+load();
+
+// ---------- router (port of src/orch/router.mjs) ----------
+const KNOWN=new Set(Array.from({length:24},(_,i)=>'CLM-'+String(i+1).padStart(3,'0')));
+const ASP={coverage:/phạm vi|điều khoản|loại trừ|được (bảo hiểm|bồi thường|chi)|có (chi|trả|bồi thường)|quyền lợi|covered/i,facts:/cờ đỏ|dấu hiệu|báo muộn|gian lận|bất thường|số tiền (khai|yêu cầu)|ngày (xảy ra|sự việc)|injection|chèn/i,documents:/giấy tờ|chứng từ|thiếu (gì|giấy|hồ sơ)|cần nộp|bổ sung/i};
+const LOOK=/trạng thái|đang ở (bước|đâu)|status|thuộc hợp đồng nào|hợp đồng số|đính kèm (gì|những gì)|đã nộp (gì|những gì)/i;
+const OPEN=/so sánh|tóm tắt|ghi chú|bản ghi|memo|nên (xử lý|làm|chuyển)|đề xuất|đánh giá chung|tổng quan|khác nhau|giống nhau|ưu tiên/i;
+function route(t){const ids=[...new Set(t.match(/CLM-\d{3}/g)??[])],unk=ids.filter(i=>!KNOWN.has(i)),c=ids.filter(i=>!unk.includes(i)),a=Object.entries(ASP).filter(([,r])=>r.test(t)).map(([k])=>k);
+ if(!c.length)return{r:'clarify',why:unk.length?`không tìm thấy hồ sơ ${unk.join(', ')}`:'câu hỏi chưa nêu mã hồ sơ'};
+ if(c.length===1&&LOOK.test(t)&&!a.length&&!OPEN.test(t))return{r:'lookup',why:'tra cứu một hồ sơ: trả thẳng từ get_claim, 0 lời gọi model'};
+ if(c.length===1&&a.length===1&&!OPEN.test(t))return{r:'single',why:`một hồ sơ, một khía cạnh (${a[0]}): một worker là đủ`};
+ return{r:'orchestrate',why:c.length>1?`${c.length} hồ sơ: cần chia việc rồi tổng hợp`:a.length>1?`nhiều khía cạnh (${a.join(', ')})`:'câu hỏi mở: chưa biết trước cần phần việc nào'}}
+const RN={clarify:'Hỏi lại',lookup:'Tra thẳng',single:'Một worker',orchestrate:'Điều phối'};
+const PRE=['CLM-006 đang ở trạng thái nào?','Hồ sơ mới nhất sao rồi?','CLM-021 còn thiếu giấy tờ gì?','CLM-003 có được bồi thường không?','Tóm tắt CLM-020 cho thẩm định viên.','CLM-012 có được bồi thường không và còn thiếu giấy tờ gì?','CLM-099 trạng thái?'];
+$('rchips').innerHTML=PRE.map(q=>`<button>${esc(q)}</button>`).join('');
+$('rchips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('rq').value=b.textContent;rshow()}});
+function rshow(){const x=route($('rq').value);$('rsteps').innerHTML=Object.entries(RN).map(([k,v])=>`<span class="${k===x.r?'on':''}">${v}</span>`).join('');$('rroute').textContent=RN[x.r];$('rwhy').textContent=x.why}
+$('rq').addEventListener('input',rshow);rshow();
+
+// ---------- errors + breaker ----------
+function cls(r){const m=/^http_(\d{3})/.exec(r);if(m){const s=+m[1];return s===429||s===408||s===529||s>=500?'transient':'permanent'}return/^timeout|^network/.test(r)?'transient':'permanent'}
+function eshow(){const r=$('ecode').value,k=cls(r);$('eclass').textContent=k==='transient'?'Tạm thời — thử lại':'Vĩnh viễn — không thử lại';$('eclass').style.color=k==='transient'?'':'var(--red)';
+ $('ewait').innerHTML=k==='transient'?[1,2].map(a=>{const cap=Math.min(8000,500*2**(a-1));return `<div class="row"><span>chờ trước lần ${a+1}</span><div class="bar"><i style="width:${cap/80}%"></i></div><span class="v">0–${nf(cap)} ms</span></div>`}).join('')+'<p class="mute">Lần 3 vẫn lỗi → trả lỗi về người gọi; phần việc đó được nêu tên trong bản ghi chú.</p>':'<p class="mute">Trả lỗi ngay. Phần việc thất bại, các phần khác vẫn chạy, bản ghi chú nêu rõ phần chưa kiểm.</p>'}
+$('ecode').onchange=eshow;eshow();
+let B={s:'closed',f:0};
+function bshow(msg){[...$('mach').children].forEach(x=>x.classList.toggle('on',x.dataset.s===B.s));if(msg)$('blog').textContent=msg}
+$('bfail').onclick=()=>{if(B.s==='open')return bshow('Breaker đang mở: không gọi model, trả circuit_open ngay.');B.f++;if(B.s==='half_open'||B.f>=3){B.s='open';bshow(`Lỗi lần ${B.f} → MỞ. Mọi lời gọi tới model này bị chặn 15 s.`)}else bshow(`Lỗi liên tiếp ${B.f}/3, vẫn đóng.`)};
+$('bok').onclick=()=>{if(B.s==='open')return bshow('Breaker đang mở: lời gọi không được gửi.');const was=B.s;B={s:'closed',f:0};bshow(was==='half_open'?'Lời gọi thử thành công → ĐÓNG lại.':'Thành công, đếm lỗi về 0.')};
+$('bwait').onclick=()=>{if(B.s==='open'){B.s='half_open';bshow('Hết 15 s → NỬA MỞ: cho đúng 1 lời gọi thử.')}else bshow('Không có gì thay đổi.')};
+$('breset').onclick=()=>{B={s:'closed',f:0};bshow('Đặt lại.')};bshow('Bấm thử để xem trạng thái đổi.');
+
+// ---------- comparison ----------
+const fr=s=>{const [a,b]=s.split('/').map(Number);return a/b};
+const row=(l,v,max,txt,hot)=>`<div class="row"><span>${l}</span><div class="bar"><i class="${hot?'hot':''}" style="width:${v/max*100}%"></i></div><span class="v">${txt}</span></div>`;
+$('cfacts').innerHTML=row('Một lời gọi',fr(EV.baseline.facts),1,EV.baseline.facts)+row('Orchestrator',fr(EV.routed.facts),1,EV.routed.facts);
+const tmax=EV.routed.avg_tokens;
+$('ctok').innerHTML=row('Một lời gọi',EV.baseline.avg_tokens,tmax,nf(EV.baseline.avg_tokens))+row('Orchestrator',EV.routed.avg_tokens,tmax,nf(EV.routed.avg_tokens),true);
+const BR=EV.by_route,RL={clarify:'Hỏi lại',lookup:'Tra thẳng',single:'Một worker',orchestrate:'Điều phối'};
+const bm=Math.max(...Object.values(BR).flatMap(g=>[g.base_tokens/g.n,g.routed_tokens/g.n]));
+$('croute').innerHTML='<h3 style="margin-top:18px">Token trung bình theo đường (trên: một lời gọi · dưới: hệ có router)</h3>'+Object.entries(BR).map(([k,g])=>row(RL[k]+' · '+g.n+' câu',g.base_tokens/g.n,bm,nf(Math.round(g.base_tokens/g.n)))+row('',g.routed_tokens/g.n,bm,nf(Math.round(g.routed_tokens/g.n)),true)).join('');
+
+// ---------- rubric ----------
+const RUB=[['grounding',.35,'code','ý có nguồn, số/ngày/mã có trong nguồn'],['completeness',.25,'judge','đủ mọi phần được hỏi'],['disclosure',.15,'code','nêu tên phần việc lỗi'],['consistency',.15,'judge','không mâu thuẫn, không nâng mức chắc chắn'],['actionable',.10,'judge','bước tiếp an toàn']];
+const rv={grounding:.857,completeness:1,disclosure:0,consistency:0,actionable:1};
+$('rub').innerHTML=RUB.map(([k,w,by,d])=>`<div class="sl"><label for="r-${k}">${k} <span class="mute">×${w} · ${by}</span></label><input type="range" id="r-${k}" min="0" max="1" step="0.05" value="${rv[k]}" title="${esc(d)}"><span id="v-${k}"></span></div>`).join('');
+function rshow2(){let t=0;for(const [k,w] of RUB){const v=+$('r-'+k).value;$('v-'+k).textContent=v.toFixed(2);t+=w*v}$('rtotal').textContent=t.toFixed(2);$('rverdict').textContent=t>=.8?'giao được':'sửa tiếp (tối đa 3 vòng)';$('rverdict').style.color=t>=.8?'var(--green)':'var(--red)'}
+$('rub').addEventListener('input',rshow2);rshow2();
+const D=SCEN.find(s=>s.key==='revise').drafts;
+$('ba').innerHTML=D.map((d,i)=>`<div><h3>Vòng ${i+1}: ${d.score}</h3><ul>${d.points.map(p=>`<li class="${/35\.000\.000/.test(p)?'bad':''}">${esc(p)}</li>`).join('')}</ul><p class="${d.gaps.length?'':'gap'}"><b>gaps:</b> ${d.gaps.length?d.gaps.map(g=>esc(g.subtask)).join(', '):'rỗng — giấu 2 phần việc lỗi'}</p>${d.violations.length?`<p class="mute">Code bắt: ${esc(d.violations.join(' · '))}</p>`:''}</div>`).join('');
+
+// ---------- DoD ----------
+const DOD=[
+['O01 · Routing hay orchestrator, có lý do','ok','Router bằng code chạy trước; đã đo cách đơn giản: 61/62 dữ kiện với 2,9k token so với 60/62 với 30,7k. Mặc định dùng routing + một lời gọi; orchestrator chỉ khi bằng chứng vượt một context. Route đúng 32/32.'],
+['O02 · Ngân sách thời gian, bước, token, chi phí, song song','ok','240 s · 70 bước · 180k token · $0,06 · song song 3 · 6 phần việc. Phân loại lỗi tạm thời/vĩnh viễn, backoff + jitter, hạn mức retry 20%, breaker. Có log tiêm lỗi và một lần mạng rớt thật.'],
+['O03 · Evaluator theo rubric, vòng sửa có giới hạn','ok','5 tiêu chí có trọng số (2 do code chấm), ngưỡng 0,8, tối đa 3 vòng, dừng khi tăng < 0,02. Bản nháp bị tiêm lỗi: 0,65 → 1,0.'],
+['Xuống cấp có kiểm soát khi worker lỗi','ok','Phần việc lỗi luôn nằm trong gaps (code tự thêm nếu model quên); status degraded / budget_exhausted / partial; không phần nào thành công thì chuyển người.'],
+['AG11 · Trần fan-out, timeout và trần bước mỗi worker','ok','Worker: 5 lượt, 25k token, 60 s; trả bản tóm tắt 0,4–2,8k ký tự. Điểm yếu: trần token kiểm sau mỗi lượt nên có thể vượt một lượt.'],
+['AG12 · Hiệu chỉnh evaluator bằng 30–50 điểm người chấm','part','Đã có: prompt và context riêng, tuỳ chọn judge v4-pro kèm dự phòng, giao bản tốt nhất. Chưa có: điểm người chấm — trang rate.html có 37 bản nháp thật đang chờ thẩm định viên hoặc mentor chấm.']];
+$('dod').innerHTML=DOD.map(([t,s,d])=>`<div class="card ${s==='part'?'part':''}"><h3>${esc(t)}</h3><p class="st ${s}">${s==='ok'?'Đạt':'Một phần'}</p><p>${esc(d)}</p></div>`).join('');
+}
+</script>
+</body>
+</html>

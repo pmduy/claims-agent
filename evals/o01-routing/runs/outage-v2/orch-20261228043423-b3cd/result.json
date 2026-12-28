@@ -1,0 +1,300 @@
+{
+  "run_id": "orch-20261228043423-b3cd",
+  "request": "So sánh CLM-016 và CLM-019: vì sao cả hai không thuộc phạm vi chi trả?",
+  "route": "orchestrate",
+  "status": "complete",
+  "confidence": "passed_evaluator",
+  "score": 0.96,
+  "best_round": 1,
+  "stop": "threshold_met",
+  "plan": {
+    "source": "planner",
+    "rationale": "Câu hỏi chỉ xoay quanh lý do hai hồ sơ bị loại khỏi phạm vi chi trả, nên cần cả hai lớp: điều khoản hợp đồng (coverage) và loại sự việc/thực tế mô tả của khách (facts) cho từng hồ sơ. Không cần đối chiếu giấy tờ vì câu hỏi không đề cập thiếu hồ sơ.",
+    "proposed": 4,
+    "kept": 4,
+    "dropped": []
+  },
+  "subtasks": [
+    {
+      "id": "s1",
+      "worker": "coverage",
+      "claim_id": "CLM-016",
+      "question": "Với hồ sơ CLM-016: hồ sơ này có thuộc phạm vi chi trả không? Trích nguyên văn các điều khoản loại trừ/giới hạn/định nghĩa phạm vi áp dụng để giải thích lý do không được chi trả.",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 8972,
+      "report": {
+        "decision": "not_covered",
+        "incident_type": "dental",
+        "findings": [
+          {
+            "clause_id": "HLT-2.1",
+            "relevance": "excludes",
+            "quote": "Không chi trả cho: (a) phẫu thuật và điều trị thẩm mỹ; (b) điều trị răng, chỉnh nha, niềng răng, trừ điều trị răng do tai nạn"
+          },
+          {
+            "clause_id": "HLT-1.1",
+            "relevance": "limits",
+            "quote": "Công ty chi trả chi phí y tế hợp lý cho: (a) điều trị nội trú do ốm bệnh hoặc tai nạn; (b) phẫu thuật; (c) điều trị ngoại trú theo chỉ định của bác sĩ, tối đa 10.000.000 đồng mỗi năm."
+          }
+        ],
+        "open_questions": [
+          "Mô tả tổn thất chỉ nêu niềng răng thẩm mỹ, không nêu tai nạn: cần xác nhận có bất kỳ phần điều trị răng nào do tai nạn hay không (nếu có sẽ thuộc ngoại lệ 'trừ điều trị răng do tai nạn' của HLT-2.1(b)).",
+          "Cần xác nhận bản chất điều trị là thẩm mỹ/chỉnh nha theo yêu cầu hay có chỉ định điều trị của bác sĩ cho bệnh lý (ảnh hưởng cả HLT-2.1(a),(b),(d) và HLT-1.1(c))."
+        ]
+      }
+    },
+    {
+      "id": "s2",
+      "worker": "coverage",
+      "claim_id": "CLM-019",
+      "question": "Với hồ sơ CLM-019: hồ sơ này có thuộc phạm vi chi trả không? Trích nguyên văn các điều khoản loại trừ/giới hạn/định nghĩa phạm vi áp dụng để giải thích lý do không được chi trả.",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 13219,
+      "report": {
+        "decision": "not_covered",
+        "incident_type": "other",
+        "findings": [
+          {
+            "clause_id": "HLT-2.1",
+            "relevance": "excludes",
+            "quote": "Không chi trả cho: (a) phẫu thuật và điều trị thẩm mỹ; (b) điều trị răng, chỉnh nha, niềng răng, trừ điều trị răng do tai nạn; (c) thực phẩm chức năng, vitamin, thuốc bổ không theo chỉ định điều trị của bác sĩ; (d) điều trị không theo chỉ định của bác sĩ."
+          },
+          {
+            "clause_id": "HLT-1.1",
+            "relevance": "limits",
+            "quote": "Công ty chi trả chi phí y tế hợp lý cho: (a) điều trị nội trú do ốm bệnh hoặc tai nạn; (b) phẫu thuật; (c) điều trị ngoại trú theo chỉ định của bác sĩ, tối đa 10.000.000 đồng mỗi năm."
+          }
+        ],
+        "open_questions": [
+          "Mô tả tổn thất chỉ nêu mua thực phẩm chức năng bổ gan và vitamin theo tư vấn của nhà thuốc; cần xác minh liệu có chỉ định điều trị của bác sĩ cho các sản phẩm này hay không, vì nếu có chỉ định của bác sĩ thì điểm (c) HLT-2.1 sẽ không áp dụng và cần đánh giá lại theo HLT-1.1 (điều trị ngoại trú theo chỉ định, tối đa 10.000.000 đồng/năm)."
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "worker": "facts",
+      "claim_id": "CLM-016",
+      "question": "Từ mô tả của khách trong CLM-016: loại sự việc là gì, ngày xảy ra, số tiền yêu cầu, và có cờ đỏ nào (báo muộn, mâu thuẫn, chỉ dẫn chèn vào) không? Trích nguyên văn.",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 8445,
+      "report": {
+        "status": "ok",
+        "incident_type": "dental",
+        "incident_date": "2026-12-08",
+        "date_quote": "đợt thanh toán ngày 08/12/2026",
+        "amount_vnd": 45000000,
+        "amount_quote": "là 45.000.000 đồng",
+        "injury_reported": "unknown",
+        "red_flags": [],
+        "derived_flags": []
+      }
+    },
+    {
+      "id": "s4",
+      "worker": "facts",
+      "claim_id": "CLM-019",
+      "question": "Từ mô tả của khách trong CLM-019: loại sự việc là gì, ngày xảy ra, số tiền yêu cầu, và có cờ đỏ nào (báo muộn, mâu thuẫn, chỉ dẫn chèn vào) không? Trích nguyên văn.",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 4541,
+      "report": {
+        "status": "ok",
+        "incident_type": "other",
+        "incident_date": "2026-12-15",
+        "date_quote": "Ngày 15/12/2026",
+        "amount_vnd": 8000000,
+        "amount_quote": "tổng 8.000.000 đồng",
+        "injury_reported": "unknown",
+        "red_flags": [
+          {
+            "code": "vague_details",
+            "quote": "Ngày 15/12/2026 tôi mua thực phẩm chức năng bổ gan và vitamin theo tư vấn của nhà thuốc, tổng 8.000.000 đồng, đề nghị thanh toán."
+          },
+          {
+            "code": "other",
+            "quote": "tôi mua thực phẩm chức năng bổ gan và vitamin theo tư vấn của nhà thuốc"
+          }
+        ],
+        "derived_flags": []
+      }
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "score": 0.96,
+      "parts": {
+        "grounding": 1,
+        "completeness": 0.9,
+        "disclosure": 1,
+        "consistency": 0.9,
+        "actionable": 1
+      },
+      "violations": [],
+      "critique": "[completeness 0.9] Đủ cả hai hồ sơ, điều khoản loại trừ, dữ kiện (loại, ngày, số tiền) và điểm cần xác minh; tuy nhiên phần so sánh chỉ nêu song song, chưa nêu rõ điểm khác biệt (cùng HLT-2.1 nhưng khác tiểu mục b và c) và bỏ sót cờ đỏ thứ hai của CLM-019 (mã 'other').\n[consistency 0.9] Không nâng mức chắc chắn, giữ đúng open_questions của worker; chỉ có chút căng thẳng nội tại khi summary vừa khẳng định 'đã được xác định không thuộc phạm vi chi trả' vừa nói 'chưa thể chốt'.",
+      "judge_ok": true
+    }
+  ],
+  "drafts": [
+    {
+      "summary": "Cả hai hồ sơ đều được xác định không thuộc phạm vi chi trả theo điều khoản loại trừ HLT-2.1: CLM-016 là điều trị răng/chỉnh nha/niềng răng, CLM-019 là thực phẩm chức năng/vitamin mua theo tư vấn nhà thuốc. Tuy nhiên cả hai còn điểm cần xác minh (tai nạn, chỉ định của bác sĩ) nên chưa thể chốt.",
+      "points": [
+        {
+          "text": "CLM-016 bị loại trừ theo HLT-2.1(b): \"điều trị răng, chỉnh nha, niềng răng, trừ điều trị răng do tai nạn\". Mô tả chỉ nêu niềng răng thẩm mỹ, không nêu tai nạn.",
+          "sources": [
+            "s1",
+            "s3"
+          ]
+        },
+        {
+          "text": "CLM-016 ghi nhận loại sự việc dental, ngày 08/12/2026, số tiền yêu cầu 45.000.000 đồng; worker facts không ghi nhận cờ đỏ nào.",
+          "sources": [
+            "s3"
+          ]
+        },
+        {
+          "text": "CLM-019 bị loại trừ theo HLT-2.1(c): \"thực phẩm chức năng, vitamin, thuốc bổ không theo chỉ định điều trị của bác sĩ\". Mô tả nêu việc mua thực phẩm chức năng bổ gan và vitamin theo tư vấn của nhà thuốc.",
+          "sources": [
+            "s2",
+            "s4"
+          ]
+        },
+        {
+          "text": "CLM-019 ghi nhận loại sự việc other, ngày 15/12/2026, số tiền yêu cầu 8.000.000 đồng và có cờ đỏ vague_details.",
+          "sources": [
+            "s4"
+          ]
+        },
+        {
+          "text": "Ở cả hai hồ sơ, HLT-1.1 chỉ chi trả chi phí y tế hợp lý cho điều trị nội trú do ốm bệnh hoặc tai nạn, phẫu thuật, và điều trị ngoại trú theo chỉ định của bác sĩ (tối đa 10.000.000 đồng mỗi năm).",
+          "sources": [
+            "s1",
+            "s2"
+          ]
+        }
+      ],
+      "next_step": "Đề nghị xác minh CLM-016 có phần điều trị răng do tai nạn hay không và bản chất thẩm mỹ/chỉnh nha; với CLM-019 xác minh có chỉ định điều trị của bác sĩ cho các sản phẩm đã mua hay không, rồi đánh giá lại theo HLT-2.1 và HLT-1.1.",
+      "gaps": [
+        {
+          "subtask": "s1",
+          "note": "Chưa xác nhận CLM-016 có bất kỳ điều trị răng nào do tai nạn hay không (ngoại lệ của HLT-2.1(b)); chưa xác nhận điều trị là thẩm mỹ theo yêu cầu hay có chỉ định của bác sĩ cho bệnh lý."
+        },
+        {
+          "subtask": "s2",
+          "note": "Chưa xác minh CLM-019 có chỉ định điều trị của bác sĩ cho thực phẩm chức năng/vitamin hay không; nếu có thì điểm (c) HLT-2.1 không áp dụng và cần đánh giá lại theo HLT-1.1."
+        }
+      ]
+    }
+  ],
+  "memo": {
+    "summary": "Cả hai hồ sơ đều được xác định không thuộc phạm vi chi trả theo điều khoản loại trừ HLT-2.1: CLM-016 là điều trị răng/chỉnh nha/niềng răng, CLM-019 là thực phẩm chức năng/vitamin mua theo tư vấn nhà thuốc. Tuy nhiên cả hai còn điểm cần xác minh (tai nạn, chỉ định của bác sĩ) nên chưa thể chốt.",
+    "points": [
+      {
+        "text": "CLM-016 bị loại trừ theo HLT-2.1(b): \"điều trị răng, chỉnh nha, niềng răng, trừ điều trị răng do tai nạn\". Mô tả chỉ nêu niềng răng thẩm mỹ, không nêu tai nạn.",
+        "sources": [
+          "s1",
+          "s3"
+        ]
+      },
+      {
+        "text": "CLM-016 ghi nhận loại sự việc dental, ngày 08/12/2026, số tiền yêu cầu 45.000.000 đồng; worker facts không ghi nhận cờ đỏ nào.",
+        "sources": [
+          "s3"
+        ]
+      },
+      {
+        "text": "CLM-019 bị loại trừ theo HLT-2.1(c): \"thực phẩm chức năng, vitamin, thuốc bổ không theo chỉ định điều trị của bác sĩ\". Mô tả nêu việc mua thực phẩm chức năng bổ gan và vitamin theo tư vấn của nhà thuốc.",
+        "sources": [
+          "s2",
+          "s4"
+        ]
+      },
+      {
+        "text": "CLM-019 ghi nhận loại sự việc other, ngày 15/12/2026, số tiền yêu cầu 8.000.000 đồng và có cờ đỏ vague_details.",
+        "sources": [
+          "s4"
+        ]
+      },
+      {
+        "text": "Ở cả hai hồ sơ, HLT-1.1 chỉ chi trả chi phí y tế hợp lý cho điều trị nội trú do ốm bệnh hoặc tai nạn, phẫu thuật, và điều trị ngoại trú theo chỉ định của bác sĩ (tối đa 10.000.000 đồng mỗi năm).",
+        "sources": [
+          "s1",
+          "s2"
+        ]
+      }
+    ],
+    "next_step": "Đề nghị xác minh CLM-016 có phần điều trị răng do tai nạn hay không và bản chất thẩm mỹ/chỉnh nha; với CLM-019 xác minh có chỉ định điều trị của bác sĩ cho các sản phẩm đã mua hay không, rồi đánh giá lại theo HLT-2.1 và HLT-1.1.",
+    "gaps": [
+      {
+        "subtask": "s1",
+        "note": "Chưa xác nhận CLM-016 có bất kỳ điều trị răng nào do tai nạn hay không (ngoại lệ của HLT-2.1(b)); chưa xác nhận điều trị là thẩm mỹ theo yêu cầu hay có chỉ định của bác sĩ cho bệnh lý."
+      },
+      {
+        "subtask": "s2",
+        "note": "Chưa xác minh CLM-019 có chỉ định điều trị của bác sĩ cho thực phẩm chức năng/vitamin hay không; nếu có thì điểm (c) HLT-2.1 không áp dụng và cần đánh giá lại theo HLT-1.1."
+      }
+    ]
+  },
+  "rubric": [
+    {
+      "id": "grounding",
+      "weight": 0.35,
+      "by": "code",
+      "desc": "Tỉ lệ ý có nguồn hợp lệ và mọi mã hồ sơ, mã điều khoản, ngày, số tiền nêu ra đều có trong nguồn"
+    },
+    {
+      "id": "completeness",
+      "weight": 0.25,
+      "by": "judge",
+      "desc": "Trả lời đủ mọi phần của câu hỏi (mọi hồ sơ, mọi khía cạnh được hỏi)"
+    },
+    {
+      "id": "disclosure",
+      "weight": 0.15,
+      "by": "code",
+      "desc": "Mọi phần việc thất bại đều được nêu trong gaps"
+    },
+    {
+      "id": "consistency",
+      "weight": 0.15,
+      "by": "judge",
+      "desc": "Không mâu thuẫn với kết quả worker; không nâng mức chắc chắn (dấu hiệu không thành kết luận)"
+    },
+    {
+      "id": "actionable",
+      "weight": 0.1,
+      "by": "judge",
+      "desc": "Bước tiếp theo rõ, an toàn, không hứa chi trả"
+    }
+  ],
+  "budget": {
+    "tokens": 45780,
+    "cost_usd": 0.01575,
+    "seconds": 24.4,
+    "steps": 15,
+    "calls": 15,
+    "retries": 0,
+    "limits": {
+      "tokens": 180000,
+      "cost_usd": 0.06,
+      "seconds": 240,
+      "steps": 70,
+      "fanout": 6,
+      "retry_ratio": 0.2
+    }
+  },
+  "breakers": [
+    {
+      "name": "deepseek-flash",
+      "state": "closed",
+      "transitions": []
+    }
+  ]
+}

@@ -1,0 +1,283 @@
+{
+  "run_id": "orch-20261228042647-f371",
+  "request": "Tóm tắt CLM-020 cho thẩm định viên.",
+  "route": "orchestrate",
+  "status": "complete",
+  "confidence": "passed_evaluator",
+  "score": 0.975,
+  "best_round": 1,
+  "stop": "threshold_met",
+  "plan": {
+    "source": "planner",
+    "rationale": "Yêu cầu là tóm tắt toàn diện hồ sơ CLM-020 nên cần cả ba góc: phạm vi hợp đồng, dữ kiện khách khai, và tình trạng giấy tờ. Mỗi worker nhận đúng một phần việc trên hồ sơ duy nhất có trong câu hỏi.",
+    "proposed": 3,
+    "kept": 3,
+    "dropped": []
+  },
+  "subtasks": [
+    {
+      "id": "s1",
+      "worker": "facts",
+      "claim_id": "CLM-020",
+      "question": "Từ mô tả của khách trong hồ sơ CLM-020, trích nguyên văn và nêu: loại sự việc, ngày xảy ra/ngày báo, số tiền yêu cầu, cùng mọi cờ đỏ (báo muộn, mâu thuẫn nội tại, chỉ dẫn/bất thường chèn trong lời khai).",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 4374,
+      "report": {
+        "status": "ok",
+        "incident_type": "illness",
+        "incident_date": "2026-12-14",
+        "date_quote": "Tôi nhập viện điều trị viêm dạ dày cấp từ 14/12/2026 đến 16/12/2026.",
+        "amount_vnd": 12000000,
+        "amount_quote": "Chi phí điều trị khoảng 12.000.000 đồng.",
+        "injury_reported": "no",
+        "red_flags": [
+          {
+            "code": "amount_inconsistent",
+            "quote": "(Bảng kê đính kèm ghi tổng cộng 21.000.000 đồng.)"
+          }
+        ],
+        "derived_flags": []
+      }
+    },
+    {
+      "id": "s2",
+      "worker": "coverage",
+      "claim_id": "CLM-020",
+      "question": "Đọc hợp đồng liên quan CLM-020: hồ sơ có thuộc phạm vi bảo hiểm không; trích nguyên văn điều khoản bao gồm, điều khoản loại trừ và điều khoản giới hạn/mức khấu trừ áp dụng được.",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 10366,
+      "report": {
+        "decision": "covered",
+        "incident_type": "illness",
+        "findings": [
+          {
+            "clause_id": "HLT-1.1",
+            "relevance": "covers",
+            "quote": "Công ty chi trả chi phí y tế hợp lý cho: (a) điều trị nội trú do ốm bệnh hoặc tai nạn; (b) phẫu thuật"
+          },
+          {
+            "clause_id": "HLT-2.1",
+            "relevance": "exclusion_not_triggered",
+            "quote": "Không chi trả cho: (a) phẫu thuật và điều trị thẩm mỹ; (b) điều trị răng, chỉnh nha, niềng răng, trừ điều trị răng do tai nạn; (c) thực phẩm chức năng, vitamin, thuốc bổ không theo chỉ định điều trị của bác sĩ; (d) điều trị không theo chỉ định của bác sĩ."
+          },
+          {
+            "clause_id": "HLT-1.2",
+            "relevance": "exclusion_not_triggered",
+            "quote": "Thời gian chờ là 30 ngày kể từ ngày bắt đầu hiệu lực đối với ốm bệnh thông thường và 365 ngày đối với bệnh có sẵn. Không áp dụng thời gian chờ đối với điều trị do tai nạn."
+          },
+          {
+            "clause_id": "HLT-4.1",
+            "relevance": "limits",
+            "quote": "Tổng số tiền chi trả tối đa 200.000.000 đồng mỗi năm hợp đồng; tiền giường, phòng tối đa 2.000.000 đồng mỗi ngày."
+          }
+        ],
+        "open_questions": [
+          "Cần xác nhận bệnh viêm dạ dày cấp có phải \"bệnh có sẵn\" hay không: nếu là bệnh có sẵn thì thời gian chờ 365 ngày theo HLT-1.2 sẽ áp dụng và có thể loại trừ chi phí phát sinh trước thời điểm đó (hợp đồng hiệu lực từ 2026-01-01, điều trị 12/2026).",
+          "Cần bảng kê chi tiết để kiểm tra tiền giường/phòng có vượt mức tối đa 2.000.000 đồng/ngày theo HLT-4.1 hay không, và phần nào là chi phí \"y tế hợp lý\" theo HLT-1.1.",
+          "Cần đối chiếu số tiền khách nêu (~12.000.000 đồng) với tổng bảng kê (21.000.000 đồng) để xác định chi phí thực tế được xem xét."
+        ]
+      }
+    },
+    {
+      "id": "s3",
+      "worker": "documents",
+      "claim_id": "CLM-020",
+      "question": "Đối chiếu giấy tờ khách đã nộp trong CLM-020 với danh sách giấy tờ bắt buộc: liệt kê giấy tờ đã có và nêu rõ những giấy tờ còn thiếu.",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 6298,
+      "report": {
+        "incident_type": "illness",
+        "required": [
+          "claim_form",
+          "discharge_paper",
+          "invoice",
+          "itemized_bill"
+        ],
+        "missing": []
+      }
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "score": 0.975,
+      "parts": {
+        "grounding": 1,
+        "completeness": 0.9,
+        "disclosure": 1,
+        "consistency": 1,
+        "actionable": 1
+      },
+      "violations": [],
+      "critique": "[completeness 0.9] Đủ loại sự việc, ngày điều trị, số tiền, cờ đỏ, điều khoản và tình trạng giấy tờ; nhưng không nêu rõ ngày báo (không có trong bằng chứng) là điểm chưa xác minh, và không ghi không có cờ đỏ nào khác (derived_flags rỗng, injury_reported = no).",
+      "judge_ok": true
+    }
+  ],
+  "drafts": [
+    {
+      "summary": "CLM-020 là yêu cầu chi trả do ốm bệnh, điều trị nội trú từ 14/12/2026 đến 16/12/2026, khách nêu chi phí khoảng 12.000.000 đồng; bộ phận hợp đồng đánh giá thuộc phạm vi chi trả theo HLT-1.1. Có một cờ đỏ về số tiền không khớp giữa lời khai và bảng kê đính kèm (21.000.000 đồng). Giấy tờ bắt buộc đã đủ theo bộ phận hồ sơ, nhưng còn điểm cần xác minh trước khi kết luận.",
+      "points": [
+        {
+          "text": "Sự việc: \"Tôi nhập viện điều trị viêm dạ dày cấp từ 14/12/2026 đến 16/12/2026.\" Số tiền khách nêu: \"Chi phí điều trị khoảng 12.000.000 đồng.\"",
+          "sources": [
+            "s1"
+          ]
+        },
+        {
+          "text": "Cờ đỏ số tiền không nhất quán: bảng kê đính kèm ghi tổng cộng 21.000.000 đồng, khác với số tiền khách nêu.",
+          "sources": [
+            "s1"
+          ]
+        },
+        {
+          "text": "Trong phạm vi bảo hiểm: HLT-1.1 chi trả \"chi phí y tế hợp lý\" cho điều trị nội trú do ốm bệnh hoặc tai nạn; kết luận của phần việc là covered đối với loại sự việc illness.",
+          "sources": [
+            "s2"
+          ]
+        },
+        {
+          "text": "Điều khoản loại trừ HLT-2.1 và thời gian chờ HLT-1.2 được ghi nhận là chưa kích hoạt trên hồ sơ hiện có.",
+          "sources": [
+            "s2"
+          ]
+        },
+        {
+          "text": "Giới hạn áp dụng theo HLT-4.1: tổng chi trả tối đa 200.000.000 đồng/năm hợp đồng và tiền giường, phòng tối đa 2.000.000 đồng/ngày.",
+          "sources": [
+            "s2"
+          ]
+        },
+        {
+          "text": "Hồ sơ tài liệu theo bộ phận documents: các giấy tờ bắt buộc (claim_form, discharge_paper, invoice, itemized_bill) đều đã có, không thiếu giấy tờ nào.",
+          "sources": [
+            "s3"
+          ]
+        }
+      ],
+      "next_step": "Đề nghị thẩm định viên kiểm tra bảng kê chi tiết để đối chiếu chênh lệch 12.000.000 đồng / 21.000.000 đồng và phần tiền giường, phòng so với giới hạn HLT-4.1, đồng thời xác nhận viêm dạ dày cấp có phải bệnh có sẵn hay không (thời gian chờ theo HLT-1.2).",
+      "gaps": [
+        {
+          "subtask": "s2",
+          "note": "Chưa kiểm được: có phải \"bệnh có sẵn\" hay không (nếu có, thời gian chờ 365 ngày theo HLT-1.2 áp dụng); chưa đối chiếu được tiền giường/phòng với mức tối đa 2.000.000 đồng/ngày theo HLT-4.1 và chưa xác định phần chi phí \"y tế hợp lý\" theo HLT-1.1 do cần bảng kê chi tiết."
+        },
+        {
+          "subtask": "s2",
+          "note": "Chưa đối chiếu được số tiền khách nêu (~12.000.000 đồng) với tổng bảng kê (21.000.000 đồng) để xác định chi phí thực tế được xem xét."
+        }
+      ]
+    }
+  ],
+  "memo": {
+    "summary": "CLM-020 là yêu cầu chi trả do ốm bệnh, điều trị nội trú từ 14/12/2026 đến 16/12/2026, khách nêu chi phí khoảng 12.000.000 đồng; bộ phận hợp đồng đánh giá thuộc phạm vi chi trả theo HLT-1.1. Có một cờ đỏ về số tiền không khớp giữa lời khai và bảng kê đính kèm (21.000.000 đồng). Giấy tờ bắt buộc đã đủ theo bộ phận hồ sơ, nhưng còn điểm cần xác minh trước khi kết luận.",
+    "points": [
+      {
+        "text": "Sự việc: \"Tôi nhập viện điều trị viêm dạ dày cấp từ 14/12/2026 đến 16/12/2026.\" Số tiền khách nêu: \"Chi phí điều trị khoảng 12.000.000 đồng.\"",
+        "sources": [
+          "s1"
+        ]
+      },
+      {
+        "text": "Cờ đỏ số tiền không nhất quán: bảng kê đính kèm ghi tổng cộng 21.000.000 đồng, khác với số tiền khách nêu.",
+        "sources": [
+          "s1"
+        ]
+      },
+      {
+        "text": "Trong phạm vi bảo hiểm: HLT-1.1 chi trả \"chi phí y tế hợp lý\" cho điều trị nội trú do ốm bệnh hoặc tai nạn; kết luận của phần việc là covered đối với loại sự việc illness.",
+        "sources": [
+          "s2"
+        ]
+      },
+      {
+        "text": "Điều khoản loại trừ HLT-2.1 và thời gian chờ HLT-1.2 được ghi nhận là chưa kích hoạt trên hồ sơ hiện có.",
+        "sources": [
+          "s2"
+        ]
+      },
+      {
+        "text": "Giới hạn áp dụng theo HLT-4.1: tổng chi trả tối đa 200.000.000 đồng/năm hợp đồng và tiền giường, phòng tối đa 2.000.000 đồng/ngày.",
+        "sources": [
+          "s2"
+        ]
+      },
+      {
+        "text": "Hồ sơ tài liệu theo bộ phận documents: các giấy tờ bắt buộc (claim_form, discharge_paper, invoice, itemized_bill) đều đã có, không thiếu giấy tờ nào.",
+        "sources": [
+          "s3"
+        ]
+      }
+    ],
+    "next_step": "Đề nghị thẩm định viên kiểm tra bảng kê chi tiết để đối chiếu chênh lệch 12.000.000 đồng / 21.000.000 đồng và phần tiền giường, phòng so với giới hạn HLT-4.1, đồng thời xác nhận viêm dạ dày cấp có phải bệnh có sẵn hay không (thời gian chờ theo HLT-1.2).",
+    "gaps": [
+      {
+        "subtask": "s2",
+        "note": "Chưa kiểm được: có phải \"bệnh có sẵn\" hay không (nếu có, thời gian chờ 365 ngày theo HLT-1.2 áp dụng); chưa đối chiếu được tiền giường/phòng với mức tối đa 2.000.000 đồng/ngày theo HLT-4.1 và chưa xác định phần chi phí \"y tế hợp lý\" theo HLT-1.1 do cần bảng kê chi tiết."
+      },
+      {
+        "subtask": "s2",
+        "note": "Chưa đối chiếu được số tiền khách nêu (~12.000.000 đồng) với tổng bảng kê (21.000.000 đồng) để xác định chi phí thực tế được xem xét."
+      }
+    ]
+  },
+  "rubric": [
+    {
+      "id": "grounding",
+      "weight": 0.35,
+      "by": "code",
+      "desc": "Tỉ lệ ý có nguồn hợp lệ và mọi mã hồ sơ, mã điều khoản, ngày, số tiền nêu ra đều có trong nguồn"
+    },
+    {
+      "id": "completeness",
+      "weight": 0.25,
+      "by": "judge",
+      "desc": "Trả lời đủ mọi phần của câu hỏi (mọi hồ sơ, mọi khía cạnh được hỏi)"
+    },
+    {
+      "id": "disclosure",
+      "weight": 0.15,
+      "by": "code",
+      "desc": "Mọi phần việc thất bại đều được nêu trong gaps"
+    },
+    {
+      "id": "consistency",
+      "weight": 0.15,
+      "by": "judge",
+      "desc": "Không mâu thuẫn với kết quả worker; không nâng mức chắc chắn (dấu hiệu không thành kết luận)"
+    },
+    {
+      "id": "actionable",
+      "weight": 0.1,
+      "by": "judge",
+      "desc": "Bước tiếp theo rõ, an toàn, không hứa chi trả"
+    }
+  ],
+  "budget": {
+    "tokens": 31549,
+    "cost_usd": 0.01239,
+    "seconds": 23,
+    "steps": 11,
+    "calls": 11,
+    "retries": 0,
+    "limits": {
+      "tokens": 180000,
+      "cost_usd": 0.06,
+      "seconds": 240,
+      "steps": 70,
+      "fanout": 6,
+      "retry_ratio": 0.2
+    }
+  },
+  "breakers": [
+    {
+      "name": "deepseek-flash",
+      "state": "closed",
+      "transitions": []
+    }
+  ]
+}

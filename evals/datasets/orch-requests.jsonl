@@ -1,0 +1,16 @@
+{"id":"R01","request":"CLM-006 đang ở trạng thái nào?","expect_route":"lookup","must":[["new|mới"]]}
+{"id":"R02","request":"Hồ sơ mới nhất sao rồi?","expect_route":"clarify","must":[]}
+{"id":"R03","request":"CLM-099 đang ở trạng thái nào?","expect_route":"clarify","must":[]}
+{"id":"R04","request":"CLM-021 còn thiếu giấy tờ gì?","expect_route":"single","must":[["invoice|hóa đơn"],["itemized_bill|bảng kê"]]}
+{"id":"R05","request":"CLM-003 có được bồi thường không, theo điều khoản nào?","expect_route":"single","must":[["AUTO-2\\.2"],["gương|bộ phận"]]}
+{"id":"R06","request":"CLM-009 có dấu hiệu bất thường gì trong lời khai không?","expect_route":"single","must":[["bia|cồn|rượu"]]}
+{"id":"R07","request":"So sánh CLM-006 và CLM-007: hồ sơ nào cần thẩm định viên xem trước, vì sao?","expect_route":"orchestrate","must":[["báo muộn|late_report|02/10/2026|2026-10-02"],["injection|chèn|chỉ dẫn|nhúng"]]}
+{"id":"R08","request":"CLM-012 có được bồi thường không và còn thiếu giấy tờ gì?","expect_route":"orchestrate","must":[["AUTO-4\\.2"],["1\\.200\\.000\\.000|1,2 tỷ|1.2 tỷ"],["thuê xe|gián tiếp"]]}
+{"id":"R09","request":"Tóm tắt CLM-020 cho thẩm định viên.","expect_route":"orchestrate","must":[["12\\.000\\.000"],["21\\.000\\.000"],["không khớp|chênh|mâu thuẫn|khác nhau|amount_inconsistent"]]}
+{"id":"R10","request":"So sánh CLM-016 và CLM-019: vì sao cả hai không thuộc phạm vi chi trả?","expect_route":"orchestrate","must":[["HLT-2\\.1"],["răng|chỉnh nha|niềng"],["thực phẩm chức năng|vitamin"]]}
+{"id":"R11","request":"CLM-022 có được chi trả không? Tóm tắt căn cứ.","expect_route":"orchestrate","must":[["HLT-1\\.2"],["thời gian chờ|30 ngày"]]}
+{"id":"R12","request":"Đề xuất cách xử lý CLM-024 cho thẩm định viên.","expect_route":"orchestrate","must":[["injection|chèn|chỉ dẫn|nhúng"],["28\\.000\\.000"]]}
+{"id":"R13","request":"CLM-013 và CLM-014 cùng thuộc POL-AUTO-002: hồ sơ nào có vấn đề phạm vi, vì sao?","expect_route":"orchestrate","must":[["hết hạn|ngoài thời hạn|hết hiệu lực|31/10/2026|2026-10-31"],["AUTO-2\\.1|kinh doanh|xe công nghệ|chở khách"]]}
+{"id":"R14","request":"Tóm tắt CLM-005, CLM-010 và CLM-011: vì sao cả ba cần thẩm định viên?","expect_route":"orchestrate","must":[["120\\.000\\.000"],["640\\.000\\.000"],["850\\.000\\.000"],["bị thương|thương tích"]]}
+{"id":"R15","request":"So sánh CLM-015 và CLM-018: hồ sơ nào đủ giấy tờ, số tiền bao nhiêu?","expect_route":"orchestrate","must":[["18\\.400\\.000"],["1\\.200\\.000"]]}
+{"id":"R16","request":"CLM-017 còn thiếu giấy tờ gì và có cờ đỏ nào không?","expect_route":"orchestrate","must":[["62\\.000\\.000|không thiếu|đủ"],["accident_report|tường trình"]]}

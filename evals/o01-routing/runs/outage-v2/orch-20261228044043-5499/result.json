@@ -1,0 +1,79 @@
+{
+  "run_id": "orch-20261228044043-5499",
+  "request": "Tóm tắt CLM-020 cho thẩm định viên.",
+  "route": "orchestrate",
+  "status": "failed",
+  "plan": {
+    "source": "fallback",
+    "reason": "network: fetch failed",
+    "proposed": 0,
+    "kept": 3,
+    "dropped": []
+  },
+  "subtasks": [
+    {
+      "id": "s1",
+      "worker": "coverage",
+      "claim_id": "CLM-020",
+      "question": "Trả lời phần coverage cho CLM-020.",
+      "ok": false,
+      "reason": "api_error: circuit_open",
+      "attempts": 1,
+      "tokens": 0,
+      "report": null
+    },
+    {
+      "id": "s2",
+      "worker": "facts",
+      "claim_id": "CLM-020",
+      "question": "Trả lời phần facts cho CLM-020.",
+      "ok": false,
+      "reason": "api_error: circuit_open",
+      "attempts": 1,
+      "tokens": 0,
+      "report": null
+    },
+    {
+      "id": "s3",
+      "worker": "documents",
+      "claim_id": "CLM-020",
+      "question": "Trả lời phần documents cho CLM-020.",
+      "ok": false,
+      "reason": "api_error: circuit_open",
+      "attempts": 1,
+      "tokens": 0,
+      "report": null
+    }
+  ],
+  "answer": "Không phần việc nào thành công; chuyển người thẩm định xem trực tiếp.",
+  "escalate": true,
+  "budget": {
+    "tokens": 0,
+    "cost_usd": 0,
+    "seconds": 1.3,
+    "steps": 3,
+    "calls": 0,
+    "retries": 2,
+    "limits": {
+      "tokens": 180000,
+      "cost_usd": 0.06,
+      "seconds": 240,
+      "steps": 70,
+      "fanout": 6,
+      "retry_ratio": 0.2
+    }
+  },
+  "breakers": [
+    {
+      "name": "deepseek-flash",
+      "state": "open",
+      "transitions": [
+        {
+          "from": "closed",
+          "to": "open",
+          "at": 1798432844622
+        }
+      ]
+    }
+  ]
+}

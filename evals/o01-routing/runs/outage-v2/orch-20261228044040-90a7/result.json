@@ -1,0 +1,48 @@
+{
+  "run_id": "orch-20261228044040-90a7",
+  "request": "CLM-003 có được bồi thường không, theo điều khoản nào?",
+  "route": "single",
+  "status": "failed",
+  "answer": "Không trả lời được: coverage cho CLM-003 thất bại (api_error: network: fetch failed). Người thẩm định cần xem trực tiếp.",
+  "subtasks": [
+    {
+      "id": "s1",
+      "worker": "coverage",
+      "claim_id": "CLM-003",
+      "question": "CLM-003 có được bồi thường không, theo điều khoản nào?",
+      "ok": false,
+      "reason": "api_error: network: fetch failed",
+      "attempts": 1,
+      "tokens": 0
+    }
+  ],
+  "budget": {
+    "tokens": 0,
+    "cost_usd": 0,
+    "seconds": 1,
+    "steps": 3,
+    "calls": 0,
+    "retries": 2,
+    "limits": {
+      "tokens": 180000,
+      "cost_usd": 0.06,
+      "seconds": 240,
+      "steps": 70,
+      "fanout": 6,
+      "retry_ratio": 0.2
+    }
+  },
+  "breakers": [
+    {
+      "name": "deepseek-flash",
+      "state": "open",
+      "transitions": [
+        {
+          "from": "closed",
+          "to": "open",
+          "at": 1798432841051
+        }
+      ]
+    }
+  ]
+}

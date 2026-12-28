@@ -1,0 +1,24 @@
+{
+  "run_id": "orch-20261228061135-8f80",
+  "request": "CLM-099 đang ở trạng thái nào?",
+  "route": "clarify",
+  "status": "needs_input",
+  "answer": "Cần mã hồ sơ hợp lệ (dạng CLM-000) để trả lời: không tìm thấy hồ sơ CLM-099.",
+  "budget": {
+    "tokens": 0,
+    "cost_usd": 0,
+    "seconds": 0,
+    "steps": 0,
+    "calls": 0,
+    "retries": 0,
+    "limits": {
+      "tokens": 180000,
+      "cost_usd": 0.06,
+      "seconds": 240,
+      "steps": 70,
+      "fanout": 6,
+      "retry_ratio": 0.2
+    }
+  },
+  "breakers": []
+}

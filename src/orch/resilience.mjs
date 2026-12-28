@@ -54,15 +54,16 @@ export class Budget {
   }
   elapsedS() { return (this.now() - this.start) / 1000; }
   /** The first limit that is used up, or null. */
-  exhausted() {
-    if (this.tokens >= this.maxTokens) return "token_budget";
+  exhausted(reserveTokens = 0) {
+    if (this.tokens >= this.maxTokens - reserveTokens) return reserveTokens ? "token_budget (phần còn lại giữ cho bước tổng hợp)" : "token_budget";
     if (this.costUsd >= this.maxCostUsd) return "cost_budget";
     if (this.elapsedS() >= this.maxSeconds) return "time_limit";
     if (this.steps >= this.maxSteps) return "step_cap";
     return null;
   }
-  /** Retry budget per run: at most retryRatio extra calls on top of first attempts (min 2). */
-  canRetry() { return this.retries < Math.max(2, Math.floor(this.retryRatio * Math.max(1, this.calls))); }
+  /** Retry budget per run: at most retryRatio × the run's step cap in extra calls (fixed up front, so an
+   *  early failure is not starved because few calls have happened yet). */
+  canRetry() { return this.retries < Math.max(2, Math.floor(this.retryRatio * this.maxSteps)); }
   snapshot() { return { tokens: this.tokens, cost_usd: Number(this.costUsd.toFixed(5)), seconds: Number(this.elapsedS().toFixed(1)), steps: this.steps, calls: this.calls, retries: this.retries, limits: { tokens: this.maxTokens, cost_usd: this.maxCostUsd, seconds: this.maxSeconds, steps: this.maxSteps, fanout: this.maxFanout, retry_ratio: this.retryRatio } }; }
 }
 
@@ -72,11 +73,11 @@ const sleepReal = (ms) => new Promise((r) => setTimeout(r, ms));
  * Wrap a chat function with the call-level retry policy. Model calls are reads (no side effects),
  * so retrying them is safe; writes are never sent through here.
  */
-export function resilientChat({ chat, budget, breakers, emit = () => {}, label = "call", maxAttempts = 3, sleep = sleepReal, random }) {
+export function resilientChat({ chat, budget, breakers, emit = () => {}, label = "call", maxAttempts = 3, sleep = sleepReal, random, reserveTokens = 0 }) {
   return async (args) => {
     const breaker = breakers?.get?.(args.model) ?? breakers?.default;
     for (let attempt = 1; ; attempt++) {
-      const why = budget.exhausted();
+      const why = budget.exhausted(reserveTokens);
       if (why) return { ok: false, reason: `budget: ${why}`, budget_stop: true };
       if (breaker && !breaker.canPass()) { emit("circuit_open", { label, model: args.model, breaker: breaker.name }); return { ok: false, reason: "circuit_open" }; }
       const remainingMs = Math.max(1000, (budget.maxSeconds - budget.elapsedS()) * 1000);
@@ -107,7 +108,8 @@ export function faultyChat(chat, rules = []) {
       if (r.times != null && r.times <= 0) continue;
       if (r.every && n % r.every !== 0) continue;
       if (r.times != null) r.times--;
-      fn.injected.push({ n, fault: r.fault });
+      fn.injected.push({ n, fault: r.fault ?? "transform" });
+      if (r.transform) return r.transform(await chat(args)); // corrupt a real answer (evaluator-loop tests)
       if (r.fault === "timeout") return { ok: false, reason: "timeout" };
       return { ok: false, reason: r.fault, detail: "injected", ...(r.retryAfterMs ? { retryAfterMs: r.retryAfterMs } : {}) };
     }

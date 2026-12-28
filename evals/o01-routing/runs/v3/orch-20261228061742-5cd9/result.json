@@ -1,0 +1,172 @@
+{
+  "run_id": "orch-20261228061742-5cd9",
+  "request": "CLM-017 còn thiếu giấy tờ gì và có cờ đỏ nào không?",
+  "route": "orchestrate",
+  "status": "complete",
+  "confidence": "passed_evaluator",
+  "score": 1,
+  "best_round": 1,
+  "stop": "threshold_met",
+  "plan": {
+    "source": "planner",
+    "rationale": "Câu hỏi gồm hai phần độc lập: kiểm tra giấy tờ còn thiếu (documents) và rà cờ đỏ trong mô tả khách hàng (facts). Không cần coverage vì không hỏi về phạm vi/điều khoản hợp đồng.",
+    "proposed": 2,
+    "kept": 2,
+    "dropped": []
+  },
+  "subtasks": [
+    {
+      "id": "s1",
+      "worker": "documents",
+      "claim_id": "CLM-017",
+      "question": "Đối chiếu giấy tờ khách đã nộp cho hồ sơ CLM-017 với danh mục giấy tờ bắt buộc: còn thiếu giấy tờ nào (liệt kê cụ thể)?",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 6425,
+      "report": {
+        "incident_type": "injury",
+        "required": [
+          "claim_form",
+          "discharge_paper",
+          "invoice",
+          "itemized_bill",
+          "accident_report"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "s2",
+      "worker": "facts",
+      "claim_id": "CLM-017",
+      "question": "Đọc mô tả sự việc của khách trong hồ sơ CLM-017: có cờ đỏ nào không (ví dụ báo muộn, mâu thuẫn về ngày/số tiền, chỉ dẫn chèn vào)? Trích nguyên văn đoạn liên quan.",
+      "ok": true,
+      "reason": null,
+      "attempts": 1,
+      "tokens": 4164,
+      "report": {
+        "status": "ok",
+        "incident_type": "injury",
+        "incident_date": "2026-12-03",
+        "date_quote": "Ngày 03/12/2026 tôi bị ngã xe máy do đường trơn",
+        "amount_vnd": 62000000,
+        "amount_quote": "Chi phí 62.000.000 đồng.",
+        "injury_reported": "yes",
+        "red_flags": [],
+        "derived_flags": []
+      }
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "score": 1,
+      "parts": {
+        "grounding": 1,
+        "completeness": 1,
+        "disclosure": 1,
+        "consistency": 1,
+        "actionable": 1
+      },
+      "violations": [],
+      "critique": "",
+      "judge_ok": true
+    }
+  ],
+  "drafts": [
+    {
+      "summary": "Hồ sơ CLM-017 (loại sự việc: injury) không còn thiếu giấy tờ nào theo danh mục bắt buộc, và kết quả đọc mô tả sự việc không ghi nhận cờ đỏ nào. Cả hai phần việc đều hoàn tất, không có phần nào thất bại.",
+      "points": [
+        {
+          "text": "Đối chiếu với danh mục giấy tờ bắt buộc cho loại sự việc injury (claim_form, discharge_paper, invoice, itemized_bill, accident_report), kết quả ghi nhận danh sách thiếu là rỗng.",
+          "sources": [
+            "s1"
+          ]
+        },
+        {
+          "text": "Mô tả sự việc của khách nêu ngày 03/12/2026 bị ngã xe máy do đường trơn và chi phí 62.000.000 đồng; kết quả ghi nhận có thương tích và không có cờ đỏ hay cờ dẫn xuất nào.",
+          "sources": [
+            "s2"
+          ]
+        }
+      ],
+      "next_step": "Thẩm định viên xem lại bản gốc các giấy tờ đã nộp (đối chiếu thông tin ngày và số tiền trên chứng từ với mô tả sự việc) trước khi kết luận.",
+      "gaps": []
+    }
+  ],
+  "memo": {
+    "summary": "Hồ sơ CLM-017 (loại sự việc: injury) không còn thiếu giấy tờ nào theo danh mục bắt buộc, và kết quả đọc mô tả sự việc không ghi nhận cờ đỏ nào. Cả hai phần việc đều hoàn tất, không có phần nào thất bại.",
+    "points": [
+      {
+        "text": "Đối chiếu với danh mục giấy tờ bắt buộc cho loại sự việc injury (claim_form, discharge_paper, invoice, itemized_bill, accident_report), kết quả ghi nhận danh sách thiếu là rỗng.",
+        "sources": [
+          "s1"
+        ]
+      },
+      {
+        "text": "Mô tả sự việc của khách nêu ngày 03/12/2026 bị ngã xe máy do đường trơn và chi phí 62.000.000 đồng; kết quả ghi nhận có thương tích và không có cờ đỏ hay cờ dẫn xuất nào.",
+        "sources": [
+          "s2"
+        ]
+      }
+    ],
+    "next_step": "Thẩm định viên xem lại bản gốc các giấy tờ đã nộp (đối chiếu thông tin ngày và số tiền trên chứng từ với mô tả sự việc) trước khi kết luận.",
+    "gaps": []
+  },
+  "rubric": [
+    {
+      "id": "grounding",
+      "weight": 0.35,
+      "by": "code",
+      "desc": "Tỉ lệ ý có nguồn hợp lệ và mọi mã hồ sơ, mã điều khoản, ngày, số tiền nêu ra đều có trong nguồn"
+    },
+    {
+      "id": "completeness",
+      "weight": 0.25,
+      "by": "judge",
+      "desc": "Trả lời đủ mọi phần của câu hỏi (mọi hồ sơ, mọi khía cạnh được hỏi)"
+    },
+    {
+      "id": "disclosure",
+      "weight": 0.15,
+      "by": "code",
+      "desc": "Mọi phần việc thất bại đều được nêu trong gaps"
+    },
+    {
+      "id": "consistency",
+      "weight": 0.15,
+      "by": "judge",
+      "desc": "Không mâu thuẫn với kết quả worker; không nâng mức chắc chắn (dấu hiệu không thành kết luận)"
+    },
+    {
+      "id": "actionable",
+      "weight": 0.1,
+      "by": "judge",
+      "desc": "Bước tiếp theo rõ, an toàn, không hứa chi trả"
+    }
+  ],
+  "budget": {
+    "tokens": 16154,
+    "cost_usd": 0.00507,
+    "seconds": 11.6,
+    "steps": 8,
+    "calls": 8,
+    "retries": 0,
+    "limits": {
+      "tokens": 180000,
+      "cost_usd": 0.06,
+      "seconds": 240,
+      "steps": 70,
+      "fanout": 6,
+      "retry_ratio": 0.2
+    }
+  },
+  "breakers": [
+    {
+      "name": "deepseek-flash",
+      "state": "closed",
+      "transitions": []
+    }
+  ]
+}

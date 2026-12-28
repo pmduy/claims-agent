@@ -72,4 +72,15 @@ See `docs/NO-API.md`. Offline provider: `npm run eval:offline` (labelled route 1
 | AG13 topology chosen in writing with expected token multiple | `docs/MULTI-AGENT.md` §1 (single / supervisor / hierarchical / handoff; estimate before measuring; measured multiple) | ✅ |
 | AG14 MCP vs A2A; other agents' messages untrusted | `docs/MULTI-AGENT.md` §2–3; `evals/m01-sessions/REVIEW-untrusted-input.md`; tests | ✅ |
 
+## G6 Orchestrator — `src/orch/`, overview `docs/ORCHESTRATOR.md`
+
+| Item | Evidence | Status |
+|---|---|---|
+| O01 routing vs orchestrator-workers, written justification | `docs/ORCHESTRATOR.md` §1; code router first (`src/orch/router.mjs`: clarify / lookup / single / orchestrate); `evals/o01-routing/RESULTS.md`: 16 requests × 2, route 32/32; simple one-call baseline 61/62 facts at 2.9k tok vs orchestrator 60/62 at 30.7k tok → default = routing + one call, orchestrator only when evidence exceeds one context; fan-out log `fanout-R07.log` | ✅ · orchestrator does **not** beat the simple baseline on quality |
+| O02 time, step, token, cost, concurrency budgets with fallbacks | `src/orch/resilience.mjs` (`Budget`, `classifyError`, backoff + jitter + retry-after, `CircuitBreaker`, retry allowance 20%), `evals/o02-resilience/README.md`: injected 429/503/401/budget logs + a real network outage; before/after fixes | ✅ |
+| O03 rubric evaluator, bounded revision loop | `src/orch/synth.mjs`, `src/orch/evaluator.mjs`; weighted rubric (2 code + 3 judge criteria), threshold 0.8, ≤3 rounds, stop on gain < 0.02, best draft shipped; `evals/o03-evaluator/README.md` before 0.65 → after 1.0 | ✅ |
+| Graceful degradation when a worker fails | logs B / C / outage: failed subtasks named in `gaps` (code adds them if the model forgets), status `degraded` / `budget_exhausted` / `partial`, escalate when nothing succeeded; tests | ✅ |
+| AG11 fan-out cap, concurrency cap, per-worker timeout + step cap, compact summaries, failed subtasks named | `ORCH_DEFAULTS` (6 subtasks, concurrency 3, worker 5 turns / 25k tok / 60 s), `checkPlan`, `compactReport` (≈0.4–2.8k chars), `withGaps` | ✅ · worker token cap checked after each call (can overshoot one turn) |
+| AG12 calibrate evaluator on 30–50 human ratings; different model/prompt; best not last | different prompt + fresh context + optional `deepseek-v4-pro` judge with fallback; best-not-last tested; `evals/o03-evaluator/rate.html` (37 real drafts) + `calibrate.mjs score` ready | ⚠️ Một phần — no human ratings yet |
+
 Module rule (Skill): trigger precision/recall ≥ team threshold on ≥ 20 labelled prompts, beats baseline, scripts and permissions reviewed by a teammate → open a PR and ask a teammate to review.

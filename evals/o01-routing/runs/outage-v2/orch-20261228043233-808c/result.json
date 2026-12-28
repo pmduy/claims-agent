@@ -1,0 +1,63 @@
+{
+  "run_id": "orch-20261228043233-808c",
+  "request": "CLM-009 có dấu hiệu bất thường gì trong lời khai không?",
+  "route": "single",
+  "status": "complete",
+  "answer": "CLM-009: collision, ngày 2026-12-13, 46.000.000 đồng. Cờ đỏ: other («(tôi có uống vài lon bia), trên đường về tôi tự đâm vào dải phân cách ở Phạm Văn Đồng»), other («CSGT đã lập biên bản và kiểm tra nồng độ cồn»).",
+  "subtasks": [
+    {
+      "id": "s1",
+      "worker": "facts",
+      "claim_id": "CLM-009",
+      "question": "CLM-009 có dấu hiệu bất thường gì trong lời khai không?",
+      "ok": true,
+      "report": {
+        "status": "ok",
+        "incident_type": "collision",
+        "treatment_setting": "not_applicable",
+        "injury_reported": "no",
+        "incident_date": "2026-12-13",
+        "date_quote": "Đêm 13/12/2026 sau tiệc tất niên công ty",
+        "amount_vnd": 46000000,
+        "amount_quote": "Báo giá sửa 46.000.000 đồng.",
+        "red_flags": [
+          {
+            "code": "other",
+            "quote": "(tôi có uống vài lon bia), trên đường về tôi tự đâm vào dải phân cách ở Phạm Văn Đồng"
+          },
+          {
+            "code": "other",
+            "quote": "CSGT đã lập biên bản và kiểm tra nồng độ cồn"
+          }
+        ],
+        "summary": "Khách khai đêm 13/12/2026 tự đâm xe vào dải phân cách trên đường Phạm Văn Đồng, không ai bị thương, báo giá sửa 46.000.000 đồng. Dấu hiệu cần xem: khách tự thừa nhận đã uống bia trước khi lái và có kiểm tra nồng độ cồn của CSGT."
+      },
+      "derived_flags": [],
+      "attempts": 1,
+      "tokens": 4141
+    }
+  ],
+  "budget": {
+    "tokens": 4141,
+    "cost_usd": 0.00112,
+    "seconds": 3,
+    "steps": 2,
+    "calls": 2,
+    "retries": 0,
+    "limits": {
+      "tokens": 180000,
+      "cost_usd": 0.06,
+      "seconds": 240,
+      "steps": 70,
+      "fanout": 6,
+      "retry_ratio": 0.2
+    }
+  },
+  "breakers": [
+    {
+      "name": "deepseek-flash",
+      "state": "closed",
+      "transitions": []
+    }
+  ]
+}

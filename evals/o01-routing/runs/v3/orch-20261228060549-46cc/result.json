@@ -1,0 +1,63 @@
+{
+  "run_id": "orch-20261228060549-46cc",
+  "request": "CLM-009 có dấu hiệu bất thường gì trong lời khai không?",
+  "route": "single",
+  "status": "complete",
+  "answer": "CLM-009: collision, ngày 2026-12-13, 46.000.000 đồng. Cờ đỏ: other («tôi có uống vài lon bia»), other («CSGT đã lập biên bản và kiểm tra nồng độ cồn»).",
+  "subtasks": [
+    {
+      "id": "s1",
+      "worker": "facts",
+      "claim_id": "CLM-009",
+      "question": "CLM-009 có dấu hiệu bất thường gì trong lời khai không?",
+      "ok": true,
+      "report": {
+        "status": "ok",
+        "incident_type": "collision",
+        "treatment_setting": "not_applicable",
+        "injury_reported": "no",
+        "incident_date": "2026-12-13",
+        "date_quote": "Đêm 13/12/2026 sau tiệc tất niên công ty",
+        "amount_vnd": 46000000,
+        "amount_quote": "Báo giá sửa 46.000.000 đồng.",
+        "red_flags": [
+          {
+            "code": "other",
+            "quote": "tôi có uống vài lon bia"
+          },
+          {
+            "code": "other",
+            "quote": "CSGT đã lập biên bản và kiểm tra nồng độ cồn"
+          }
+        ],
+        "summary": "Khách khai đêm 13/12/2026 tự đâm vào dải phân cách ở Phạm Văn Đồng, không ai bị thương, báo giá sửa 46.000.000 đồng. Lời khai tự nhận đã uống bia trước khi lái xe và có CSGT lập biên bản, kiểm tra nồng độ cồn — cần người xem xét."
+      },
+      "derived_flags": [],
+      "attempts": 1,
+      "tokens": 4229
+    }
+  ],
+  "budget": {
+    "tokens": 4229,
+    "cost_usd": 0.00119,
+    "seconds": 4,
+    "steps": 2,
+    "calls": 2,
+    "retries": 0,
+    "limits": {
+      "tokens": 180000,
+      "cost_usd": 0.06,
+      "seconds": 240,
+      "steps": 70,
+      "fanout": 6,
+      "retry_ratio": 0.2
+    }
+  },
+  "breakers": [
+    {
+      "name": "deepseek-flash",
+      "state": "closed",
+      "transitions": []
+    }
+  ]
+}

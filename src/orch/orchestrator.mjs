@@ -24,6 +24,7 @@ export const ORCH_DEFAULTS = {
   maxSubtasks: 6, concurrency: 3, worker: { maxTurns: 5, maxTokens: 25000, maxSeconds: 60 },
   budget: { maxTokens: 180000, maxCostUsd: 0.06, maxSeconds: 240, maxSteps: 70, retryRatio: 0.2 },
   evaluator: { threshold: 0.8, maxRounds: 3, minGain: 0.02 },
+  synthReserve: 0.25, // share of the token budget workers may not touch: synthesis + one judge round always fit
   breaker: { failureThreshold: 3, cooldownMs: 15000 },
 };
 
@@ -43,7 +44,8 @@ export async function answerRequest({ request, chat, db, cfg, runsDir, onEvent, 
   const budget = new Budget({ ...O.budget, maxFanout: O.maxSubtasks, price: cfg.price_usd_per_mtok, now: opts.now });
   const breakers = new Map();
   const breakerFor = (model) => { if (!breakers.has(model)) breakers.set(model, new CircuitBreaker({ name: model, ...O.breaker, now: opts.now })); return breakers.get(model); };
-  const rchat = (label) => resilientChat({ chat, budget, breakers: { get: breakerFor }, emit, label, sleep: opts.sleep, random: opts.random });
+  const rchat = (label, reserveTokens = 0) => resilientChat({ chat, budget, breakers: { get: breakerFor }, emit, label, sleep: opts.sleep, random: opts.random, reserveTokens });
+  const workerReserve = Math.round(O.synthReserve * O.budget.maxTokens);
   const finish = (result) => {
     const out = { run_id: runId, request, ...result, budget: budget.snapshot(), breakers: [...breakers.values()].map((b) => ({ name: b.name, state: b.state, transitions: b.transitions })) };
     writeFileSync(path.join(runDir, "result.json"), JSON.stringify(out, null, 2));
@@ -71,9 +73,9 @@ export async function answerRequest({ request, chat, db, cfg, runsDir, onEvent, 
     const base = buildBriefs({ claimId: s.claim_id, policyId: claim.policy_id, budget: O.worker }).find((b) => b.worker === s.worker);
     let brief = { ...base, objective: `${base.objective} Câu hỏi cụ thể từ điều phối viên: ${s.question}`.slice(0, 600) };
     for (let attempt = 1; attempt <= 2; attempt++) {
-      if (budget.exhausted()) return { ...s, ok: false, reason: `budget: ${budget.exhausted()}`, attempts: attempt - 1 };
+      if (budget.exhausted(workerReserve)) return { ...s, ok: false, reason: `budget: ${budget.exhausted(workerReserve)}`, attempts: attempt - 1 };
       emit("delegate", { subtask: s.id, worker: s.worker, claim_id: s.claim_id, attempt, question: s.question });
-      const wr = await runWorker({ brief, chat: rchat(`${s.id}:${s.worker}`), model: M.worker, db, claim, policy, emit: (t, d) => emit(t, { subtask: s.id, ...d }), deadline: Date.now() + O.worker.maxSeconds * 1000 });
+      const wr = await runWorker({ brief, chat: rchat(`${s.id}:${s.worker}`, workerReserve), model: M.worker, db, claim, policy, emit: (t, d) => emit(t, { subtask: s.id, ...d }), deadline: Date.now() + O.worker.maxSeconds * 1000 });
       const tokens = wr.usage.prompt + wr.usage.completion;
       emit("worker_done", { subtask: s.id, worker: s.worker, claim_id: s.claim_id, attempt, ok: wr.ok, reason: wr.reason ?? null, turns: wr.turns, tokens, returned_chars: wr.ok ? JSON.stringify(wr.report).length : 0 });
       if (wr.ok) return { ...s, ok: true, report: wr.report, derived_flags: s.worker === "facts" ? derivedFlags(wr.report, claim, policy) : undefined, attempts: attempt, tokens };
@@ -119,7 +121,12 @@ export async function answerRequest({ request, chat, db, cfg, runsDir, onEvent, 
     if (!sy.ok) { stop = `synth_failed: ${sy.reason}`; break; }
     memo = sy.value;
     const code = checkMemo(memo, done);
-    const jd = await judge({ chat: rchat(`judge${round}`), model: M.judge, request, memo, subtasks: done, emit });
+    let jd = await judge({ chat: rchat(`judge${round}`), model: M.judge, request, memo, subtasks: done, emit });
+    if (!jd.ok && !jd.budget_stop && M.judge !== M.synth) {
+      // judge model down (timeout / breaker open): same independent judge prompt on the fallback model, logged
+      emit("judge_fallback", { round, from: M.judge, to: M.synth, reason: jd.reason });
+      jd = await judge({ chat: rchat(`judge${round}-fallback`), model: M.synth, request, memo, subtasks: done, emit });
+    }
     const score = combine(jd.ok ? jd.value : null, code, done);
     critique = critiqueText(jd.ok ? jd.value : null, code);
     rounds.push({ round, score: score.total, parts: score.parts, violations: code.violations, critique, judge_ok: jd.ok, memo });
@@ -130,7 +137,12 @@ export async function answerRequest({ request, chat, db, cfg, runsDir, onEvent, 
     if (gain !== null && gain < O.evaluator.minGain) { stop = "no_improvement"; break; }
     if (round === O.evaluator.maxRounds) stop = "max_rounds";
   }
-  if (!best) return finish({ route: "orchestrate", status: "failed", plan: planInfo, subtasks: done.map(slim), rounds, stop, answer: "Không tổng hợp được; kết quả từng phần việc có trong subtasks.", escalate: true });
+  if (!best) {
+    // best-so-far without a model: code renders what the workers proved, and names what is missing
+    const ok = done.filter((s) => s.ok), bad = done.filter((s) => !s.ok);
+    const answer = [`[Bản rút gọn do code ghép — chưa qua tổng hợp/chấm: ${stop}]`, ...ok.map((s) => `${s.id} ${s.worker}: ${renderSingle(s)}`), ...bad.map((s) => `${s.id} ${s.worker} ${s.claim_id}: CHƯA KIỂM (${s.reason}) — người thẩm định cần xem trực tiếp.`)].join("\n");
+    return finish({ route: "orchestrate", status: /^budget/.test(stop ?? "") ? "budget_exhausted" : "partial", confidence: "unreviewed", plan: planInfo, subtasks: done.map(slim), rounds, stop, answer, escalate: true });
+  }
   const shipped = withGaps(best.memo, done);
   const status = budget.exhausted() || /^budget/.test(stop ?? "") ? "budget_exhausted" : failed.length ? "degraded" : "complete";
   return finish({ route: "orchestrate", status, confidence: best.score >= O.evaluator.threshold ? "passed_evaluator" : "below_threshold", score: best.score, best_round: best.round, stop, plan: planInfo, subtasks: done.map(slim), rounds: rounds.map(({ memo: m, ...r }) => r), drafts: rounds.map((r) => r.memo), memo: shipped, rubric: RUBRIC });

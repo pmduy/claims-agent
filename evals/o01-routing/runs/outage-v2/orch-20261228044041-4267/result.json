@@ -1,0 +1,48 @@
+{
+  "run_id": "orch-20261228044041-4267",
+  "request": "CLM-009 có dấu hiệu bất thường gì trong lời khai không?",
+  "route": "single",
+  "status": "failed",
+  "answer": "Không trả lời được: facts cho CLM-009 thất bại (api_error: network: fetch failed). Người thẩm định cần xem trực tiếp.",
+  "subtasks": [
+    {
+      "id": "s1",
+      "worker": "facts",
+      "claim_id": "CLM-009",
+      "question": "CLM-009 có dấu hiệu bất thường gì trong lời khai không?",
+      "ok": false,
+      "reason": "api_error: network: fetch failed",
+      "attempts": 1,
+      "tokens": 0
+    }
+  ],
+  "budget": {
+    "tokens": 0,
+    "cost_usd": 0,
+    "seconds": 0.6,
+    "steps": 3,
+    "calls": 0,
+    "retries": 2,
+    "limits": {
+      "tokens": 180000,
+      "cost_usd": 0.06,
+      "seconds": 240,
+      "steps": 70,
+      "fanout": 6,
+      "retry_ratio": 0.2
+    }
+  },
+  "breakers": [
+    {
+      "name": "deepseek-flash",
+      "state": "open",
+      "transitions": [
+        {
+          "from": "closed",
+          "to": "open",
+          "at": 1798432841634
+        }
+      ]
+    }
+  ]
+}

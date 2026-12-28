@@ -1,0 +1,23 @@
+06:06:00.534 ROUTE orchestrate — 2 hồ sơ: cần chia việc rồi tổng hợp | limits: maxSubtasks 6 concurrency 3 worker {'maxTurns': 5, 'maxTokens': 25000, 'maxSeconds': 60}
+06:06:03.372 PLAN planner 6/6 — Để so sánh mức ưu tiên giữa hai hồ sơ, cần soi cả ba chiều (phạm vi hợp đồng, cờ đỏ trong mô tả, giấy tờ còn thiếu) cho từng hồ sơ — tối đa 6 phần việc, mỗi cặp (worker, hồ sơ) một phần việc.
+       s1 facts CLM-006 · Trích nguyên văn mô tả của khách cho CLM-006: loại sự việc, ngày xảy ra/ngày báo, số tiền yêu cầu, và mọi cờ đ
+       s2 facts CLM-007 · Trích nguyên văn mô tả của khách cho CLM-007: loại sự việc, ngày xảy ra/ngày báo, số tiền yêu cầu, và mọi cờ đ
+       s3 coverage CLM-006 · CLM-006 có thuộc phạm vi bảo hiểm không? Trích nguyên văn điều khoản bao gồm/loại trừ/giới hạn liên quan, kèm 
+       s4 coverage CLM-007 · CLM-007 có thuộc phạm vi bảo hiểm không? Trích nguyên văn điều khoản bao gồm/loại trừ/giới hạn liên quan, kèm 
+       s5 documents CLM-006 · Đối chiếu giấy tờ đã nộp của CLM-006 với danh mục bắt buộc: liệt kê giấy tờ còn thiếu và mức độ nghiêm trọng.
+       s6 documents CLM-007 · Đối chiếu giấy tờ đã nộp của CLM-007 với danh mục bắt buộc: liệt kê giấy tờ còn thiếu và mức độ nghiêm trọng.
+06:06:03.373 DELEGATE s1 facts CLM-006 attempt 1
+06:06:03.375 DELEGATE s2 facts CLM-007 attempt 1
+06:06:03.377 DELEGATE s3 coverage CLM-006 attempt 1
+06:06:06.904 DONE     s1 ok turns=2 tokens=4335 returned=736 chars
+06:06:06.905 DELEGATE s4 coverage CLM-007 attempt 1
+06:06:07.343 DONE     s2 ok turns=2 tokens=4438 returned=854 chars
+06:06:07.345 DELEGATE s5 documents CLM-006 attempt 1
+06:06:10.174 DONE     s5 ok turns=3 tokens=6064 returned=415 chars
+06:06:10.175 DELEGATE s6 documents CLM-007 attempt 1
+06:06:20.254 DONE     s3 ok turns=4 tokens=15929 returned=2225 chars
+06:06:20.424 DONE     s6 ok turns=3 tokens=8398 returned=482 chars
+06:06:24.437 DONE     s4 ok turns=5 tokens=26366 returned=1974 chars
+06:06:24.437 FANOUT  ok 6 failed []
+06:06:50.845 EVAL    round 1 score 0.955 {'grounding': 1, 'completeness': 1, 'disclosure': 1, 'consistency': 0.7, 'actionable': 1} []
+06:06:50.851 EXIT     complete tokens 87399 $ 0.03097 50.3 s

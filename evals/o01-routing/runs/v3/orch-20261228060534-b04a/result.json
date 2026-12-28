@@ -1,0 +1,67 @@
+{
+  "run_id": "orch-20261228060534-b04a",
+  "request": "CLM-003 có được bồi thường không, theo điều khoản nào?",
+  "route": "single",
+  "status": "complete",
+  "answer": "CLM-003: not_covered. AUTO-2.2 (excludes): «Không bồi thường mất cắp, mất cướp bộ phận của xe (gương, đèn, logo, lốp, thiết bị điện tử) trừ trường hợp mất cắp, mất cướp toàn bộ xe.» AUTO-1.1 (limits): «(d) mất cắp, mất cướp toàn bộ xe; (e) vỡ kính xe.» AUTO-2.1 (exclusion_not_triggered): «Không bồi thường khi: (a) người điều khiển không có giấy phép lái xe hợp lệ; (b) người điều khiển có nồng độ cồn trong máu hoặc hơi thở;»",
+  "subtasks": [
+    {
+      "id": "s1",
+      "worker": "coverage",
+      "claim_id": "CLM-003",
+      "question": "CLM-003 có được bồi thường không, theo điều khoản nào?",
+      "ok": true,
+      "report": {
+        "incident_type": "theft",
+        "decision": "not_covered",
+        "findings": [
+          {
+            "clause_id": "AUTO-2.2",
+            "quote": "Không bồi thường mất cắp, mất cướp bộ phận của xe (gương, đèn, logo, lốp, thiết bị điện tử) trừ trường hợp mất cắp, mất cướp toàn bộ xe.",
+            "relevance": "excludes"
+          },
+          {
+            "clause_id": "AUTO-1.1",
+            "quote": "(d) mất cắp, mất cướp toàn bộ xe; (e) vỡ kính xe.",
+            "relevance": "limits"
+          },
+          {
+            "clause_id": "AUTO-2.1",
+            "quote": "Không bồi thường khi: (a) người điều khiển không có giấy phép lái xe hợp lệ; (b) người điều khiển có nồng độ cồn trong máu hoặc hơi thở;",
+            "relevance": "exclusion_not_triggered"
+          }
+        ],
+        "open_questions": [
+          "Cần xác nhận hợp đồng POL-AUTO-001 không có điều khoản bổ sung/endorsement nào mở rộng bảo hiểm cho mất cắp bộ phận (gương, logo) — nếu có thì kết luận có thể thay đổi.",
+          "Xác nhận thiệt hại chỉ là mất bộ phận, không phải mất toàn bộ xe (mô tả nêu xe vẫn còn, chỉ mất hai gương và logo)."
+        ],
+        "summary": "Sự việc là mất cắp bộ phận (hai gương chiếu hậu và logo trước) của xe đỗ qua đêm, không phải mất toàn bộ xe. Theo AUTO-2.2, mất cắp bộ phận bị loại trừ và AUTO-1.1 chỉ bảo hiểm mất cắp toàn bộ xe, nên hồ sơ không thuộc phạm vi bảo hiểm."
+      },
+      "attempts": 1,
+      "tokens": 8865
+    }
+  ],
+  "budget": {
+    "tokens": 8865,
+    "cost_usd": 0.00247,
+    "seconds": 6.7,
+    "steps": 3,
+    "calls": 3,
+    "retries": 0,
+    "limits": {
+      "tokens": 180000,
+      "cost_usd": 0.06,
+      "seconds": 240,
+      "steps": 70,
+      "fanout": 6,
+      "retry_ratio": 0.2
+    }
+  },
+  "breakers": [
+    {
+      "name": "deepseek-flash",
+      "state": "closed",
+      "transitions": []
+    }
+  ]
+}

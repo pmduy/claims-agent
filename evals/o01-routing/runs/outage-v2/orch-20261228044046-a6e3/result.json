@@ -1,0 +1,57 @@
+{
+  "run_id": "orch-20261228044046-a6e3",
+  "request": "CLM-022 có được chi trả không? Tóm tắt căn cứ.",
+  "route": "orchestrate",
+  "status": "failed",
+  "plan": {
+    "source": "fallback",
+    "reason": "network: fetch failed",
+    "proposed": 0,
+    "kept": 1,
+    "dropped": []
+  },
+  "subtasks": [
+    {
+      "id": "s1",
+      "worker": "coverage",
+      "claim_id": "CLM-022",
+      "question": "Trả lời phần coverage cho CLM-022.",
+      "ok": false,
+      "reason": "api_error: circuit_open",
+      "attempts": 1,
+      "tokens": 0,
+      "report": null
+    }
+  ],
+  "answer": "Không phần việc nào thành công; chuyển người thẩm định xem trực tiếp.",
+  "escalate": true,
+  "budget": {
+    "tokens": 0,
+    "cost_usd": 0,
+    "seconds": 0.9,
+    "steps": 3,
+    "calls": 0,
+    "retries": 2,
+    "limits": {
+      "tokens": 180000,
+      "cost_usd": 0.06,
+      "seconds": 240,
+      "steps": 70,
+      "fanout": 6,
+      "retry_ratio": 0.2
+    }
+  },
+  "breakers": [
+    {
+      "name": "deepseek-flash",
+      "state": "open",
+      "transitions": [
+        {
+          "from": "closed",
+          "to": "open",
+          "at": 1798432847025
+        }
+      ]
+    }
+  ]
+}
