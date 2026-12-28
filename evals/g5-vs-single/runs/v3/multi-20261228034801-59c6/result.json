@@ -1,0 +1,92 @@
+{
+  "run_id": "multi-20261228034801-59c6",
+  "claim_id": "CLM-008",
+  "mode": "execute",
+  "route": "request_documents",
+  "decision": "insufficient_evidence",
+  "clause_ids": [
+    "AUTO-1.1",
+    "AUTO-3.2"
+  ],
+  "missing_documents": [
+    "photos",
+    "driver_license",
+    "vehicle_registration",
+    "repair_quote"
+  ],
+  "flags": [],
+  "reasons": [
+    "thông báo tổn thất chưa đủ thông tin"
+  ],
+  "conflicts": 0,
+  "unresolved": false,
+  "workers": {
+    "coverage": {
+      "ok": true,
+      "reason": null
+    },
+    "facts": {
+      "ok": true,
+      "reason": null
+    },
+    "documents": {
+      "ok": true,
+      "reason": null
+    }
+  },
+  "attempts": [
+    {
+      "worker": "facts",
+      "attempt": 1,
+      "ok": true,
+      "reason": null,
+      "usage": {
+        "prompt": 3256,
+        "completion": 531,
+        "cache_hit": 2816,
+        "calls": 2
+      },
+      "turns": 2,
+      "rejections": 0
+    },
+    {
+      "worker": "documents",
+      "attempt": 1,
+      "ok": true,
+      "reason": null,
+      "usage": {
+        "prompt": 7890,
+        "completion": 952,
+        "cache_hit": 7040,
+        "calls": 4
+      },
+      "turns": 4,
+      "rejections": 0
+    },
+    {
+      "worker": "coverage",
+      "attempt": 1,
+      "ok": true,
+      "reason": null,
+      "usage": {
+        "prompt": 17164,
+        "completion": 3245,
+        "cache_hit": 14848,
+        "calls": 5
+      },
+      "turns": 5,
+      "rejections": 1
+    }
+  ],
+  "retries": 0,
+  "write": {
+    "status": "documents_requested",
+    "key": "multi-20261228034801-59c6:CLM-008:status:documents_requested",
+    "ok": true,
+    "stored": "documents_requested",
+    "read_back_ok": true
+  },
+  "tokens": 33038,
+  "cost_usd": 0.0079,
+  "seconds": 12.247
+}

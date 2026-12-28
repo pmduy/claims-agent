@@ -30,7 +30,7 @@ export function buildBriefs({ claimId, policyId, budget }) {
       inputs,
       allowed_tools: ["get_claim", "search_policy_clauses"],
       output_contract: "report_coverage: incident_type, decision, findings[{clause_id, quote, relevance}], open_questions, summary",
-      evidence_rule: "Mỗi finding trích NGUYÊN VĂN 10–300 ký tự từ text của chính điều khoản đó. covered cần ≥1 finding covers; not_covered/partially_covered cần ≥1 finding excludes hoặc limits.",
+      evidence_rule: "Mỗi finding trích NGUYÊN VĂN 10–300 ký tự từ text của chính điều khoản đó. covered cần ≥1 finding covers; not_covered/partially_covered cần ≥1 finding excludes hoặc limits. excludes nghĩa là loại trừ ÁP DỤNG cho hồ sơ này; điều khoản loại trừ đã kiểm mà không áp dụng thì ghi exclusion_not_triggered.",
       budget,
       stop_condition: "Gọi report_coverage một lần khi đã có căn cứ; hết lượt hoặc hết ngân sách thì dừng, không đoán.",
     },

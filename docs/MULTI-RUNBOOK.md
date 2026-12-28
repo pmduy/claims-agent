@@ -57,7 +57,7 @@ JSON cuối gồm `run_id`, `route`, `decision`, `clause_ids`, `missing_document
 | `decisions.jsonl` | Quyết định khi gộp, kèm `run_id`, `claim_id`, số thứ tự `n` |
 | `result.json` | Kết quả cuối: tuyến, lý do, `unresolved`, trạng thái từng worker, mọi lần thử (`attempts`), `write` |
 
-Trong `trace.jsonl`, quyết định `conflict` có `type` là `factual` hoặc `semantic`, không phải `decision`. Lọc theo trường `kind`.
+Trong `trace.jsonl`, mọi quyết định có `type: decision`; loại mâu thuẫn nằm ở `conflict_type` (`factual` / `semantic`). Lọc theo `kind`.
 
 Không có `result.json` nghĩa là lần chạy bị dừng giữa chừng: xem dòng cuối `trace.jsonl` và kiểm trạng thái hồ sơ trước khi chạy lại.
 
@@ -82,8 +82,8 @@ Không có `result.json` nghĩa là lần chạy bị dừng giữa chừng: xem
 |---|---|---|
 | `worker_failed` | Một worker không có report hợp lệ (`detail` là lý do). Không đoán phần thiếu | **Có.** Tuyến là `adjuster_review` |
 | `untrusted_worker_text` | `summary` hoặc `open_questions` của worker trông giống mệnh lệnh. Bị bỏ qua (`resolution: ignored`) | Không đổi tuyến. Nên xem mô tả của khách có chèn chỉ dẫn không, và báo lại |
-| `conflict`, `type: factual` | Các worker nói khác nhau về dữ kiện (`incident_type`, `treatment_setting`) | Chỉ khi `resolution: human` |
-| `conflict`, `type: semantic` | Kết luận hợp lệ riêng lẻ nhưng chọi nhau: `covered` mà có cờ đỏ (`field: route`), hoặc chưa được bồi thường trọn mà còn thiếu giấy tờ (`field: next_step`) | **Có** (`adjuster_review`) |
+| `conflict`, `conflict_type: factual` | Các worker nói khác nhau về dữ kiện (`incident_type`, `treatment_setting`) | Chỉ khi `resolution: human` |
+| `conflict`, `conflict_type: semantic` | Kết luận hợp lệ riêng lẻ nhưng chọi nhau: `covered` mà có cờ đỏ (`field: route`), hoặc chưa được bồi thường trọn mà còn thiếu giấy tờ (`field: next_step`) | **Có** (`adjuster_review`) |
 | `recheck` | `incident_type` được chọn khác với worker `documents`, host gọi lại `check_documents` | Không, nhưng xem cảnh báo ở mục 5 |
 | `route` | Tuyến cuối do `computeRoute` tính; `detail` là lý do. Luôn là dòng cuối | Theo tuyến |
 
@@ -118,7 +118,7 @@ Lý do nằm ở dòng `done ok=false`, `worker_failed.detail` và `result.json`
 | `api_error: http_429` / `http_5xx` | Quá giới hạn gọi hoặc lỗi phía nhà cung cấp | Đợi rồi chạy lại |
 | `api_error: timeout` / `network: ...` | Mạng hoặc API chậm | Kiểm mạng, chạy lại |
 | `npm` báo không tìm thấy `.env` | Chưa tạo file | Tạo `.env` ở thư mục gốc |
-| `integrator_tool_call` có `outcome: error` | `check_documents` gọi lại bị lỗi; code coi như **không thiếu giấy tờ** | **Không tin** `missing_documents` và tuyến của lần chạy này. Kiểm giấy tờ bằng tay |
+| `integrator_tool_call` có `outcome: error` | `check_documents` gọi lại bị lỗi; decision `recheck_failed`, hồ sơ sang `adjuster_review` | Kiểm giấy tờ bằng tay |
 | `result.json` có `write.ok: false` hoặc `read_back=false` | Ghi bị từ chối hoặc trạng thái đọc lại không khớp | Xem `audit.jsonl` trong state dir và trạng thái hiện tại của hồ sơ trước khi làm gì thêm |
 
 **Trước khi chạy lại một hồ sơ:** mỗi lần chạy có `run_id` mới nên idempotency key mới. Lần chạy lại **sẽ ghi thêm** và có thể đè trạng thái cũ. Muốn thử thì dùng `--mode plan`, hoặc `--state-dir` trỏ tới thư mục riêng.
@@ -127,10 +127,16 @@ Khi lỗi API (401, thiếu key), tắt ghi bằng `--mode plan` cho tới khi s
 
 ## 6. Hạn chế đã biết của code
 
-- Console không in quyết định `conflict`: trường `type` của quyết định đè lên `type` của sự kiện (`src/agent/runtime/trace.mjs`).
-- Lỗi khi gọi lại `check_documents` bị coi là không thiếu giấy tờ (`src/multi/supervisor.mjs`).
-- `maxTokens` cả lần chạy không được cưỡng chế.
-- Quyết định `next_step` có thể không khớp tuyến cuối (mục 4).
+Bốn điểm phiên runbook ghi lại khi viết (B1–B4) đã sửa trong commit `e968b16` cùng các phát hiện của phiên review; mỗi điểm có test hồi quy trong `test/multi.test.mjs`:
+
+| Điểm | Đã sửa thế nào |
+|---|---|
+| B1 gọi lại `check_documents` lỗi bị coi là đủ giấy tờ | Lỗi → decision `recheck_failed` → `adjuster_review` |
+| B2 console không in `conflict` | Trường đổi tên `conflict_type`, không đè `type` của sự kiện |
+| B3 `maxTokens` cả lần chạy không cưỡng chế; `maxDepth` không kiểm | Lần thử lại chỉ tiêu phần còn lại của ngân sách (hết thì `retry_skipped`); độ sâu kiểm trong code |
+| B4 decision log nói `adjuster_review` nhưng tuyến khác | Mọi decision có `effect: adjuster_review` buộc tuyến đó |
+
+Còn lại: regex injection chỉ là một lớp (xem `evals/m01-sessions/REVIEW-untrusted-input.md`, F7); tuyến an toàn dựa vào các điều kiện code (F1, F2, F6).
 
 ## 7. Quyền
 

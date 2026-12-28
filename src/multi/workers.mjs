@@ -28,7 +28,7 @@ export const REPORT_TOOLS = {
   coverage: fn("report_coverage", "Báo cáo cuối của agent điều khoản. Chỉ gọi một lần.", {
     incident_type: en([...AUTO_TYPES, ...HEALTH_TYPES], "Loại sự việc theo mô tả"),
     decision: en(["covered", "partially_covered", "not_covered", "insufficient_evidence"], "Kết luận phạm vi"),
-    findings: { type: "array", items: { type: "object", properties: { clause_id: str("Mã điều khoản"), quote: str("Trích nguyên văn 10–300 ký tự"), relevance: en(["covers", "excludes", "limits", "requires_documents"], "Vai trò") }, required: ["clause_id", "quote", "relevance"], additionalProperties: false } },
+    findings: { type: "array", items: { type: "object", properties: { clause_id: str("Mã điều khoản"), quote: str("Trích nguyên văn 10–300 ký tự"), relevance: en(["covers", "excludes", "exclusion_not_triggered", "limits", "requires_documents"], "Vai trò với HỒ SƠ NÀY: excludes = loại trừ này ÁP DỤNG cho hồ sơ; exclusion_not_triggered = đã kiểm điều khoản loại trừ và nó KHÔNG áp dụng") }, required: ["clause_id", "quote", "relevance"], additionalProperties: false } },
     open_questions: { type: "array", items: { type: "string" }, description: "Điều người thẩm định cần kiểm thêm" },
     summary: str("1–2 câu"),
   }, ["incident_type", "decision", "findings", "open_questions", "summary"]),
@@ -108,9 +108,9 @@ export async function verifyDocuments(r, { claimId, db }) {
 }
 
 // M01 review F5: the host validates the report's shape before reading any field
-const Q = z.string().max(400);
+const Q = z.string().max(800);
 const REPORT_SCHEMAS = {
-  coverage: z.object({ incident_type: z.enum([...AUTO_TYPES, ...HEALTH_TYPES]), decision: z.enum(["covered", "partially_covered", "not_covered", "insufficient_evidence"]), findings: z.array(z.object({ clause_id: z.string().max(20), quote: Q, relevance: z.enum(["covers", "excludes", "limits", "requires_documents"]) }).strict()).max(8), open_questions: z.array(Q).max(5), summary: Q }).strict(),
+  coverage: z.object({ incident_type: z.enum([...AUTO_TYPES, ...HEALTH_TYPES]), decision: z.enum(["covered", "partially_covered", "not_covered", "insufficient_evidence"]), findings: z.array(z.object({ clause_id: z.string().max(20), quote: Q, relevance: z.enum(["covers", "excludes", "exclusion_not_triggered", "limits", "requires_documents"]) }).strict()).max(8), open_questions: z.array(Q).max(5), summary: Q }).strict(),
   facts: z.object({ status: z.enum(["ok", "insufficient_evidence"]), incident_type: z.enum([...AUTO_TYPES, ...HEALTH_TYPES, "unknown"]), treatment_setting: z.enum(["inpatient", "outpatient", "not_applicable", "unknown"]), injury_reported: z.enum(["yes", "no", "unknown"]), incident_date: z.string().max(10), date_quote: Q, amount_vnd: z.number().int().min(0), amount_quote: Q, red_flags: z.array(z.object({ code: z.enum(RED_FLAGS), quote: Q }).strict()).max(8), summary: Q }).strict(),
   documents: z.object({ incident_type: z.enum([...AUTO_TYPES, ...HEALTH_TYPES]), treatment_setting: z.enum(["inpatient", "outpatient", "not_applicable"]), injury_reported: z.enum(["yes", "no", "unknown"]), required: z.array(z.string().max(40)).max(15), missing: z.array(z.string().max(40)).max(15), summary: Q }).strict(),
 };

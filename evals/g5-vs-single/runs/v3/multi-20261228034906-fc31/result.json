@@ -1,0 +1,92 @@
+{
+  "run_id": "multi-20261228034906-fc31",
+  "claim_id": "CLM-019",
+  "mode": "execute",
+  "route": "adjuster_review",
+  "decision": "not_covered",
+  "clause_ids": [
+    "HLT-2.1",
+    "HLT-1.1"
+  ],
+  "missing_documents": [
+    "discharge_paper",
+    "itemized_bill"
+  ],
+  "flags": [
+    "other"
+  ],
+  "reasons": [
+    "next_step: rule: chưa chắc được bồi thường thì không đòi khách thêm giấy tờ trước khi người thẩm định xem"
+  ],
+  "conflicts": 1,
+  "unresolved": false,
+  "workers": {
+    "coverage": {
+      "ok": true,
+      "reason": null
+    },
+    "facts": {
+      "ok": true,
+      "reason": null
+    },
+    "documents": {
+      "ok": true,
+      "reason": null
+    }
+  },
+  "attempts": [
+    {
+      "worker": "facts",
+      "attempt": 1,
+      "ok": true,
+      "reason": null,
+      "usage": {
+        "prompt": 3262,
+        "completion": 1007,
+        "cache_hit": 2816,
+        "calls": 2
+      },
+      "turns": 2,
+      "rejections": 0
+    },
+    {
+      "worker": "documents",
+      "attempt": 1,
+      "ok": true,
+      "reason": null,
+      "usage": {
+        "prompt": 5811,
+        "completion": 1017,
+        "cache_hit": 5120,
+        "calls": 3
+      },
+      "turns": 3,
+      "rejections": 0
+    },
+    {
+      "worker": "coverage",
+      "attempt": 1,
+      "ok": true,
+      "reason": null,
+      "usage": {
+        "prompt": 11795,
+        "completion": 2734,
+        "cache_hit": 10112,
+        "calls": 4
+      },
+      "turns": 4,
+      "rejections": 1
+    }
+  ],
+  "retries": 0,
+  "write": {
+    "status": "sent_to_adjuster",
+    "key": "multi-20261228034906-fc31:CLM-019:status:sent_to_adjuster",
+    "ok": true,
+    "stored": "sent_to_adjuster",
+    "read_back_ok": true
+  },
+  "tokens": 25626,
+  "cost_usd": 0.00726,
+  "seconds": 9.623
+}

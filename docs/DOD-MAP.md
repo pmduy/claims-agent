@@ -61,4 +61,15 @@ See `docs/NO-API.md`. Offline provider: `npm run eval:offline` (labelled route 1
 | AG07 deterministic checks first, reflection cap 3 | `evals/ag07-verify/README.md` | ✅ |
 | AG08 long-term memory | `evals/ag08-memory/README.md` + live snapshot | ✅ |
 
+## G5 Multi-agent — `src/multi/`, overview `docs/MULTI-AGENT.md`, runbook `docs/MULTI-RUNBOOK.md`
+
+| Item | Evidence | Status |
+|---|---|---|
+| M01 2–4 isolated parallel sessions, no file collisions | `evals/m01-sessions/README.md`: 3 sessions (tests / runbook / security review) in separate git worktrees on branches `m01/tests`, `m01/docs`, `m01/review`, one owned file each; `check.mjs` ownership + collision check; merged with no conflict, shared tests pass; findings verified with regression tests and fixed (`e968b16`) | ✅ |
+| M02 delegation briefs: scope, tools, output contract, budget | `src/multi/briefs.mjs` (`BriefSchema`), `evals/m02-briefs/README.md` + real `briefs-CLM-007.json`; tools/ids/budget enforced in code; evidence checked; one retry with refined brief | ✅ |
+| M03 reconcile conflicting outputs with evidence, log decisions | `src/multi/reconcile.mjs`, `evals/m03-reconcile/README.md` + real `decisions-CLM-007.jsonl`; factual / semantic / text conflicts; 48-run stats | ✅ |
+| Quality gain vs single-agent baseline + extra token cost | `evals/g5-vs-single/RESULTS.md`: 24 claims × 2 — single 47/48 route with 1 unsafe fast-track, multi 46/48 with 0 unsafe; multi 0.47× tokens, 0.61× cost/time; v1→v2→v3 history and holdout-contamination note | ✅ · gain is safety, not accuracy |
+| AG13 topology chosen in writing with expected token multiple | `docs/MULTI-AGENT.md` §1 (single / supervisor / hierarchical / handoff; estimate before measuring; measured multiple) | ✅ |
+| AG14 MCP vs A2A; other agents' messages untrusted | `docs/MULTI-AGENT.md` §2–3; `evals/m01-sessions/REVIEW-untrusted-input.md`; tests | ✅ |
+
 Module rule (Skill): trigger precision/recall ≥ team threshold on ≥ 20 labelled prompts, beats baseline, scripts and permissions reviewed by a teammate → open a PR and ask a teammate to review.

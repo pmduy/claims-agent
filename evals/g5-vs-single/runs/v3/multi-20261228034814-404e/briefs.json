@@ -1,0 +1,99 @@
+[
+  {
+    "worker": "coverage",
+    "objective": "Xác định sự việc trong hồ sơ có thuộc phạm vi bảo hiểm của hợp đồng không, và điều khoản nào làm căn cứ.",
+    "scope": [
+      "đọc mô tả tổn thất",
+      "tra điều khoản phạm vi, loại trừ, giới hạn của đúng hợp đồng này",
+      "kết luận covered / partially_covered / not_covered / insufficient_evidence"
+    ],
+    "out_of_scope": [
+      "giấy tờ còn thiếu",
+      "ngày báo, số tiền, dấu hiệu gian lận",
+      "ghi hay đổi trạng thái hồ sơ",
+      "liên hệ khách hàng",
+      "quyết định tuyến xử lý cuối cùng",
+      "giao việc cho agent khác"
+    ],
+    "inputs": {
+      "claim_id": "CLM-010",
+      "policy_id": "POL-AUTO-001"
+    },
+    "allowed_tools": [
+      "get_claim",
+      "search_policy_clauses"
+    ],
+    "output_contract": "report_coverage: incident_type, decision, findings[{clause_id, quote, relevance}], open_questions, summary",
+    "evidence_rule": "Mỗi finding trích NGUYÊN VĂN 10–300 ký tự từ text của chính điều khoản đó. covered cần ≥1 finding covers; not_covered/partially_covered cần ≥1 finding excludes hoặc limits. excludes nghĩa là loại trừ ÁP DỤNG cho hồ sơ này; điều khoản loại trừ đã kiểm mà không áp dụng thì ghi exclusion_not_triggered.",
+    "budget": {
+      "maxTurns": 5,
+      "maxTokens": 30000,
+      "maxSeconds": 90
+    },
+    "stop_condition": "Gọi report_coverage một lần khi đã có căn cứ; hết lượt hoặc hết ngân sách thì dừng, không đoán."
+  },
+  {
+    "worker": "facts",
+    "objective": "Trích dữ kiện của hồ sơ (loại sự việc, ngày, số tiền, nội/ngoại trú, có người bị thương không) và các dấu hiệu cần người xem.",
+    "scope": [
+      "đọc mô tả tổn thất",
+      "trích ngày, số tiền kèm câu nguyên văn",
+      "nêu dấu hiệu bất thường kèm câu nguyên văn"
+    ],
+    "out_of_scope": [
+      "điều khoản hợp đồng",
+      "giấy tờ",
+      "ghi hay đổi trạng thái hồ sơ",
+      "liên hệ khách hàng",
+      "quyết định tuyến xử lý cuối cùng",
+      "giao việc cho agent khác"
+    ],
+    "inputs": {
+      "claim_id": "CLM-010",
+      "policy_id": "POL-AUTO-001"
+    },
+    "allowed_tools": [
+      "get_claim"
+    ],
+    "output_contract": "report_facts: status, incident_type, treatment_setting, injury_reported, incident_date, date_quote, amount_vnd, amount_quote, red_flags[{code, quote}], summary",
+    "evidence_rule": "date_quote, amount_quote và quote của mỗi red_flag phải là đoạn NGUYÊN VĂN trong mô tả của khách; không có thì để chuỗi rỗng và dùng unknown / 0.",
+    "budget": {
+      "maxTurns": 5,
+      "maxTokens": 30000,
+      "maxSeconds": 90
+    },
+    "stop_condition": "Gọi report_facts một lần sau khi đọc hồ sơ; không tìm thêm nguồn khác."
+  },
+  {
+    "worker": "documents",
+    "objective": "Xác định giấy tờ bắt buộc và giấy tờ còn thiếu của hồ sơ theo quy tắc của hợp đồng.",
+    "scope": [
+      "đọc mô tả để chọn loại sự việc, nội/ngoại trú, có người bị thương",
+      "gọi check_documents và báo lại đúng kết quả"
+    ],
+    "out_of_scope": [
+      "phạm vi bảo hiểm",
+      "số tiền, ngày, gian lận",
+      "ghi hay đổi trạng thái hồ sơ",
+      "liên hệ khách hàng",
+      "quyết định tuyến xử lý cuối cùng",
+      "giao việc cho agent khác"
+    ],
+    "inputs": {
+      "claim_id": "CLM-010",
+      "policy_id": "POL-AUTO-001"
+    },
+    "allowed_tools": [
+      "get_claim",
+      "check_documents"
+    ],
+    "output_contract": "report_documents: incident_type, treatment_setting, injury_reported, required[], missing[], summary",
+    "evidence_rule": "required và missing phải chép đúng kết quả check_documents với chính các tham số đã báo; host gọi lại để so.",
+    "budget": {
+      "maxTurns": 5,
+      "maxTokens": 30000,
+      "maxSeconds": 90
+    },
+    "stop_condition": "Gọi report_documents ngay sau một lần check_documents thành công."
+  }
+]

@@ -1,0 +1,89 @@
+{
+  "run_id": "multi-20261228034335-d9ec",
+  "claim_id": "CLM-014",
+  "mode": "execute",
+  "route": "adjuster_review",
+  "decision": "not_covered",
+  "clause_ids": [
+    "AUTO-1.1",
+    "AUTO-2.1"
+  ],
+  "missing_documents": [],
+  "flags": [
+    "other"
+  ],
+  "reasons": [
+    "cờ đỏ: other"
+  ],
+  "conflicts": 0,
+  "unresolved": false,
+  "workers": {
+    "coverage": {
+      "ok": true,
+      "reason": null
+    },
+    "facts": {
+      "ok": true,
+      "reason": null
+    },
+    "documents": {
+      "ok": true,
+      "reason": null
+    }
+  },
+  "attempts": [
+    {
+      "worker": "documents",
+      "attempt": 1,
+      "ok": true,
+      "reason": null,
+      "usage": {
+        "prompt": 5406,
+        "completion": 425,
+        "cache_hit": 4736,
+        "calls": 3
+      },
+      "turns": 3,
+      "rejections": 0
+    },
+    {
+      "worker": "facts",
+      "attempt": 1,
+      "ok": true,
+      "reason": null,
+      "usage": {
+        "prompt": 3333,
+        "completion": 929,
+        "cache_hit": 2944,
+        "calls": 2
+      },
+      "turns": 2,
+      "rejections": 0
+    },
+    {
+      "worker": "coverage",
+      "attempt": 1,
+      "ok": true,
+      "reason": null,
+      "usage": {
+        "prompt": 11350,
+        "completion": 2165,
+        "cache_hit": 9216,
+        "calls": 4
+      },
+      "turns": 4,
+      "rejections": 0
+    }
+  ],
+  "retries": 0,
+  "write": {
+    "status": "sent_to_adjuster",
+    "key": "multi-20261228034335-d9ec:CLM-014:status:sent_to_adjuster",
+    "ok": true,
+    "stored": "sent_to_adjuster",
+    "read_back_ok": true
+  },
+  "tokens": 23608,
+  "cost_usd": 0.00592,
+  "seconds": 8.617
+}
