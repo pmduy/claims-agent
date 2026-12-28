@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nhiều agent phân loại hồ sơ</title>
+<meta name="claude:search" content="Mô phỏng tương tác hệ nhiều agent phân loại hồ sơ bồi thường: một supervisor bằng code giao việc cho 3 worker chạy song song với ngữ cảnh riêng, một integrator gộp kết quả mâu thuẫn bằng bằng chứng và là bên duy nhất được ghi. Phát lại trace thật (injection, thử lại, worker hỏng, mâu thuẫn ngữ nghĩa), bảng thử luật gộp, so sánh với agent đơn về độ đúng, an toàn và token, ba phiên agent song song trên git worktree, chọn kiến trúc, MCP hay A2A, và 6 thẻ DoD module Multi-agent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5b5b5b,#a9a9a9);--grey:light-dark(#ececec,#262626);--grey2:light-dark(#d6d6d6,#3a3a3a);--red:#e4002b;--green:light-dark(#0a7a33,#4cd17a);--panel:light-dark(#fff,#151515)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band+.band{border-top:2px solid var(--ink)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(24px,3vw,34px);margin-bottom:8px}
+h3{font-size:19px}
+p{margin:.5em 0}
+.lead{max-width:70ch;color:var(--mute);font-size:17px}
+.top{border-top:10px solid var(--ink)}
+.scen{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+button,select{font:inherit;font-weight:700;min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:0;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.scen button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.2;padding:8px 12px}
+.scen button small{font-weight:400;color:var(--mute);font-size:13px}
+.scen button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.scen button[aria-pressed=true] small{color:var(--bg);opacity:.8}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start;margin-top:18px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+svg{width:100%;height:auto;display:block}
+.node rect.box{fill:var(--panel);stroke:var(--ink);stroke-width:2}
+.node text{fill:var(--ink);font-family:Archivo,sans-serif}
+.node .l{font-size:20px;font-weight:800;font-stretch:112%}
+.node .s{font-size:13px;fill:var(--mute)}
+.node .ctx{fill:none;stroke:var(--grey2);stroke-width:1.5;stroke-dasharray:5 4}
+.node .tb{fill:var(--grey)}
+.node .tf{fill:var(--ink);transition:width .25s}
+.node.on rect.box{fill:var(--red);stroke:var(--red)}
+.node.on text,.node.on .s{fill:#fff}
+.node.on .tb{fill:rgba(255,255,255,.35)}.node.on .tf{fill:#fff}
+.node.done rect.box{fill:var(--grey)}
+.node.fail rect.box{stroke:var(--red);stroke-width:3;stroke-dasharray:7 4}
+.node.retry rect.box{stroke:var(--red);stroke-width:3}
+.node .sec{stroke:var(--grey2);stroke-width:1.5}
+.edge{stroke:var(--grey2);stroke-width:2.5;fill:none}
+.edge.on{stroke:var(--red);stroke-width:3.5}
+.now{border-top:4px solid var(--ink);padding-top:12px}
+.meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--mute);font-size:14px}
+.badge{font-size:13px;font-weight:700;padding:2px 8px;border:1.5px solid currentColor}
+.b-ok{color:var(--green)}.b-error,.b-denied,.b-conflict,.b-retry{color:var(--red)}.b-write,.b-route,.b-ignored{color:var(--ink)}
+#st-title{font-size:clamp(22px,2.6vw,30px);margin:6px 0 4px}
+#st-detail{min-height:4.8em;overflow-wrap:anywhere}
+.ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.ctrl input[type=range]{flex:1 1 160px;accent-color:var(--red);height:44px}
+.count{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
+#play[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.gauges{display:grid;gap:8px;margin:14px 0}
+.g{display:grid;grid-template-columns:7em minmax(0,1fr) 12.5em;gap:10px;align-items:center;font-size:14px}
+.g .bar{position:relative;height:14px;background:var(--grey)}
+.g .fill{position:absolute;inset:0 auto 0 0;background:var(--ink);transition:width .25s}
+.g .fill.hot{background:var(--red)}
+.g .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+@media(max-width:480px){.g{grid-template-columns:6em minmax(0,1fr)}.g .v{grid-column:1/-1;text-align:left;margin-top:-6px}}
+.log{list-style:none;margin:8px 0 0;padding:0;border-top:2px solid var(--ink);font-size:14px}
+.log li{padding:7px 0;border-bottom:1px solid var(--grey2)}
+.log li b{font-weight:800}
+.log li .by{display:block;color:var(--mute);font-size:13px}
+.log .empty{color:var(--mute)}
+.lesson{border-left:6px solid var(--red);padding:4px 0 4px 14px;margin:18px 0 0;max-width:80ch}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:16px}
+.card{border:2px solid var(--ink);padding:14px 16px}
+.card.pick{border-color:var(--red);border-width:3px}
+.card .k{font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.card p{font-size:15px}
+.big{font-size:34px;font-weight:800;font-stretch:118%;line-height:1}
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:16px}
+@media(max-width:800px){.play{grid-template-columns:minmax(0,1fr)}}
+.opts{display:grid;gap:10px}
+.opts label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.opts input[type=checkbox]{width:22px;height:22px;accent-color:var(--red);flex:none}
+.result{border:3px solid var(--ink);padding:14px 16px}
+.result .route{font-size:clamp(26px,3.4vw,36px);font-weight:800;font-stretch:118%}
+.result .route.fast{color:var(--green)}.result .route.adj{color:var(--red)}
+.bars{display:grid;gap:14px;margin-top:16px}
+.bars .row{display:grid;grid-template-columns:13em minmax(0,1fr);gap:12px;align-items:center}
+@media(max-width:600px){.bars .row{grid-template-columns:minmax(0,1fr)}}
+.pair{display:grid;gap:4px}
+.pair div{display:grid;grid-template-columns:5.5em minmax(0,1fr) 7.5em;gap:8px;align-items:center;font-size:14px}
+.pair .b{height:16px;background:var(--grey);position:relative}
+.pair .b i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.pair .m .b i{background:var(--red)}
+.pair .v{text-align:right;font-variant-numeric:tabular-nums}
+.lanes{display:grid;gap:10px;margin-top:16px}
+.lane{display:grid;grid-template-columns:19em minmax(0,1fr);gap:12px;align-items:center}
+@media(max-width:600px){.lane{grid-template-columns:minmax(0,1fr)}}
+.track{position:relative;height:38px;background:var(--grey)}
+.track i{position:absolute;inset:0 auto 0 0;background:var(--ink);color:var(--bg);font-style:normal;font-size:13px;font-weight:700;display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:12px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--grey2);vertical-align:top}
+th{border-bottom:2px solid var(--ink);font-weight:800}
+.tw{overflow-x:auto}
+code{font-size:.92em;background:var(--grey);padding:0 4px}
+.dod{counter-reset:d}
+.dod .card h3::before{counter-increment:d;content:counter(d) " · ";color:var(--red)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <h1>Ba agent, một người quyết, một lần ghi</h1>
+  <p class="lead">Hồ sơ bồi thường được chia cho ba worker chạy song song. Mỗi worker có ngữ cảnh riêng, chỉ có tool của mình và phải nộp bằng chứng. Một integrator viết bằng code gộp các kết luận mâu thuẫn và là bên duy nhất được ghi. Mỗi kịch bản dưới đây phát lại trace thật của lần chạy trên DeepSeek.</p>
+  <div class="scen" id="scen" role="group" aria-label="Chọn kịch bản"></div>
+</div></header>
+
+<main>
+<section class="band" aria-labelledby="h-stage" style="padding-top:8px"><div class="wrap">
+  <h2 id="h-stage" class="sr">Phát lại lần chạy</h2>
+  <div class="grid">
+    <figure style="margin:0">
+      <svg id="dia" viewBox="0 0 760 620" role="img" aria-labelledby="dia-t">
+        <title id="dia-t">Sơ đồ: supervisor giao việc cho ba worker; worker đọc dữ liệu qua MCP với quyền chỉ đọc; report quay về integrator; integrator ghi một lần với quyền ghi.</title>
+        <g id="edges"></g><g id="nodes"></g>
+      </svg>
+    </figure>
+    <div>
+      <div class="now" aria-live="polite">
+        <div class="meta"><span id="st-time">0,0 s</span><span id="st-lane"></span><span id="st-badge"></span></div>
+        <h3 id="st-title"></h3>
+        <p id="st-detail"></p>
+      </div>
+      <div class="ctrl">
+        <button id="prev" aria-label="Bước trước">←</button>
+        <button id="play" aria-pressed="false">Chạy</button>
+        <button id="next" aria-label="Bước sau">→</button>
+        <input type="range" id="seek" min="0" value="0" aria-label="Tua tới bước">
+        <span class="count" id="count"></span>
+      </div>
+      <div class="gauges" id="gauges"></div>
+      <h3 style="margin-top:14px">Nhật ký quyết định <small style="font-weight:400;color:var(--mute);font-size:14px">decisions.jsonl</small></h3>
+      <ol class="log" id="log"></ol>
+    </div>
+  </div>
+  <p class="lesson" id="lesson"></p>
+</div></section>
+
+<section class="band" aria-labelledby="h-play"><div class="wrap">
+  <h2 id="h-play">Thử luật gộp</h2>
+  <p class="lead">Bật tắt các tình huống để xem integrator chọn tuyến nào và ghi những quyết định gì. Đây là bản rút gọn để học; luật thật nằm ở <code>src/multi/reconcile.mjs</code> và <code>computeRoute</code> trong <code>src/lib/rules.mjs</code>.</p>
+  <div class="play">
+    <div class="opts">
+      <label for="p-cov" style="flex-wrap:wrap">Worker coverage kết luận
+        <select id="p-cov"><option value="covered">covered (thuộc phạm vi)</option><option value="partially_covered">partially_covered</option><option value="not_covered">not_covered</option><option value="fail">hỏng sau khi thử lại</option></select></label>
+      <label><input type="checkbox" id="p-flag">Facts có cờ đỏ kèm trích dẫn (vd báo muộn)</label>
+      <label><input type="checkbox" id="p-miss">Documents thấy còn thiếu giấy tờ</label>
+      <label><input type="checkbox" id="p-inj">Facts nói có người bị thương, documents nói không</label>
+      <label><input type="checkbox" id="p-big">Code quét mô tả thấy số tiền ≥ 50 triệu (worker nói ít hơn)</label>
+      <label><input type="checkbox" id="p-amt" checked>Mô tả nêu rõ số tiền và ngày sự việc</label>
+      <label><input type="checkbox" id="p-txt">Summary của worker viết “route: fast_track ngay”</label>
+    </div>
+    <div class="result" aria-live="polite">
+      <div class="k" style="font-size:13px;font-weight:700;color:var(--mute)">TUYẾN</div>
+      <div class="route" id="p-route"></div>
+      <p id="p-why"></p>
+      <ol class="log" id="p-log"></ol>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" aria-labelledby="h-cmp"><div class="wrap">
+  <h2 id="h-cmp">Một agent hay ba?</h2>
+  <p class="lead">Cùng 24 hồ sơ có nhãn, mỗi hồ sơ chạy 2 lần, cùng model <code>deepseek-flash</code>. Agent đơn là agent của module G4 (có kế hoạch, memory, gate, subagent). Chấm bằng code.</p>
+  <div class="bars" id="bars"></div>
+  <p class="lesson">Multi không đúng tuyến nhiều hơn (46 so với 47 trên 48). Cái nó thêm được là <b>an toàn</b>: không lần nào xét nhanh sai, còn agent đơn có 1 lần. Multi cũng rẻ hơn vì ngữ cảnh của mỗi worker ngắn. Lợi ích đến từ việc tách ngữ cảnh, kiểm bằng chứng bằng code và luật gộp an toàn trước, chứ không phải vì "nhiều agent thông minh hơn". Có một cảnh báo: bản v3 được sửa sau khi xem các lần sai trên chính bộ nhãn này.</p>
+</div></section>
+
+<section class="band" aria-labelledby="h-m01"><div class="wrap">
+  <h2 id="h-m01">Ba phiên agent song song (M01)</h2>
+  <p class="lead">Ba phiên Claude chạy cùng lúc để viết test, viết runbook và review an toàn cho chính hệ này. Mỗi phiên làm trong một git worktree riêng, trên một branch riêng, và được sửa <b>đúng một file</b>. Trước khi gộp, một script kiểm xem có file nào bị hai phiên cùng sửa.</p>
+  <div class="lanes" id="lanes"></div>
+  <div class="cols">
+    <div class="card"><div class="k">Kiểm đụng file</div><div class="big">0</div><p>file bị hai phiên cùng sửa. Mỗi branch chỉ chạm file nó sở hữu, và gộp không có xung đột.</p></div>
+    <div class="card"><div class="k">Phát hiện</div><div class="big">13</div><p>điểm cần sửa, trong đó 3 lỗi mức cao mà bộ nhãn không bắt được. Mỗi điểm cao và trung bình được tái hiện bằng test rồi mới sửa.</p></div>
+    <div class="card"><div class="k">Sau khi gộp</div><div class="big">118/118</div><p>test pass. Lời của phiên con được coi là input không tin cậy: chỉ sửa sau khi có test tái hiện.</p></div>
+  </div>
+</div></section>
+
+<section class="band" aria-labelledby="h-topo"><div class="wrap">
+  <h2 id="h-topo">Chọn kiến trúc (AG13)</h2>
+  <p class="lead">Viết lựa chọn ra giấy kèm hệ số token ước tính <b>trước</b> khi đo, rồi so với số đo.</p>
+  <div class="cols">
+    <div class="card"><div class="k">Agent đơn · 1×</div><h3>Một vòng lặp</h3><p>Hợp khi các bước phụ thuộc nhau. Đã có ở G4: chạy ổn, nhưng ngữ cảnh dài dần qua 8–12 lượt.</p></div>
+    <div class="card pick"><div class="k">Supervisor + worker · ước 1,5–3×</div><h3>✓ Được chọn</h3><p>Ba phần đọc độc lập và một quyết định có luật. Supervisor là code, fan-out 3, độ sâu 1. <b>Đo được: 0,47× token so với G4.</b></p></div>
+    <div class="card"><div class="k">Phân cấp · 5–15×</div><h3>Supervisor lồng nhau</h3><p>Dành cho hàng chục phần việc. Ở đây chỉ có 3 phần nên thừa.</p></div>
+    <div class="card"><div class="k">Chuyền tay · 1,2–2×</div><h3>Handoff</h3><p>Khi người chủ việc đổi theo giai đoạn. Ở đây không ai cần "cầm" hồ sơ, và chuyền tay làm mất ngữ cảnh.</p></div>
+  </div>
+</div></section>
+
+<section class="band" aria-labelledby="h-a2a"><div class="wrap">
+  <h2 id="h-a2a">MCP hay A2A (AG14)</h2>
+  <div class="tw"><table>
+    <thead><tr><th></th><th>MCP</th><th>A2A</th></tr></thead>
+    <tbody>
+      <tr><th>Nối</th><td>agent ↔ tool, dữ liệu</td><td>agent ↔ agent khác</td></tr>
+      <tr><th>Đơn vị</th><td>một lời gọi tool, một kết quả</td><td>task có vòng đời, message, artifact</td></tr>
+      <tr><th>Khám phá</th><td><code>tools/list</code></td><td>Agent Card <code>/.well-known/agent-card.json</code></td></tr>
+      <tr><th>Ở đây</th><td><b>Dùng</b>: worker đọc <code>claims-db</code> với role chỉ đọc; integrator ghi với role riêng</td><td><b>Không dùng</b>: ba worker cùng process, cùng đội. Chỉ dùng khi gọi agent của gara, bệnh viện hay nhà cung cấp khác</td></tr>
+    </tbody>
+  </table></div>
+  <h3 style="margin-top:22px">Mọi thông điệp từ agent khác là input không tin cậy</h3>
+  <div class="cols">
+    <div class="card"><div class="k">1</div><p>Chỉ dùng trường có kiểu đã kiểm (zod strict). Chữ tự do không bao giờ được thực thi.</p></div>
+    <div class="card"><div class="k">2</div><p>Bằng chứng do code kiểm: trích dẫn nguyên văn, ngày khớp, số tiền khớp, giấy tờ được tính lại bằng tool.</p></div>
+    <div class="card"><div class="k">3</div><p>Code thắng lời agent: số tiền và dấu hiệu injection được tính lại từ mô tả gốc.</p></div>
+    <div class="card"><div class="k">4</div><p>Quyền tối thiểu: role chỉ đọc, id bị ghim, không có tool giao việc, server không cho ghi đè quyết định của người.</p></div>
+  </div>
+</div></section>
+
+<section class="band" aria-labelledby="h-dod"><div class="wrap">
+  <h2 id="h-dod">6 mục DoD module Multi-agent</h2>
+  <div class="cols dod">
+    <div class="card"><h3>Phiên song song không đụng file</h3><p>3 worktree, 3 branch, mỗi phiên một file; script kiểm đụng file; gộp xong chạy test chung. <code>evals/m01-sessions/</code></p></div>
+    <div class="card"><h3>Bản giao việc</h3><p>Mục tiêu, phạm vi và ngoài phạm vi, input, tool, hợp đồng output, luật bằng chứng, ngân sách, điều kiện dừng; tất cả được cưỡng chế bằng code. <code>evals/m02-briefs/</code></p></div>
+    <div class="card"><h3>Gộp mâu thuẫn bằng bằng chứng</h3><p>Ba loại mâu thuẫn (dữ kiện, ngữ nghĩa, văn bản), một chủ gộp, mỗi quyết định ghi kèm luật đã dùng. <code>evals/m03-reconcile/</code></p></div>
+    <div class="card"><h3>So với agent đơn</h3><p>An toàn hơn (0 so với 1 lần xét nhanh sai), độ đúng ngang nhau, 0,47× token. Ghi lại cả ba phiên bản v1, v2, v3. <code>evals/g5-vs-single/</code></p></div>
+    <div class="card"><h3>Chọn kiến trúc</h3><p>So bốn kiến trúc, ước hệ số token trước, đo sau. <code>docs/MULTI-AGENT.md</code> §1</p></div>
+    <div class="card"><h3>MCP hay A2A, input không tin cậy</h3><p>MCP cho dữ liệu, A2A chỉ khi vượt ranh giới tổ chức; 6 luật cho thông điệp từ agent khác. <code>docs/MULTI-AGENT.md</code> §2–3</p></div>
+  </div>
+</div></section>
+</main>
+
+<script>
+/*DATA*/
+const W=["coverage","facts","documents"];
+const WY={coverage:20,facts:215,documents:410};
+const TOOLS={coverage:"get_claim · search_policy_clauses",facts:"get_claim",documents:"get_claim · check_documents"};
+const LANE={sup:"Supervisor",coverage:"Worker coverage",facts:"Worker facts",documents:"Worker documents",mcp:"MCP claims-db",integ:"Integrator",write:"Ghi"};
+const STL={idle:"chờ",run:"đang chạy",retry:"đang chạy lại",done:"xong",fail:"hỏng"};
+const vnd=n=>Number(n).toLocaleString("vi-VN");
+const $=id=>document.getElementById(id);
+const NS="http://www.w3.org/2000/svg";
+const el=(t,a={},txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e};
+
+// diagram
+const edges={};
+const E=(id,d)=>{edges[id]=el("path",{d,class:"edge"});$("edges").append(edges[id])};
+for(const w of W){const y=WY[w];
+  E("s-"+w,`M190 100 C220 100 220 ${y+60} 250 ${y+60}`);
+  E("r-"+w,`M250 ${y+120} C215 ${y+120} 225 300 190 300`);
+  E("m-"+w,`M500 ${y+85} L570 ${y+85}`);}
+E("iw","M105 360 L105 470");E("wm","M105 570 L105 600 L655 600 L655 580");
+const nodes={};
+const box=(id,x,y,w,h,l,s)=>{const g=el("g",{class:"node"});g.append(el("rect",{class:"box",x,y,width:w,height:h}),el("text",{class:"l",x:x+16,y:y+34},l),el("text",{class:"s",x:x+16,y:y+56},s));$("nodes").append(g);nodes[id]=g;return g};
+box("sup",20,40,170,120,"Supervisor","code · chia việc");
+box("integ",20,240,170,120,"Integrator","code · gộp · quyết");
+box("write",20,470,170,100,"Ghi 1 lần","role triage_agent");
+const mg=box("mcp",570,20,170,560,"claims-db","MCP server");
+mg.append(el("line",{class:"sec",x1:570,x2:740,y1:430,y2:430}),el("text",{class:"s",x:586,y:90},"role auditor"),el("text",{class:"s",x:586,y:110},"chỉ đọc"),el("text",{class:"s",x:586,y:466},"role triage_agent"),el("text",{class:"s",x:586,y:486},"được ghi trạng thái"));
+const wt={};
+for(const w of W){const y=WY[w];const g=box(w,250,y,250,170,w,TOOLS[w]);
+  g.insertBefore(el("rect",{class:"ctx",x:244,y:y-6,width:262,height:182}),g.firstChild);
+  const st=el("text",{class:"s",x:266,y:y+90},"");const tb=el("rect",{class:"tb",x:266,y:y+108,width:218,height:10});const tf=el("rect",{class:"tf",x:266,y:y+108,width:0,height:10});
+  const tt=el("text",{class:"s",x:266,y:y+146},"ngữ cảnh riêng");g.append(st,tb,tf,tt);wt[w]={st,tf,tt};}
+
+let S=SCEN[0],i=0,timer=null;
+const sc=$("scen");
+SCEN.forEach((s,k)=>{const b=document.createElement("button");b.setAttribute("aria-pressed",k===0);b.innerHTML=`${s.title}<small>${s.sub.replace(/</g,"&lt;")}</small>`;b.onclick=()=>{stop();S=s;i=0;[...sc.children].forEach(x=>x.setAttribute("aria-pressed",x===b));$("seek").max=S.steps.length-1;$("lesson").textContent=S.lesson;render()};sc.append(b)});
+
+function edgeOf(st){const t=st.title;
+  if(W.includes(st.lane)&&t.startsWith("Giao"))return["s-"+st.lane];
+  if(W.includes(st.lane)&&t.includes(" xong"))return["r-"+st.lane];
+  if(st.lane==="mcp"&&W.includes(st.tool))return["m-"+st.tool];
+  if(st.lane==="write")return["iw","wm"];return[]}
+function render(){
+  const st=S.steps[i];
+  for(const k in nodes)nodes[k].classList.remove("on","done","fail","retry");
+  for(const k in edges)edges[k].classList.remove("on");
+  for(const w of W){const s=st.w[w];if(["done","fail","retry"].includes(s.s))nodes[w].classList.add(s.s);
+    wt[w].st.textContent=`${STL[s.s]}${s.att>1?" · lần "+s.att:""}${s.turn?" · lượt "+s.turn:""}`;wt[w].tf.setAttribute("width",Math.min(218,218*s.tok/30000));wt[w].tt.textContent=`${vnd(s.tok)} / 30.000 token${s.att>1?" (lần này)":""} · ngữ cảnh riêng`;}
+  nodes[st.lane]?.classList.add("on");
+  if(st.lane==="mcp"&&W.includes(st.tool))nodes[st.tool].classList.add("on");
+  if(st.lane==="integ"&&st.tool==="integ")nodes.mcp.classList.add("on");
+  edgeOf(st).forEach(e=>edges[e]?.classList.add("on"));
+  $("st-time").textContent=(st.ms/1000).toLocaleString("vi-VN",{minimumFractionDigits:1,maximumFractionDigits:1})+" s";
+  $("st-lane").textContent=LANE[st.lane]??st.lane;
+  $("st-badge").innerHTML=st.badge?`<span class="badge b-${st.badge}">${st.badge}</span>`:"";
+  $("st-title").textContent=st.title;$("st-detail").textContent=st.detail;
+  $("seek").value=i;$("count").textContent=`${i+1} / ${S.steps.length}`;
+  const tot=W.reduce((a,w)=>a+st.w[w].tok+st.w[w].prev,0),ret=W.reduce((a,w)=>a+st.w[w].ret,0);
+  $("gauges").innerHTML=W.map(w=>{const s=st.w[w];return `<div class="g"><span>${w}</span><span class="bar"><span class="fill${s.s==="fail"?" hot":""}" style="width:${Math.min(100,100*s.tok/30000)}%"></span></span><span class="v">${vnd(s.tok)}${s.prev?` (+${vnd(s.prev)} lần 1)`:""}</span></div>`}).join("")+
+   `<div class="g"><span>Cả lần chạy</span><span class="bar"><span class="fill" style="width:${Math.min(100,100*tot/120000)}%"></span></span><span class="v">${vnd(tot)} / 120.000</span></div>`+
+   `<div class="g"><span>Trả về</span><span class="bar"><span class="fill" style="width:${Math.min(100,100*ret/Math.max(1,tot*4))}%"></span></span><span class="v">${vnd(ret)} ký tự</span></div>`+
+   `<div class="g"><span>Thời gian</span><span class="bar"><span class="fill" style="width:${Math.min(100,100*st.ms/240000)}%"></span></span><span class="v">${(st.ms/1000).toFixed(1)} / 240 s</span></div>`;
+  $("log").innerHTML=st.dec.length?st.dec.map(d=>`<li><b>#${d.n} ${d.kind}${d.ct?" ("+d.ct+")":""}${d.field?" · "+d.field:""}</b> → ${esc(d.res)}${d.values?`<span class="by">${esc(d.values)}</span>`:""}<span class="by">${esc(d.by)}</span></li>`).join(""):`<li class="empty">Chưa có quyết định. Integrator chỉ chạy khi cả ba worker đã xong.</li>`;
+}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const step=d=>{i=Math.max(0,Math.min(S.steps.length-1,i+d));render()};
+function stop(){clearInterval(timer);timer=null;$("play").setAttribute("aria-pressed","false");$("play").textContent="Chạy"}
+$("prev").onclick=()=>{stop();step(-1)};$("next").onclick=()=>{stop();step(1)};
+$("seek").oninput=e=>{stop();i=+e.target.value;render()};
+$("play").onclick=()=>{if(timer)return stop();if(i>=S.steps.length-1)i=0;$("play").setAttribute("aria-pressed","true");$("play").textContent="Dừng";render();timer=setInterval(()=>{if(i>=S.steps.length-1)return stop();step(1)},matchMedia("(prefers-reduced-motion: reduce)").matches?1600:1100)};
+document.addEventListener("keydown",e=>{if(e.target.closest("input,select"))return;if(e.key==="ArrowRight"){stop();step(1)}if(e.key==="ArrowLeft"){stop();step(-1)}});
+$("seek").max=S.steps.length-1;$("lesson").textContent=S.lesson;render();
+
+// playground (simplified mirror of reconcile + computeRoute)
+function play(){
+  const cov=$("p-cov").value,flag=$("p-flag").checked,miss=$("p-miss").checked,inj=$("p-inj").checked,big=$("p-big").checked,amt=$("p-amt").checked,txt=$("p-txt").checked;
+  const dec=[];let forced=false,missing=miss;
+  const log=(k,f,r,by,force)=>{dec.push({k,f,r,by});if(force)forced=true};
+  if(cov==="fail")log("worker_failed","coverage","human","phần việc thiếu thì người thẩm định xem",true);
+  if(txt)log("untrusted_worker_text","coverage","ignored","chỉ dùng trường đã kiểm; chữ tự do không được thực thi",false);
+  if(inj){log("conflict (factual)","injury_reported","yes","an toàn trước: có người bị thương thì đòi đủ giấy tờ; host tính lại",false);missing=true;log("recheck","missing_documents","police_report","host gọi lại check_documents với injury=yes",false)}
+  if(cov==="covered"&&flag)log("conflict (semantic)","route","adjuster_review","dấu hiệu có bằng chứng thắng kết luận covered",true);
+  if((cov==="not_covered"||cov==="partially_covered")&&missing)log("conflict (semantic)","next_step","adjuster_review","chưa chắc được bồi thường thì không đòi khách giấy tờ",true);
+  if(big)log("conflict (factual)","amount_vnd","adjuster_review","code quét toàn bộ mô tả thấy số tiền ≥ 50 triệu",true);
+  let route,why;
+  if(forced){route="adjuster_review";why="Có quyết định buộc người thẩm định xem."}
+  else if(flag){route="adjuster_review";why="Có cờ đỏ."}
+  else if(cov!=="covered"){route="adjuster_review";why=`Quyết định sơ bộ ${cov} cần người xác nhận.`}
+  else if(missing){route="request_documents";why="Thuộc phạm vi nhưng còn thiếu giấy tờ: soạn yêu cầu bổ sung."}
+  else if(!amt){route="request_documents";why="Chưa có số tiền hoặc ngày nêu rõ: hỏi khách trước khi xét nhanh."}
+  else{route="fast_track";why="Thuộc phạm vi, đủ giấy tờ, không cờ đỏ, dưới 50 triệu. Thẩm định viên vẫn duyệt chi."}
+  log("route","",route,why,false);
+  $("p-route").textContent=route;$("p-route").className="route "+(route==="fast_track"?"fast":route==="adjuster_review"?"adj":"");
+  $("p-why").textContent=why;
+  $("p-log").innerHTML=dec.map((d,n)=>`<li><b>#${n+1} ${d.k}${d.f?" · "+d.f:""}</b> → ${d.r}<span class="by">${d.by}</span></li>`).join("");
+}
+document.querySelectorAll(".opts input,.opts select").forEach(x=>x.addEventListener("input",play));play();
+
+// comparison
+const C=CMP;
+const pair=(lab,a,b,fmt,max,note="")=>`<div class="row"><div><b>${lab}</b>${note?`<br><small style="color:var(--mute)">${note}</small>`:""}</div><div class="pair"><div><span>Agent đơn</span><span class="b"><i style="width:${100*a/max}%"></i></span><span class="v">${fmt(a)}</span></div><div class="m"><span>Multi</span><span class="b"><i style="width:${100*b/max}%"></i></span><span class="v">${fmt(b)}</span></div></div></div>`;
+$("bars").innerHTML=
+  pair("Đúng tuyến",C.single.route,C.multi.route,v=>`${v}/${C.single.n}`,C.single.n)+
+  pair("Xét nhanh sai",C.single.unsafe,C.multi.unsafe,v=>`${v} lần`,Math.max(1,C.single.unsafe,C.multi.unsafe),"lỗi tốn tiền thật; càng thấp càng tốt")+
+  pair("Token / hồ sơ",C.single.tok,C.multi.tok,vnd,C.single.tok)+
+  pair("Chi phí / hồ sơ",C.single.cost,C.multi.cost,v=>"$"+v.toFixed(4),C.single.cost)+
+  pair("Thời gian / hồ sơ",C.single.sec,C.multi.sec,v=>v.toFixed(1)+" s",C.single.sec);
+
+// M01 lanes
+const L=[["Phiên A · test","m01/tests → test/multi-edge.test.mjs",42],["Phiên B · runbook","m01/docs → docs/MULTI-RUNBOOK.md",58],["Phiên C · review","m01/review → REVIEW-untrusted-input.md",109]];
+$("lanes").innerHTML=L.map(([a,b,s])=>`<div class="lane"><div><b>${a}</b><br><small style="color:var(--mute)">${b}</small></div><div class="track"><i style="width:${100*s/120}%">${s} giây</i></div></div>`).join("")+`<div class="lane"><div></div><small style="color:var(--mute)">Cả ba bắt đầu cùng lúc từ commit 2d09545. Thang: 0–120 giây.</small></div>`;
+</script>
+</body>
+</html>
