@@ -29,7 +29,8 @@
     "mcp:http": "node src/mcp/http.mjs",
     "demo:t02": "node evals/t02-mcp/web-client.mjs",
     "eval:deepseek": "node --env-file=.env evals/offline/run.mjs --provider deepseek",
-    "agent:run": "node --env-file=.env src/cli/run-agent.mjs"
+    "agent:run": "node --env-file=.env src/cli/run-agent.mjs",
+    "multi:run": "node --env-file=.env src/cli/run-multi.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
