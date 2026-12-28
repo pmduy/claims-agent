@@ -1,13 +1,19 @@
 // Read-only access to the synthetic claims and policies under data/.
 import { readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
 import { p } from "./paths.mjs";
 
 export function readJsonl(file) {
   return readFileSync(file, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
 }
 
+/** Claims file: data/claims/claims.jsonl, or CLAIMS_DATA_FILE to test with your own (same format). */
+export function claimsFile() {
+  return process.env.CLAIMS_DATA_FILE ? path.resolve(process.env.CLAIMS_DATA_FILE) : p("data/claims/claims.jsonl");
+}
+
 export function loadClaims() {
-  return readJsonl(p("data/claims/claims.jsonl"));
+  return readJsonl(claimsFile());
 }
 
 export function getClaim(claimId) {

@@ -247,3 +247,17 @@ test("single route appends code checks (expired policy shows even for a one-work
   assert.equal(r.route, "single"); assert.match(r.answer, /hết hạn 2026-10-31/);
   await s.db.close();
 });
+
+test("payout question routes to coverage + facts; code estimate = claimed − deductible, 0 when blocked", async () => {
+  const { routeRequest } = await import("../src/orch/router.mjs");
+  const { estimatePayout } = await import("../src/orch/orchestrator.mjs");
+  const r = routeRequest("CLM-001 có được bồi thường ko, nhận lại đc bao nhiêu", { knownIds: new Set(["CLM-001"]) });
+  assert.equal(r.route, "orchestrate"); assert.deepEqual(r.aspects.sort(), ["coverage", "facts"]);
+  const policy = { product: "auto", sum_insured_vnd: 850000000, deductible_vnd: 2000000 };
+  const facts = { amount_vnd: 5000000, incident_type: "collision" };
+  assert.equal(estimatePayout({ policy, facts, coverage: { decision: "covered" }, checks: [] }).payout_vnd, 3000000);
+  assert.equal(estimatePayout({ policy, facts: { ...facts, incident_type: "glass" }, coverage: { decision: "covered" }, checks: [] }).payout_vnd, 5000000);
+  assert.equal(estimatePayout({ policy, facts, coverage: { decision: "covered" }, checks: [{ code: "date_outside_policy", detail: "x" }] }).payout_vnd, 0);
+  assert.equal(estimatePayout({ policy, facts, coverage: { decision: "partially_covered" }, checks: [] }).payout_vnd, null);
+  assert.equal(estimatePayout({ policy, facts: undefined, coverage: { decision: "covered" }, checks: [] }).payout_vnd, null);
+});

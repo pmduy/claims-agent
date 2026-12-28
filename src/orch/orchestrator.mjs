@@ -7,7 +7,7 @@
 import path from "node:path";
 import { writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
-import { getClaim, loadPolicy, readJsonl } from "../lib/data.mjs";
+import { getClaim, loadPolicy, loadClaims } from "../lib/data.mjs";
 import { p } from "../lib/paths.mjs";
 import { checkExtraction } from "../lib/rules.mjs";
 import { createTracer } from "../agent/runtime/trace.mjs";
@@ -28,7 +28,7 @@ export const ORCH_DEFAULTS = {
   breaker: { failureThreshold: 3, cooldownMs: 15000 },
 };
 
-const KNOWN = new Set(readJsonl(p("data/claims/claims.jsonl")).map((c) => c.claim_id));
+const known = () => new Set(loadClaims().map((c) => c.claim_id));
 
 function derivedFlags(report, claim, policy) {
   const extraction = { status: report.status, incident_type: report.incident_type, treatment_setting: policy.product === "auto" ? "not_applicable" : report.treatment_setting, incident_date: report.incident_date, incident_location: "unknown", amount_stated: report.amount_vnd > 0, amount_claimed_vnd: report.amount_vnd, police_report: "unknown", injury_reported: report.injury_reported, red_flags: report.red_flags, evidence: [], notes: "" };
@@ -47,13 +47,13 @@ export async function answerRequest({ request, chat, db, cfg, runsDir, onEvent, 
   const rchat = (label, reserveTokens = 0) => resilientChat({ chat, budget, breakers: { get: breakerFor }, emit, label, sleep: opts.sleep, random: opts.random, reserveTokens });
   const workerReserve = Math.round(O.synthReserve * O.budget.maxTokens);
   const finish = (result) => {
-    const out = { run_id: runId, request, ...result, budget: budget.snapshot(), breakers: [...breakers.values()].map((b) => ({ name: b.name, state: b.state, transitions: b.transitions })) };
+    const out = { run_id: runId, request, ...result, verdicts: verdictsOf(result.subtasks ?? []), budget: budget.snapshot(), breakers: [...breakers.values()].map((b) => ({ name: b.name, state: b.state, transitions: b.transitions })) };
     writeFileSync(path.join(runDir, "result.json"), JSON.stringify(out, null, 2));
     emit("exit", { route: out.route, status: out.status, score: out.score ?? null, tokens: out.budget.tokens, cost_usd: out.budget.cost_usd, seconds: out.budget.seconds });
     return out;
   };
 
-  const route = routeRequest(request, { knownIds: KNOWN });
+  const route = routeRequest(request, { knownIds: known() });
   emit("route", { ...route, limits: O });
   if (route.route === "clarify") return finish({ route: "clarify", status: "needs_input", answer: `Cần mã hồ sơ hợp lệ (dạng CLM-000) để trả lời: ${route.why}.` });
 
@@ -172,8 +172,48 @@ export function policyChecks(claimIds, subs) {
         for (const v of r.violations) if (["date_outside_policy", "date_after_submission", "waiting_period", "amount_exceeds_limit"].includes(v.code)) checks.push({ code: v.code, detail: String(v.detail) });
       } catch {}
     }
+    const coverage = subs.find((s) => s.ok && s.worker === "coverage" && s.claim_id === cid)?.report;
+    const estimate = estimatePayout({ policy, facts, coverage, checks });
     return { id: `k${i + 1}`, worker: "policy_check", claim_id: cid, question: "Kiểm tra bằng code: hiệu lực hợp đồng, ngày nộp, thời gian chờ, giới hạn", ok: true, attempts: 0, tokens: 0,
-      report: { policy_id: policy.policy_id, period: `${policy.period.start} → ${policy.period.end}`, submitted_at: sub, incident_date_used: facts?.incident_date ?? "chưa có (không có worker facts)", sum_insured_vnd: policy.sum_insured_vnd, checks } };
+      report: { policy_id: policy.policy_id, period: `${policy.period.start} → ${policy.period.end}`, submitted_at: sub, incident_date_used: facts?.incident_date ?? "chưa có (không có worker facts)", sum_insured_vnd: policy.sum_insured_vnd, deductible_vnd: policy.deductible_vnd ?? 0, checks, ...(estimate ? { estimate } : {}) } };
+  });
+}
+
+const DECISION_VI = { covered: "Được bồi thường", partially_covered: "Được bồi thường một phần", not_covered: "Không được bồi thường", insufficient_evidence: "Chưa đủ căn cứ để kết luận" };
+
+/**
+ * Code-computed payout estimate (before the adjuster's assessment): claimed amount capped at the sum
+ * insured, minus the deductible (auto; a glass-only loss has none). Only when the inputs are known.
+ */
+export function estimatePayout({ policy, facts, coverage, checks }) {
+  if (!coverage) return null;
+  const claimed = facts?.amount_vnd > 0 ? facts.amount_vnd : null;
+  const blocking = checks.filter((c) => ["date_outside_policy", "submitted_after_policy_end", "submitted_before_policy_start", "waiting_period"].includes(c.code));
+  const base = { decision: coverage.decision, claimed_vnd: claimed };
+  if (coverage.decision === "not_covered") return { ...base, payout_vnd: 0, basis: "không thuộc phạm vi bảo hiểm" };
+  if (blocking.length) return { ...base, payout_vnd: 0, basis: `kiểm tra hợp đồng: ${blocking.map((c) => c.detail).join("; ")}` };
+  if (coverage.decision !== "covered") return { ...base, payout_vnd: null, basis: coverage.decision === "partially_covered" ? "chỉ được một phần — thẩm định viên xác định phần được chi" : "chưa đủ căn cứ" };
+  if (!facts) return { ...base, payout_vnd: null, basis: "chưa xét số tiền (hỏi \"được bao nhiêu\" để app tính)" };
+  if (!claimed) return { ...base, payout_vnd: null, basis: "lời khai chưa nêu số tiền" };
+  const capped = Math.min(claimed, policy.sum_insured_vnd);
+  const deductible = policy.product === "auto" && facts.incident_type !== "glass" ? policy.deductible_vnd ?? 0 : 0;
+  const payout = Math.max(0, capped - deductible);
+  const parts = [`${claimed.toLocaleString("vi-VN")} đ yêu cầu`];
+  if (capped < claimed) parts.push(`giới hạn ${policy.sum_insured_vnd.toLocaleString("vi-VN")} đ`);
+  if (deductible) parts.push(`trừ khấu trừ ${deductible.toLocaleString("vi-VN")} đ`);
+  if (policy.product === "health") parts.push("chưa tính giới hạn tiền giường/ngày");
+  return { ...base, payout_vnd: payout, deductible_vnd: deductible, basis: parts.join(", ") };
+}
+
+/** One plain answer per claim for the UI: decision + estimate + what still blocks it. */
+function verdictsOf(subtasks) {
+  return subtasks.filter((s) => s.worker === "policy_check").map((k) => {
+    const e = k.report.estimate;
+    const docs = subtasks.find((s) => s.ok && s.worker === "documents" && s.claim_id === k.claim_id)?.report;
+    const decision = e && k.report.checks.some((c) => ["date_outside_policy", "submitted_after_policy_end", "waiting_period"].includes(c.code)) ? "not_covered" : e?.decision;
+    const needDocs = docs?.missing?.length && ["covered", "partially_covered"].includes(decision);
+    return { claim_id: k.claim_id, decision: decision ?? null, decision_vi: DECISION_VI[decision] ? DECISION_VI[decision] + (needDocs ? " (sau khi bổ sung đủ giấy tờ)" : "") : null, claimed_vnd: e?.claimed_vnd ?? null, payout_vnd: e?.payout_vnd ?? null, basis: e?.basis ?? null,
+      issues: [...k.report.checks.map((c) => c.detail), ...(docs?.missing?.length ? [`thiếu giấy tờ: ${docs.missing.join(", ")}`] : [])] };
   });
 }
 
@@ -182,7 +222,7 @@ const slim = (s) => ({ id: s.id, worker: s.worker, claim_id: s.claim_id, questio
 function renderSingle(s) {
   const r = s.report;
   if (s.worker === "policy_check") return `${s.claim_id}: hợp đồng ${r.policy_id} hiệu lực ${r.period}, nộp ${r.submitted_at}; ${r.checks.length ? r.checks.map((c) => c.detail).join("; ") : "không có vấn đề về hiệu lực/thời hạn"}.`;
-  if (s.worker === "coverage") return `${s.claim_id}: ${r.decision}. ${r.findings.map((f) => `${f.clause_id} (${f.relevance}): «${f.quote}»`).join(" ")}`;
+  if (s.worker === "coverage") return `${s.claim_id}: ${DECISION_VI[r.decision] ?? r.decision}. Căn cứ: ${r.findings.map((f) => `${f.clause_id} (${f.relevance}): «${f.quote}»`).join(" ")}`;
   if (s.worker === "facts") return `${s.claim_id}: ${r.incident_type}, ngày ${r.incident_date}, ${r.amount_vnd ? r.amount_vnd.toLocaleString("vi-VN") + " đồng" : "chưa nêu số tiền"}. Cờ đỏ: ${[...r.red_flags.map((f) => `${f.code} («${f.quote}»)`), ...(s.derived_flags ?? []).map((c) => `${c} (code tính)`)].join(", ") || "không có"}.`;
   return `${s.claim_id}: cần ${r.required.join(", ")}; ${r.missing.length ? `còn thiếu ${r.missing.join(", ")}` : "đã đủ giấy tờ"}.`;
 }

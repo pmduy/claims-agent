@@ -6,6 +6,8 @@ const ASPECTS = {
   facts: /cờ đỏ|dấu hiệu|báo muộn|gian lận|bất thường|số tiền (khai|yêu cầu)|ngày (xảy ra|sự việc)|injection|chèn/i,
   documents: /giấy tờ|chứng từ|thiếu (gì|giấy|hồ sơ)|cần nộp|bổ sung/i,
 };
+// "được bao nhiêu / nhận lại được" needs both the coverage decision and the claimed amount
+const PAYOUT = /bao nhiêu|nhận (lại )?được|được (chi|trả|nhận)|số tiền (bồi thường|chi trả|được)|mức (bồi thường|chi trả)|chi trả bao/i;
 const LOOKUP = /trạng thái|đang ở (bước|đâu)|status|thuộc hợp đồng nào|hợp đồng số|đính kèm (gì|những gì)|đã nộp (gì|những gì)/i;
 const OPEN = /so sánh|tóm tắt|ghi chú|bản ghi|memo|nên (xử lý|làm|chuyển)|đề xuất|đánh giá chung|tổng quan|khác nhau|giống nhau|ưu tiên/i;
 
@@ -15,6 +17,7 @@ export function routeRequest(text, { knownIds } = {}) {
   const unknown = knownIds ? ids.filter((i) => !knownIds.has(i)) : [];
   const claim_ids = ids.filter((i) => !unknown.includes(i));
   const aspects = Object.entries(ASPECTS).filter(([, re]) => re.test(text)).map(([k]) => k);
+  if (PAYOUT.test(text)) for (const a of ["coverage", "facts"]) if (!aspects.includes(a)) aspects.push(a);
   if (!claim_ids.length) return { route: "clarify", claim_ids, aspects, unknown, why: unknown.length ? `không tìm thấy hồ sơ ${unknown.join(", ")}` : "câu hỏi chưa nêu mã hồ sơ" };
   if (claim_ids.length === 1 && LOOKUP.test(text) && !aspects.length && !OPEN.test(text)) return { route: "lookup", claim_ids, aspects, unknown, why: "tra cứu một hồ sơ: trả lời thẳng từ get_claim, không cần model" };
   if (claim_ids.length === 1 && aspects.length === 1 && !OPEN.test(text)) return { route: "single", claim_ids, aspects, unknown, why: `một hồ sơ, một khía cạnh (${aspects[0]}): một worker là đủ` };

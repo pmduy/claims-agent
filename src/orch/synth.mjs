@@ -37,6 +37,7 @@ export async function synthesize({ chat, model, request, subtasks, critique, pre
   const system = `Bạn viết bản ghi chú ngắn bằng tiếng Việt cho thẩm định viên bảo hiểm, CHỈ từ kết quả của các worker được đưa cho bạn.
 Luật:
 - Phần việc kN (worker policy_check) là kiểm tra bằng code trên dữ liệu hợp đồng: đáng tin. Nếu checks có mục (ví dụ submitted_after_policy_end, date_outside_policy, waiting_period) thì PHẢI nêu, và nêu khi nó trái với kết luận của worker coverage.
+- summary: câu ĐẦU TIÊN trả lời thẳng đúng điều câu hỏi hỏi, bằng lời thường (ví dụ "Có, CLM-107 được bồi thường, ước tính nhận 3.000.000 đồng" hoặc "Không, vì …"). Nếu câu hỏi hỏi số tiền, dùng estimate.payout_vnd của phần việc kN (đã tính bằng code, là số ƯỚC TÍNH trước thẩm định) và nêu cách tính (estimate.basis); nếu payout_vnd là null thì nói rõ chưa tính được và vì sao. Không tự tính số tiền.
 - Mỗi ý (points) phải dẫn id phần việc làm căn cứ (sources) và chỉ nêu điều có trong kết quả của phần việc đó. Không thêm số tiền, ngày, mã điều khoản hay suy đoán nào không có trong kết quả.
 - Phần việc thất bại: liệt kê trong gaps, nói rõ phần nào chưa kiểm được; không đoán thay.
 - Không hứa chi trả, không kết luận gian lận; chỉ nêu dấu hiệu và bước tiếp theo.
