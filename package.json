@@ -27,7 +27,8 @@
     "eval:manual:score": "node evals/manual/score-sheets.mjs",
     "eval:t02": "node evals/t02-mcp/demo.mjs",
     "mcp:http": "node src/mcp/http.mjs",
-    "demo:t02": "node evals/t02-mcp/web-client.mjs"
+    "demo:t02": "node evals/t02-mcp/web-client.mjs",
+    "eval:deepseek": "node --env-file=.env evals/offline/run.mjs --provider deepseek"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

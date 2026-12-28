@@ -1,4 +1,4 @@
-// Provider selection. LLM_PROVIDER=offline (default) | claude.
+// Provider selection. LLM_PROVIDER=offline (default) | claude | deepseek.
 // Every provider exposes extract() and coverage() returning { ok, data, reason?, usage? }.
 import { extractOffline, coverageOffline } from "./offline.mjs";
 
@@ -20,5 +20,6 @@ export const offline = {
 export async function getProvider(name = process.env.LLM_PROVIDER ?? "offline") {
   if (name === "offline") return offline;
   if (name === "claude") return (await import("./claude.mjs")).claude; // SDK loaded only when used
-  throw new Error(`Unknown LLM_PROVIDER "${name}" (offline, claude)`);
+  if (name === "deepseek") return (await import("./deepseek.mjs")).deepseek;
+  throw new Error(`Unknown LLM_PROVIDER "${name}" (offline, claude, deepseek)`);
 }

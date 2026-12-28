@@ -40,8 +40,9 @@ See `docs/NO-API.md`. Offline provider: `npm run eval:offline` (labelled route 1
 | T02 configure an MCP server; host / client / server, transports, primitives | `evals/t02-mcp/` (README + `CLIENT-LOG.md`: client over **stdio and Streamable HTTP**, tools + resources + prompts, full JSON-RPC trace, `npm run eval:t02`); `.mcp.json`, `src/mcp/stdio.mjs`, `src/mcp/http.mjs`, `docs/MCP.md` | ✅ · 📝 screenshot of `/mcp` in Claude Code |
 | T03 permissions decided by server and host; denied call log | `evals/t03-denied/` (README + `RUN-LOG.md`: 9 unauthorised calls denied on stdio and HTTP, 2 controls allowed, token-leak scan clean, `npm run eval:t03`); `.claude/settings.json` allow/ask/deny; `docs/THREAT-MODEL.md` | ✅ |
 | Tool-selection accuracy on a labelled set | `evals/t04-tool-selection/cases.jsonl` (30 cases incl. 7 "no tool"); `npm run eval:t04 -- --trials 3` | 🔑 |
-| AG03 tool_result per id, parallel results together, is_error actionable | `src/agent/tool-loop.mjs`; `test/tool-loop.test.mjs` checks 4 parallel results in one message, ids in order, is_error on failures | ✅ |
-| AG04/PE11 one tool per intent, pagination/truncation, idempotency key on every write, only needed tools | `search_claims` cursor, 1,500-char truncation, `idempotency_key` on both writes (replay vs conflict tested), per-role tool lists | ✅ |
-| PE11 tool_choice auto + strict tools | `tool_choice: { type: "auto" }`, `strict: true` from `toClaudeTools()`; test asserts both | ✅ code · 🔑 live run |
+| T04 tool-selection accuracy on a labelled set | `evals/t04-tool-selection/README.md`: 30 cases × 3, DeepSeek flash — designed 88.9%, naive 87.8%; misses analysed | ✅ |
+| AG03 tool_result per id, parallel results together, is_error actionable | `evals/ag03-tool-loop/` (README + live `RUN-LOG.md`: DeepSeek drives claims-db on 3 claims, parallel calls, schema error self-corrected, denied writes; invariants checked); `src/agent/tool-loop.mjs`, `src/agent/tool-loop-openai.mjs`; tests | ✅ |
+| AG04/PE11 one tool per intent, pagination/truncation, idempotency key on every write, only needed tools | `evals/ag04-tool-shaping/README.md` (each rule → code → test) | ✅ |
+| PE11 tool_choice auto + strict tools | `evals/pe11-tool-choice/README.md`; `tool_choice` auto + `strict: true` asserted in tests; DeepSeek loop auto-only | ✅ code · 🔑 no live Claude run |
 
 Module rule (Skill): trigger precision/recall ≥ team threshold on ≥ 20 labelled prompts, beats baseline, scripts and permissions reviewed by a teammate → open a PR and ask a teammate to review.

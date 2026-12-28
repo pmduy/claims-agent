@@ -34,6 +34,11 @@ export function toClaudeTools(mcpTools) {
   }));
 }
 
+/** Same tools in the OpenAI-compatible format (DeepSeek and others): function tools, strict-shaped schema. */
+export function toOpenAITools(mcpTools) {
+  return mcpTools.map((t) => ({ type: "function", function: { name: t.name, description: t.description, parameters: strictify(t.inputSchema) } }));
+}
+
 /** stdio (separate process, as a real host does), http (Streamable HTTP; role comes from the token),
  *  or in-memory (tests, evals). `trace(direction, message)` sees every JSON-RPC message. */
 export async function connectClaimsDb({ transport = "stdio", role = "triage_agent", scope = "all", url, token, headers = {}, trace } = {}) {
@@ -69,7 +74,7 @@ export async function connectClaimsDb({ transport = "stdio", role = "triage_agen
   } while (cursor);
   const readOnly = new Set(tools.filter((t) => t.annotations?.readOnlyHint === true).map((t) => t.name));
   return {
-    client, mcpTools: tools, claudeTools: toClaudeTools(tools), readOnly,
+    client, mcpTools: tools, claudeTools: toClaudeTools(tools), openaiTools: toOpenAITools(tools), readOnly,
     async call(name, input) {
       const r = await client.callTool({ name, arguments: input });
       return { isError: !!r.isError, text: r.content.filter((c) => c.type === "text").map((c) => c.text).join("\n") };

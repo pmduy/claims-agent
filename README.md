@@ -23,6 +23,7 @@ ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.co
 | `npm run triage -- CLM-007` | full pipeline for one claim (offline provider) | no |
 | `npm run triage -- CLM-007 --provider claude` | same with Claude; falls back to offline, never fast-tracks when degraded | yes |
 | `npm run eval:offline` | offline provider on 24 labelled + 8 fresh claims | no |
+| `npm run eval:deepseek` | same sets through DeepSeek (key in `.env`, see [docs/PROVIDERS.md](docs/PROVIDERS.md)) | DeepSeek key |
 | `npm run eval:manual` / `eval:manual:score` | fill-in sheets for S04/T04 run by hand in Claude Code | no |
 | `npm run eval:p02` / `eval:p09` | few-shot vs zero-shot; effort sweep | yes |
 | `npm run eval:p03` (`-- --live`) | injection matrix: code controls (and model) | offline / yes |
@@ -43,7 +44,7 @@ In Claude Code, ask e.g. "Xử lý giúp tôi hồ sơ CLM-002" and the `claims-
 data/            policies (4) and claims (24), synthetic
 prompts/         versioned templates + few-shot examples
 src/lib/         render, schema, rules (code controls), clauses, llm, triage pipeline
-src/lib/providers/  offline (rules, default) and claude adapters
+src/lib/providers/  offline (rules, default), claude and deepseek adapters
 src/mcp/         claims-db MCP server (tools, resources, prompt), state + audit
 src/agent/       MCP bridge (strict tools) and manual tool loop
 .claude/skills/claims-triage/   SKILL.md, references, scripts, CHANGELOG

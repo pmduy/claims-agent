@@ -18,4 +18,5 @@
 | 2026-12-27 | Default provider is offline rules; Claude is opt-in (`LLM_PROVIDER=claude`) | The team runs without a third-party API key; the provider layer keeps one pipeline for both. |
 | 2026-12-27 | A failed model call re-runs the claim offline and caps the route at adjuster_review | Degrading must never make the system more permissive than with the model. |
 | 2026-12-27 | Offline rules measured on a fresh set written after the rules were frozen; not tuned on it | The labelled set is an upper bound (rules written with it in view). Fresh-set result: route 50%, 0 unsafe fast-tracks. |
-
+| 2026-12-28 | Add DeepSeek as a third provider (JSON mode + zod + one repair round) | User chose DeepSeek; it does not enforce the schema, so validation and repair live in code. Same fallback to offline. |
+| 2026-12-28 | DeepSeek model per task: flash for extraction (escalate to v4-pro on failure or non-ok status), v4-pro for coverage | Extraction runs on every claim and is mostly copying; coverage reasoning is where errors are costly. Escalation buys a second read only where flash was unsure. |
