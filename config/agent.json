@@ -1,0 +1,45 @@
+{
+  "_doc": "Runtime config for the claims triage agent (A04). Every limit is enforced in code by src/agent/runtime/agent.mjs. Fields starting with _why explain the choice.",
+  "runtime": "custom loop: src/agent/runtime/agent.mjs over the DeepSeek OpenAI-compatible API, claims-db MCP server over stdio",
+  "_why_runtime": "A ready-made harness (Claude Agent SDK, Claude Code) brings file/shell tools this task must not have and needs a Claude credential we do not have. The task needs 4 MCP tools, host-side plan/gate/hooks and per-step checkpoints, which a ~400-line loop gives with full control.",
+  "model": { "main": "deepseek-flash", "subagent": "deepseek-flash" },
+  "_why_model": "flash answers tool turns in 1-3 s; v4-pro reasons ~4k tokens per call (45-80 s) and is kept for the fixed workflow's coverage step.",
+  "limits": {
+    "maxTurns": 14,
+    "maxTokens": 150000,
+    "maxCostUsd": 0.05,
+    "maxSeconds": 240,
+    "maxTokensPerCall": 3000,
+    "noProgressTurns": 3,
+    "reflectionCap": 3
+  },
+  "context": {
+    "windowTokens": 32000,
+    "compactAt": 0.75,
+    "keepRecentTurns": 2,
+    "clearMinChars": 300
+  },
+  "_why_context": "windowTokens is a budget we set (the model allows more): a triage run needs ~10k tokens, so 32k leaves room and keeps cost flat. Compaction at 75%.",
+  "price_usd_per_mtok": { "input": 0.27, "cache_hit": 0.07, "output": 1.10 },
+  "_why_price": "Assumed rates for budgeting only; update from DeepSeek's price page. Cost budget = tokens x these rates.",
+  "tenant": "team-claims-hn",
+  "modes": {
+    "plan": {
+      "mcp_tools": ["get_claim", "check_documents"],
+      "writes": false,
+      "_why": "Read-only. Produces a proposal (submit_triage) a person can review before execute mode is allowed."
+    },
+    "execute": {
+      "mcp_tools": ["get_claim", "check_documents", "update_claim_status", "request_documents"],
+      "writes": true,
+      "_why": "Adds the two write tools. Every write passes the PreToolUse hooks; the host sets the idempotency key."
+    }
+  },
+  "host_tools": ["update_plan", "complete_step", "research_policy", "memory_view", "memory_upsert", "submit_triage", "escalate_to_human"],
+  "_why_tools": "Not given: search_claims (one claim per run), search_policy_clauses (only the subagent has it, keeps clause text out of the main context), approve_payout (people only).",
+  "approval": {
+    "update_claim_status": "auto_with_hooks",
+    "request_documents": "human",
+    "approve_payout": "never"
+  }
+}

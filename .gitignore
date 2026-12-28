@@ -4,3 +4,5 @@ out/
 .env
 evals/**/results/*.json
 state/
+runs/
+memory/

@@ -6,7 +6,25 @@
       "mcp__claims-db__search_policy_clauses",
       "mcp__claims-db__check_documents"
     ],
-    "ask": ["mcp__claims-db__update_claim_status", "mcp__claims-db__request_documents"],
-    "deny": ["mcp__claims-db__approve_payout"]
+    "ask": [
+      "mcp__claims-db__update_claim_status",
+      "mcp__claims-db__request_documents"
+    ],
+    "deny": [
+      "mcp__claims-db__approve_payout"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Read|Write|Edit|mcp__claims-db__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.mjs\""
+          }
+        ]
+      }
+    ]
   }
 }

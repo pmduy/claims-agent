@@ -41,7 +41,7 @@ export function toOpenAITools(mcpTools) {
 
 /** stdio (separate process, as a real host does), http (Streamable HTTP; role comes from the token),
  *  or in-memory (tests, evals). `trace(direction, message)` sees every JSON-RPC message. */
-export async function connectClaimsDb({ transport = "stdio", role = "triage_agent", scope = "all", url, token, headers = {}, trace } = {}) {
+export async function connectClaimsDb({ transport = "stdio", role = "triage_agent", scope = "all", url, token, headers = {}, trace, env = {} } = {}) {
   const client = new Client({ name: "claims-agent-host", version: "0.1.0" });
   const traced = (t) => {
     if (!trace) return t;
@@ -61,7 +61,7 @@ export async function connectClaimsDb({ transport = "stdio", role = "triage_agen
     await client.connect(traced(new StdioClientTransport({
       command: process.execPath,
       args: [p("src/mcp/stdio.mjs")],
-      env: { ...process.env, CLAIMS_MCP_ROLE: role, CLAIMS_MCP_SCOPE: scope },
+      env: { ...process.env, ...env, CLAIMS_MCP_ROLE: role, CLAIMS_MCP_SCOPE: scope },
       stderr: "ignore",
     })));
   }

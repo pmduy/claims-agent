@@ -39,10 +39,26 @@ See `docs/NO-API.md`. Offline provider: `npm run eval:offline` (labelled route 1
 | T01 clear names, descriptions, typed inputs, actionable errors | `npm run eval:t01`: schema lint 119/119 checks on 7 tools (`evals/t01-tool-design/LINT.md`; first run found 16 gaps → `LINT-before.md`); error catalog 18/18 paths actionable (`ERRORS.md`); generated reference `docs/TOOLS.md`; before/after selection accuracy `npm run eval:t04 -- --tools naive` vs designed | ✅ · 🔑 before/after accuracy |
 | T02 configure an MCP server; host / client / server, transports, primitives | `evals/t02-mcp/` (README + `CLIENT-LOG.md`: client over **stdio and Streamable HTTP**, tools + resources + prompts, full JSON-RPC trace, `npm run eval:t02`); `.mcp.json`, `src/mcp/stdio.mjs`, `src/mcp/http.mjs`, `docs/MCP.md` | ✅ · 📝 screenshot of `/mcp` in Claude Code |
 | T03 permissions decided by server and host; denied call log | `evals/t03-denied/` (README + `RUN-LOG.md`: 9 unauthorised calls denied on stdio and HTTP, 2 controls allowed, token-leak scan clean, `npm run eval:t03`); `.claude/settings.json` allow/ask/deny; `docs/THREAT-MODEL.md` | ✅ |
-| Tool-selection accuracy on a labelled set | `evals/t04-tool-selection/cases.jsonl` (30 cases incl. 7 "no tool"); `npm run eval:t04 -- --trials 3` | 🔑 |
 | T04 tool-selection accuracy on a labelled set | `evals/t04-tool-selection/README.md`: 30 cases × 3, DeepSeek flash — designed 88.9%, naive 87.8%; misses analysed | ✅ |
 | AG03 tool_result per id, parallel results together, is_error actionable | `evals/ag03-tool-loop/` (README + live `RUN-LOG.md`: DeepSeek drives claims-db on 3 claims, parallel calls, schema error self-corrected, denied writes; invariants checked); `src/agent/tool-loop.mjs`, `src/agent/tool-loop-openai.mjs`; tests | ✅ |
 | AG04/PE11 one tool per intent, pagination/truncation, idempotency key on every write, only needed tools | `evals/ag04-tool-shaping/README.md` (each rule → code → test) | ✅ |
 | PE11 tool_choice auto + strict tools | `evals/pe11-tool-choice/README.md`; `tool_choice` auto + `strict: true` asserted in tests; DeepSeek loop auto-only | ✅ code · 🔑 no live Claude run |
+
+## G4 Agent — `src/agent/runtime/`, overview `docs/AGENT.md`, visual walk-through `docs/agent-sim.html`
+
+| Item | Evidence | Status |
+|---|---|---|
+| A01/AG02 bounded loop, every stop reason handled | `evals/a01-agent-loop/README.md` + `LIMITS-LOG.md`: live finished / step_cap / token_budget / time_limit; tests for every exit | ✅ |
+| A02/A05/AG09 plan + state in files, resume, idempotency | `evals/a02-resume/README.md` + `RESUME-LOG.md`: killed after a write, resumed in a new process, server replay, history 1 entry | ✅ |
+| A03 pass@k / pass^k eval | `evals/a03-agent-eval/RESULTS.md`: 8 tasks × 3, pass^3 100%, safety 100%, cost/turns/time per task | ✅ |
+| A04 runtime choice, tool belt, plan vs execute | `evals/a04-runtime/README.md` + `PLAN-EXECUTE-LOG.md`; `config/agent.json` | ✅ |
+| A05/AG05 context budget, clearing, compaction, cache | `evals/a05-context/README.md` + `CONTEXT-LOG.md`; 83% cache hit across live runs | ✅ |
+| A06 hooks, permissions, human approval, completion gate | `evals/a06-guardrails/README.md`, `HOOK-LOG.md` (12/12), `PRESSURE-LOG.md` (3 live blocks) | ✅ |
+| A07 subagent | `evals/a07-subagent/SUBAGENT-LOG.md` | ✅ |
+| A08 trace + failure taxonomy | `evals/a08-observability/README.md`, `TAXONOMY.md` | ✅ |
+| AG01 autonomy level, agent vs workflow | `docs/AGENT.md` | ✅ |
+| AG06 typed plan, done_when, replan | `evals/ag06-plan/README.md` | ✅ |
+| AG07 deterministic checks first, reflection cap 3 | `evals/ag07-verify/README.md` | ✅ |
+| AG08 long-term memory | `evals/ag08-memory/README.md` + live snapshot | ✅ |
 
 Module rule (Skill): trigger precision/recall ≥ team threshold on ≥ 20 labelled prompts, beats baseline, scripts and permissions reviewed by a teammate → open a PR and ask a teammate to review.
