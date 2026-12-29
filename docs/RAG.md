@@ -10,6 +10,30 @@ npm run eval:r02                                    # eval offline 48 câu
 npm run app   # → http://127.0.0.1:4646/kb  (trang "Tra cứu sổ tay")
 ```
 
+## 0. Khái niệm và định nghĩa (bằng lời của tôi)
+
+- **RAG là một quy trình, không phải kho tài liệu.** Có ba bước:
+  1. **Truy xuất (retrieve):** tìm vài đoạn liên quan nhất trong nguồn tri thức (sổ tay, điều khoản).
+  2. **Bổ sung (augment):** đặt các đoạn đó, kèm id, tiêu đề và ngày hiệu lực, vào prompt.
+  3. **Sinh (generate):** model trả lời *chỉ* dựa trên các đoạn đó và trích nguồn.
+
+  Index (`data/kb/index.json`) chỉ là chỗ để tìm. Nó tự nó không phải là RAG.
+- **R01, sinh câu trả lời bám nguồn (grounded generation):** mọi khẳng định trong câu trả lời phải truy về được một đoạn đã truy xuất. Không có đoạn nào đủ thì nói "không tìm thấy".
+- **R02, đánh giá RAG:** đo riêng hai nửa.
+  - Phần truy xuất: recall@k (đoạn đúng có nằm trong top-k không), precision@k, MRR (đoạn đúng đứng thứ mấy).
+  - Phần sinh:
+    - Độ bám nguồn: câu trả lời chỉ nói điều có trong đoạn được trích.
+    - Trích đúng: trích đúng đoạn gold.
+    - Từ chối đúng: câu không có đáp án phải nhận câu "Không tìm thấy…".
+  - Một hệ thống có recall cao vẫn có thể bịa, và ngược lại, nên phải đo cả hai.
+
+### Case study
+
+| | R01: thẩm định viên hỏi "Phải phản hồi khách hàng lần đầu trong bao lâu?" | R02: chấm 48 câu |
+|---|---|---|
+| Vai trò của truy xuất | Lấy cả đoạn cũ (HD-01: 24 giờ) và đoạn mới (HD-02: 8 giờ, hiệu lực từ 15/11/2026). Metadata `superseded_by` cho biết đoạn nào thay đoạn nào | Chấm recall@3 và MRR theo id đoạn gold. Hybrid không thắng BM25 trên kho nhỏ này |
+| Vai trò của trích dẫn | Câu trả lời ghi `[HD-02:noi-dung-thay-doi]` và nói rõ là quy định cập nhật. Code kiểm trích dẫn nguyên văn, id và con số | Đo độ bám nguồn (1.0) và trích đúng (0.91 offline, 1.0 với DeepSeek). Câu "thú cưng" cho thấy bộ sinh offline bịa khi từ khoá trùng |
+
 ## 1. Vì sao cần RAG trong dự án bồi thường
 
 Thẩm định viên cần trả lời nhanh những câu như "ngưỡng duyệt của tôi là bao nhiêu", "thủy kích có được đền không", "phải phản hồi khách trong bao lâu". Câu trả lời nằm rải rác trong 12 tài liệu sổ tay và 2 bộ quy tắc hợp đồng, và có thể thay đổi theo ngày hiệu lực. RAG cho phép trả lời **có trích nguồn**, và nói "không tìm thấy" khi tài liệu không có.
