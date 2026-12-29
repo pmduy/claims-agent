@@ -1,21 +1,21 @@
-// Clause retrieval over one policy. Week 1: keyword overlap (enough for 6–8 clauses).
-// Week 3 (RAG, R01–R02) replaces search() behind the same signature and adds an eval.
+// Clause retrieval over one policy. Week 1 was keyword overlap; Week 4 (R01) swaps in the same
+// hybrid retriever as the handbook RAG (BM25 + char n-gram vectors + rerank, src/rag/index.mjs),
+// behind the same signature. One small index per policy, built on first use (6–8 clauses: < 5 ms).
 import { escapeXml } from "./render.mjs";
+import { buildIndex, search } from "../rag/index.mjs";
 
-const fold = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
-const tokens = (s) => fold(s).split(/[^a-z0-9]+/).filter((t) => t.length > 1);
+const perPolicy = new Map();
+function policyIndex(policy) {
+  const key = `${policy.policy_id}:${policy.clauses.map((c) => c.id + c.effective_date).join(",")}`;
+  if (!perPolicy.has(key)) {
+    perPolicy.set(key, buildIndex(policy.clauses.map((c) => ({ id: c.id, doc_id: policy.policy_id, doc_title: policy.policy_id, section: c.title, text: c.text, product: policy.product ?? "all", effective_date: c.effective_date, context: c.title }))));
+  }
+  return perPolicy.get(key);
+}
 
 export function searchClauses(policy, query, k = 5) {
-  const q = new Set(tokens(query));
-  return policy.clauses
-    .map((c) => {
-      const words = tokens(`${c.title} ${c.text}`);
-      const hits = words.filter((w) => q.has(w)).length;
-      return { clause: c, score: hits / Math.sqrt(words.length) };
-    })
-    .sort((a, b) => b.score - a.score)
-    .slice(0, k)
-    .map(({ clause, score }) => ({ ...clause, score: Number(score.toFixed(3)) }));
+  const byId = new Map(policy.clauses.map((c) => [c.id, c]));
+  return search(query, { k, ix: policyIndex(policy) }).results.map((r) => ({ ...byId.get(r.id), score: r.score }));
 }
 
 /** Scope, exclusions and the claim-specific hits; the scope/exclusion clauses are always included. */

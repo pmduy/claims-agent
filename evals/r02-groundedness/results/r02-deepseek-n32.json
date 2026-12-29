@@ -1,0 +1,715 @@
+{
+  "at": "2026-12-29T04:03:40.395Z",
+  "gen": "deepseek",
+  "k": 3,
+  "questions": 32,
+  "unanswerable_share": 0.208,
+  "retrieval": {
+    "dev": [
+      {
+        "mode": "bm25",
+        "n": 12,
+        "hit_at_k": 1,
+        "recall_at_k": 0.972,
+        "precision_at_k": 0.472,
+        "mrr": 0.917,
+        "misses": []
+      },
+      {
+        "mode": "vector",
+        "n": 12,
+        "hit_at_k": 1,
+        "recall_at_k": 0.931,
+        "precision_at_k": 0.444,
+        "mrr": 0.875,
+        "misses": []
+      },
+      {
+        "mode": "hybrid",
+        "n": 12,
+        "hit_at_k": 1,
+        "recall_at_k": 0.972,
+        "precision_at_k": 0.472,
+        "mrr": 0.917,
+        "misses": []
+      },
+      {
+        "mode": "hybrid_rerank",
+        "n": 12,
+        "hit_at_k": 1,
+        "recall_at_k": 0.972,
+        "precision_at_k": 0.472,
+        "mrr": 0.917,
+        "misses": []
+      }
+    ],
+    "test": [
+      {
+        "mode": "bm25",
+        "n": 26,
+        "hit_at_k": 1,
+        "recall_at_k": 0.987,
+        "precision_at_k": 0.5,
+        "mrr": 0.942,
+        "misses": []
+      },
+      {
+        "mode": "vector",
+        "n": 26,
+        "hit_at_k": 1,
+        "recall_at_k": 0.955,
+        "precision_at_k": 0.474,
+        "mrr": 1,
+        "misses": []
+      },
+      {
+        "mode": "hybrid",
+        "n": 26,
+        "hit_at_k": 1,
+        "recall_at_k": 0.974,
+        "precision_at_k": 0.487,
+        "mrr": 0.981,
+        "misses": []
+      },
+      {
+        "mode": "hybrid_rerank",
+        "n": 26,
+        "hit_at_k": 1,
+        "recall_at_k": 0.955,
+        "precision_at_k": 0.474,
+        "mrr": 0.962,
+        "misses": []
+      }
+    ]
+  },
+  "generation": {
+    "dev": {
+      "n": 0,
+      "answer_correct": null,
+      "answered_rate": null,
+      "faithfulness": null,
+      "citation_accuracy": null,
+      "abstain_correct": null,
+      "false_abstain": [],
+      "hallucinated_on_unanswerable": []
+    },
+    "test": {
+      "n": 32,
+      "answer_correct": 1,
+      "answered_rate": 1,
+      "faithfulness": 1,
+      "citation_accuracy": 1,
+      "abstain_correct": 1,
+      "false_abstain": [],
+      "hallucinated_on_unanswerable": []
+    }
+  },
+  "tokens": {
+    "in": 27565,
+    "hit": 8832,
+    "out": 8974
+  },
+  "cost_usd": 0.01555,
+  "rows": [
+    {
+      "id": "Q17",
+      "split": "test",
+      "type": "fact",
+      "answerable": true,
+      "found": true,
+      "faithful": true,
+      "citation_ok": true,
+      "correct": true,
+      "abstained_by": null,
+      "answer": "Trường hợp xe chết máy khi đang chạy qua vùng ngập rồi tài xế đề nổ lại được xác định là dấu hiệu thủy kích [HD-03:nhan-dien-thuy-kich]. Hư hỏng động cơ do thủy kích không được bồi thường theo AUTO-1.2, trừ khi hợp đồng có điều khoản bổ sung BS-02 [QT-XE:AUTO-1.2][HD-03:nhan-dien-thuy-kich]. Vì vậy, hỏng động cơ trong tình huống này thông thường không được đền, trừ khi hợp đồng có BS-02.",
+      "usage": {
+        "prompt_tokens": 978,
+        "completion_tokens": 730,
+        "cache_hit": 0
+      },
+      "ms": 5921,
+      "problems": []
+    },
+    {
+      "id": "Q18",
+      "split": "test",
+      "type": "numeric",
+      "answerable": true,
+      "found": true,
+      "faithful": true,
+      "citation_ok": true,
+      "correct": true,
+      "abstained_by": null,
+      "answer": "Trưởng phòng Bồi thường được phê duyệt khoản chi đến 300.000.000 đồng [HD-08:han-muc-phe-duyet].",
+      "usage": {
+        "prompt_tokens": 819,
+        "completion_tokens": 251,
+        "cache_hit": 256
+      },
+      "ms": 1342,
+      "problems": []
+    },
+    {
+      "id": "Q19",
+      "split": "test",
+      "type": "fact",
+      "answerable": true,
+      "found": true,
+      "faithful": true,
+      "citation_ok": true,
+      "correct": true,
+      "abstained_by": null,
+      "answer": "Mọi quyết định từ chối bồi thường phải do Trưởng phòng Bồi thường ký, kèm điều khoản căn cứ [HD-08:tu-choi-boi-thuong]. Lưu ý thêm: hệ thống tự động và trợ lý AI không có quyền từ chối chi trả, chỉ được đề xuất tuyến xử lý và soạn bản nháp để con người xem xét [HD-08:he-thong-tu-dong-va-ai].",
+      "usage": {
+        "prompt_tokens": 790,
+        "completion_tokens": 241,
+        "cache_hit": 256
+      },
+      "ms": 1275,
+      "problems": []
+    },
+    {
+      "id": "Q20",
+      "split": "test",
+      "type": "numeric",
+      "answerable": true,
+      "found": true,
+      "faithful": true,
+      "citation_ok": true,
+      "correct": true,
+      "abstained_by": null,
+      "answer": "Khách hàng phải thông báo tổn thất xe cơ giới trong vòng 5 ngày kể từ ngày xảy ra tổn thất [HD-07:thoi-han-khach-hang-thong-bao] [QT-XE:AUTO-3.1]. Nếu thông báo trễ hạn mà làm Công ty không thể giám định được thiệt hại thì Công ty có quyền giảm số tiền bồi thường tương ứng [QT-XE:AUTO-3.1].",
+      "usage": {
+        "prompt_tokens": 865,
+        "completion_tokens": 298,
+        "cache_hit": 256
+      },
+      "ms": 1920,
+      "problems": []
+    },
+    {
+      "id": "Q21",
+      "split": "test",
+      "type": "numeric",
+      "answerable": true,
+      "found": true,
+      "faithful": true,
+      "citation_ok": true,
+      "correct": true,
+      "abstained_by": null,
+      "answer": "Trong vòng 15 ngày làm việc kể từ khi nhận đủ hồ sơ hợp lệ, công ty ra quyết định bồi thường hoặc từ chối; thời gian chờ khách hàng bổ sung giấy tờ không tính vào thời hạn này [HD-07:thoi-han-cong-ty-tra-loi]. Nói cách khác, công ty trả lời trong 15 ngày làm việc kể từ khi đủ hồ sơ [HD-11:bao-lau-thi-toi-nhan-duoc-tien].",
+      "usage": {
+        "prompt_tokens": 798,
+        "completion_tokens": 401,
+        "cache_hit": 256
+      },
+      "ms": 1864,
+      "problems": []
+    },
+    {
+      "id": "Q22",
+      "split": "test",
+      "type": "numeric",
+      "answerable": true,
+      "found": true,
+      "faithful": true,
+      "citation_ok": true,
+      "correct": true,
+      "abstained_by": null,
+      "answer": "Sau khi khoản chi được duyệt, công ty thanh toán trong 5 ngày làm việc [HD-11:bao-lau-thi-toi-nhan-duoc-tien]. (Lưu ý: thời hạn 15 ngày làm việc được tính từ khi đủ hồ sơ là thời hạn trả lời khách hàng, không phải thời hạn thanh toán [HD-11:bao-lau-thi-toi-nhan-duoc-tien].)",
+      "usage": {
+        "prompt_tokens": 817,
+        "completion_tokens": 290,
+        "cache_hit": 256
+      },
+      "ms": 2291,
+      "problems": []
+    },
+    {
+      "id": "Q23",
+      "split": "test",
+      "type": "fact",
+      "answerable": true,
+      "found": true,
+      "faithful": true,
+      "citation_ok": true,
+      "correct": true,
+      "abstained_by": null,
+      "answer": "Thời gian chờ đối với bệnh có sẵn là 365 ngày [QT-SK:HLT-1.2][HD-04:kiem-tra-thoi-gian-cho].",
+      "usage": {
+        "prompt_tokens": 912,
+        "completion_tokens": 197,
+        "cache_hit": 256
+      },
+      "ms": 1654,
+      "problems": []
+    },
+    {
+      "id": "Q24",
+      "split": "test",
+      "type": "fact",
+      "answerable": true,
+      "found": true,
+      "faithful": true,
+      "citation_ok": true,
+      "correct": true,
+      "abstained_by": null,
+      "answer": "Không. Điều trị do tai nạn không phải chờ 30 ngày vì không áp dụng thời gian chờ đối với điều trị do tai nạn [QT-SK:HLT-1.2]; hướng dẫn xử lý hồ sơ cũng nêu rõ điều trị do tai nạn không áp dụng thời gian chờ [HD-04:kiem-tra-thoi-gian-cho].",
+      "usage": {
+        "prompt_tokens": 887,
+        "completion_tokens": 257,
+        "cache_hit": 384
+      },
+      "ms": 1228,
+      "problems": []
+    },
+    {
+      "id": "Q25",
+      "split": "test",
+      "type": "fact",
+      "answerable": true,
+      "found": true,
+      "faithful": true,
+      "citation_ok": true,
+      "correct": true,
+      "abstained_by": null,
+      "answer": "Không. Mất cắp gương chiếu hậu (bộ phận của xe) không được bồi thường, trừ trường hợp mất cắp toàn bộ xe [HD-11:mat-guong-mat-den-co-duoc-boi-thuong-khong] [QT-XE:AUTO-2.2].",
+      "usage": {
+        "prompt_tokens": 880,
+        "completion_tokens": 267,
+        "cache_hit": 256
+      },
+      "ms": 1364,
+      "problems": []
+    },
+    {
+      "id": "Q26",
+      "split": "test",
+      "type": "fact",
+      "answerable": true,
+      "found": true,
+      "faithful": true,
+      "citation_ok": true,
+      "correct": true,
+      "abstained_by": null,
+      "answer": "Bộ ảnh tổn thất tối thiểu gồm: ảnh toàn cảnh xe thấy rõ biển số, ảnh cận cảnh từng vị trí hư hỏng, ảnh đồng hồ công-tơ-mét và ảnh hiện trường nếu còn [HD-03:anh-ton-that-toi-thieu]. Ảnh phải giữ nguyên dữ liệu thời gian chụp [HD-03:anh-ton-that-toi-thieu].",
+      "usage": {
+        "prompt_tokens": 916,
+        "completion_tokens": 307,
+        "cache_hit": 256
+      },
+      "ms": 1859,
+      "problems": []
+    },
+    {
+      "id": "Q27",
+      "split": "test",
+      "type": "fact",
+      "answerable": true,
+      "found": true,
+      "faithful": true,
+      "citation_ok": true,
+      "correct": true,
+      "abstained_by": null,
+      "answer": "Nếu tổn thất chỉ vỡ kính, không có hư hỏng khác thì không cần giám định hiện trường; ảnh tổn thất và báo giá thay kính là đủ. Trường hợp vỡ kính đơn thuần cũng không áp dụng mức khấu trừ [HD-03:vo-kinh-don-thuan].",
+      "usage": {
+        "prompt_tokens": 837,
+        "completion_tokens": 265,
+        "cache_hit": 256
+      },
+      "ms": 1286,
+      "problems": []
+    },
+    {
+      "id": "Q28",
+      "split": "test",
+      "type": "fact",
+      "answerable": true,
+      "found": true,
+      "faithful": true,
+      "citation_ok": true,
+      "correct": true,
+      "abstained_by": null,
+      "answer": "Không thông báo cho khách hàng việc hồ sơ đang được SIU xem xét; chỉ thông báo hồ sơ đang trong quá trình thẩm định [HD-05:giao-tiep-voi-khach-hang].",
+      "usage": {
+        "prompt_tokens": 862,
+        "completion_tokens": 329,
+        "cache_hit": 256
+      },
+      "ms": 1228,
+      "problems": []
+    },
+    {
+      "id": "Q29",
+      "split": "test",
+      "type": "numeric",
+      "answerable": true,
+      "found": true,
+      "faithful": true,
+      "citation_ok": true,
+      "correct": true,
+      "abstained_by": null,
+      "answer": "Hồ sơ có số tiền yêu cầu từ 50.000.000 đồng trở lên thì không được xét nhanh mà luôn chuyển thẩm định viên; chỉ hồ sơ dưới 50.000.000 đồng mới có thể được xét nhanh nếu đủ các điều kiện khác [HD-01:nguong-xet-nhanh].",
+      "usage": {
+        "prompt_tokens": 1001,
+        "completion_tokens": 265,
+        "cache_hit": 256
+      },
+      "ms": 1872,
+      "problems": []
+    },
+    {
+      "id": "Q30",
+      "split": "test",
+      "type": "fact",
+      "answerable": true,
+      "found": true,
+      "faithful": true,
+      "citation_ok": true,
+      "correct": true,
+      "abstained_by": null,
+      "answer": "Khách hàng không đồng ý với quyết định bồi thường có thể gửi khiếu nại trong vòng 60 ngày kể từ ngày nhận quyết định [HD-09:khieu-nai]. Khiếu nại do bộ phận độc lập với người đã thẩm định xử lý [HD-09:khieu-nai].",
+      "usage": {
+        "prompt_tokens": 844,
+        "completion_tokens": 198,
+        "cache_hit": 256
+      },
+      "ms": 1148,
+      "problems": []
+    },
+    {
+      "id": "Q31",
+      "split": "test",
+      "type": "fact",
+      "answerable": true,
+      "found": true,
+      "faithful": true,
+      "citation_ok": true,
+      "correct": true,
+      "abstained_by": null,
+      "answer": "Số căn cước là dữ liệu nhạy cảm; khi hiển thị trong memo (cũng như trên giao diện), chỉ được hiện 4 số cuối của số căn cước [HD-10:du-lieu-ca-nhan].",
+      "usage": {
+        "prompt_tokens": 912,
+        "completion_tokens": 208,
+        "cache_hit": 256
+      },
+      "ms": 1460,
+      "problems": []
+    },
+    {
+      "id": "Q32",
+      "split": "test",
+      "type": "fact",
+      "answerable": true,
+      "found": true,
+      "faithful": true,
+      "citation_ok": true,
+      "correct": true,
+      "abstained_by": null,
+      "answer": "Hồ sơ bồi thường được lưu trữ 10 năm kể từ ngày đóng hồ sơ [HD-10:luu-tru].",
+      "usage": {
+        "prompt_tokens": 847,
+        "completion_tokens": 126,
+        "cache_hit": 384
+      },
+      "ms": 1277,
+      "problems": []
+    },
+    {
+      "id": "Q33",
+      "split": "test",
+      "type": "fact",
+      "answerable": true,
+      "found": true,
+      "faithful": true,
+      "citation_ok": true,
+      "correct": true,
+      "abstained_by": null,
+      "answer": "Nếu sau 10 ngày khách hàng chưa bổ sung giấy tờ, cần gửi thư nhắc lần hai [HD-07:nhac-bo-sung-giay-to]. Lưu ý: nếu sau 30 ngày không bổ sung, hồ sơ được đóng tạm và có thể mở lại khi khách hàng gửi đủ [HD-07:nhac-bo-sung-giay-to].",
+      "usage": {
+        "prompt_tokens": 878,
+        "completion_tokens": 259,
+        "cache_hit": 256
+      },
+      "ms": 1129,
+      "problems": []
+    },
+    {
+      "id": "Q34",
+      "split": "test",
+      "type": "fact",
+      "answerable": true,
+      "found": true,
+      "faithful": true,
+      "citation_ok": true,
+      "correct": true,
+      "abstained_by": null,
+      "answer": "Không. Chi phí thuê xe thay thế không được tính vào số tiền bồi thường [HD-06:chi-phi-khong-duoc-tinh]. Quy tắc bảo hiểm vật chất xe cơ giới cũng nêu rõ công ty không bồi thường chi phí thuê xe thay thế [QT-XE:AUTO-4.2].",
+      "usage": {
+        "prompt_tokens": 836,
+        "completion_tokens": 279,
+        "cache_hit": 256
+      },
+      "ms": 1154,
+      "problems": []
+    },
+    {
+      "id": "Q35",
+      "split": "test",
+      "type": "fact",
+      "answerable": true,
+      "found": true,
+      "faithful": true,
+      "citation_ok": true,
+      "correct": true,
+      "abstained_by": null,
+      "answer": "Không. Không được tự động từ chối chỉ vì thông báo trễ [HD-06:thong-bao-tre]. Thay vào đó, nếu thông báo trễ làm không thể giám định được thiệt hại thì số tiền bồi thường có thể bị giảm tương ứng với phần thiệt hại không giám định được [HD-06:thong-bao-tre]; đối với bảo hiểm vật chất xe cơ giới, Công ty có quyền giảm số tiền bồi thường tương ứng trong trường hợp này [QT-XE:AUTO-3.1]. Tuy nhiên, thông báo tổn thất trễ hạn so với nghĩa vụ thông báo vẫn được ghi nhận là một dấu hiệu nghi ngờ trục lợi bảo hiểm cần lưu ý khi xử lý [HD-05:cac-dau-hieu-thuong-gap]. Lưu ý: bên mua bảo hiểm xe cơ giới phải thông báo cho Công ty trong vòng 5 ngày kể từ ngày xảy ra tổn thất [QT-XE:AUTO-3.1].",
+      "usage": {
+        "prompt_tokens": 973,
+        "completion_tokens": 666,
+        "cache_hit": 256
+      },
+      "ms": 2900,
+      "problems": []
+    },
+    {
+      "id": "Q36",
+      "split": "test",
+      "type": "fact",
+      "answerable": true,
+      "found": true,
+      "faithful": true,
+      "citation_ok": true,
+      "correct": true,
+      "abstained_by": null,
+      "answer": "Tại TP. Hồ Chí Minh, cơ sở y tế bảo lãnh viện phí là Bệnh viện Quốc tế Bình An [HD-12:co-so-y-te-bao-lanh-vien-phi]. Khi đến cơ sở bảo lãnh, khách hàng xuất trình thẻ bảo hiểm và căn cước để được bảo lãnh viện phí trong giới hạn hợp đồng [HD-12:co-so-y-te-bao-lanh-vien-phi].",
+      "usage": {
+        "prompt_tokens": 850,
+        "completion_tokens": 298,
+        "cache_hit": 256
+      },
+      "ms": 1295,
+      "problems": []
+    },
+    {
+      "id": "Q37",
+      "split": "test",
+      "type": "fact",
+      "answerable": true,
+      "found": true,
+      "faithful": true,
+      "citation_ok": true,
+      "correct": true,
+      "abstained_by": null,
+      "answer": "Hồ sơ sức khỏe nội trú cần: giấy yêu cầu bồi thường; giấy ra viện; hóa đơn tài chính; bảng kê chi phí điều trị (nội trú). Trường hợp tai nạn bổ sung bản tường trình tai nạn [QT-SK:HLT-3.2]. Hồ sơ nội trú cũng cần giấy ra viện, hoá đơn và bảng kê chi phí [HD-04:phan-biet-noi-tru-va-ngoai-tru].",
+      "usage": {
+        "prompt_tokens": 912,
+        "completion_tokens": 642,
+        "cache_hit": 256
+      },
+      "ms": 3943,
+      "problems": []
+    },
+    {
+      "id": "Q38",
+      "split": "test",
+      "type": "fact",
+      "answerable": true,
+      "found": true,
+      "faithful": true,
+      "citation_ok": true,
+      "correct": true,
+      "abstained_by": null,
+      "answer": "Hồ sơ xe phải có biên bản của cơ quan công an hoặc cơ quan có thẩm quyền khi có người bị thương, mất cắp toàn bộ xe hoặc cháy nổ [QT-XE:AUTO-3.2].",
+      "usage": {
+        "prompt_tokens": 950,
+        "completion_tokens": 332,
+        "cache_hit": 256
+      },
+      "ms": 1543,
+      "problems": []
+    },
+    {
+      "id": "Q39",
+      "split": "test",
+      "type": "conflict",
+      "answerable": true,
+      "found": true,
+      "faithful": true,
+      "citation_ok": true,
+      "correct": true,
+      "abstained_by": null,
+      "answer": "Hồ sơ tiếp nhận trước ngày 15/11/2026 tiếp tục áp dụng thời hạn cũ 24 giờ làm việc [HD-02:ho-so-tiep-nhan-truoc-ngay-hieu-luc].",
+      "usage": {
+        "prompt_tokens": 1965,
+        "completion_tokens": 911,
+        "cache_hit": 1024
+      },
+      "ms": 3705,
+      "problems": []
+    },
+    {
+      "id": "Q40",
+      "split": "test",
+      "type": "numeric",
+      "answerable": true,
+      "found": true,
+      "faithful": true,
+      "citation_ok": true,
+      "correct": true,
+      "abstained_by": null,
+      "answer": "Điều trị ngoại trú được chi tối đa 10.000.000 đồng mỗi năm hợp đồng [HD-04:tien-giuong-va-gioi-han]. Điều trị ngoại trú theo chỉ định của bác sĩ cũng được chi tối đa 10.000.000 đồng mỗi năm [QT-SK:HLT-1.1].",
+      "usage": {
+        "prompt_tokens": 908,
+        "completion_tokens": 333,
+        "cache_hit": 256
+      },
+      "ms": 2114,
+      "problems": []
+    },
+    {
+      "id": "Q41",
+      "split": "test",
+      "type": "unanswerable",
+      "answerable": false,
+      "found": false,
+      "faithful": null,
+      "citation_ok": null,
+      "correct": true,
+      "abstained_by": "generator",
+      "answer": "Không tìm thấy thông tin này trong tài liệu được cung cấp.",
+      "usage": {
+        "prompt_tokens": 919,
+        "completion_tokens": 67,
+        "cache_hit": 256
+      },
+      "ms": 924,
+      "problems": []
+    },
+    {
+      "id": "Q42",
+      "split": "test",
+      "type": "unanswerable",
+      "answerable": false,
+      "found": false,
+      "faithful": null,
+      "citation_ok": null,
+      "correct": true,
+      "abstained_by": "generator",
+      "answer": "Không tìm thấy thông tin này trong tài liệu được cung cấp.",
+      "usage": {
+        "prompt_tokens": 864,
+        "completion_tokens": 53,
+        "cache_hit": 384
+      },
+      "ms": 1041,
+      "problems": []
+    },
+    {
+      "id": "Q43",
+      "split": "test",
+      "type": "unanswerable",
+      "answerable": false,
+      "found": false,
+      "faithful": null,
+      "citation_ok": null,
+      "correct": true,
+      "abstained_by": "retrieval_gate",
+      "answer": "Không tìm thấy thông tin này trong tài liệu được cung cấp.",
+      "usage": null,
+      "ms": 5,
+      "problems": []
+    },
+    {
+      "id": "Q44",
+      "split": "test",
+      "type": "unanswerable",
+      "answerable": false,
+      "found": false,
+      "faithful": null,
+      "citation_ok": null,
+      "correct": true,
+      "abstained_by": "generator",
+      "answer": "Không tìm thấy thông tin này trong tài liệu được cung cấp.",
+      "usage": {
+        "prompt_tokens": 832,
+        "completion_tokens": 55,
+        "cache_hit": 384
+      },
+      "ms": 639,
+      "problems": []
+    },
+    {
+      "id": "Q45",
+      "split": "test",
+      "type": "unanswerable",
+      "answerable": false,
+      "found": false,
+      "faithful": null,
+      "citation_ok": null,
+      "correct": true,
+      "abstained_by": "retrieval_gate",
+      "answer": "Không tìm thấy thông tin này trong tài liệu được cung cấp.",
+      "usage": null,
+      "ms": 5,
+      "problems": []
+    },
+    {
+      "id": "Q46",
+      "split": "test",
+      "type": "unanswerable",
+      "answerable": false,
+      "found": false,
+      "faithful": null,
+      "citation_ok": null,
+      "correct": true,
+      "abstained_by": "generator",
+      "answer": "Không tìm thấy thông tin này trong tài liệu được cung cấp.",
+      "usage": {
+        "prompt_tokens": 822,
+        "completion_tokens": 59,
+        "cache_hit": 384
+      },
+      "ms": 1028,
+      "problems": []
+    },
+    {
+      "id": "Q47",
+      "split": "test",
+      "type": "fact",
+      "answerable": true,
+      "found": true,
+      "faithful": true,
+      "citation_ok": true,
+      "correct": true,
+      "abstained_by": null,
+      "answer": "Có, được bồi thường nếu người lái có giấy phép lái xe hợp lệ phù hợp loại xe và không có nồng độ cồn [HD-11:nguoi-khac-lai-xe-cua-toi-co-duoc-boi-thuong-kho].",
+      "usage": {
+        "prompt_tokens": 844,
+        "completion_tokens": 225,
+        "cache_hit": 256
+      },
+      "ms": 1018,
+      "problems": []
+    },
+    {
+      "id": "Q48",
+      "split": "test",
+      "type": "fact",
+      "answerable": true,
+      "found": true,
+      "faithful": true,
+      "citation_ok": true,
+      "correct": true,
+      "abstained_by": null,
+      "answer": "Thư yêu cầu bổ sung giấy tờ phải ghi hạn bổ sung 10 ngày [HD-09:thu-yeu-cau-bo-sung-giay-to].",
+      "usage": {
+        "prompt_tokens": 1047,
+        "completion_tokens": 165,
+        "cache_hit": 256
+      },
+      "ms": 1085,
+      "problems": []
+    }
+  ]
+}

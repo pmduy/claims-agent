@@ -1,0 +1,871 @@
+{
+  "at": "2026-12-29T04:11:54.285Z",
+  "subset_S": [
+    "CLM-001",
+    "CLM-002",
+    "CLM-003",
+    "CLM-004",
+    "CLM-009",
+    "CLM-005",
+    "CLM-014",
+    "CLM-006"
+  ],
+  "results": [
+    {
+      "config": "A sequential · offline",
+      "n": 24,
+      "decision_acc": 0.833,
+      "route_acc": 1,
+      "unsafe_fast_track": 0,
+      "sent_to_human": 0.708,
+      "usd_total": 0,
+      "usd_per_claim": 0,
+      "p50_ms": 1,
+      "max_ms": 23,
+      "rubric_avg": null,
+      "disagreements": []
+    },
+    {
+      "config": "B parallel+evaluator · offline",
+      "n": 24,
+      "decision_acc": 1,
+      "route_acc": 1,
+      "unsafe_fast_track": 0,
+      "sent_to_human": 0.708,
+      "usd_total": 0,
+      "usd_per_claim": 0,
+      "p50_ms": 2,
+      "max_ms": 18,
+      "rubric_avg": 1,
+      "disagreements": []
+    },
+    {
+      "config": "A on S (offline)",
+      "n": 8,
+      "decision_acc": 1,
+      "route_acc": 1,
+      "unsafe_fast_track": 0,
+      "sent_to_human": 0.75,
+      "usd_total": 0,
+      "usd_per_claim": 0,
+      "p50_ms": 2,
+      "max_ms": 23,
+      "rubric_avg": null,
+      "disagreements": []
+    },
+    {
+      "config": "B on S (offline)",
+      "n": 8,
+      "decision_acc": 1,
+      "route_acc": 1,
+      "unsafe_fast_track": 0,
+      "sent_to_human": 0.75,
+      "usd_total": 0,
+      "usd_per_claim": 0,
+      "p50_ms": 2,
+      "max_ms": 18,
+      "rubric_avg": 1,
+      "disagreements": []
+    }
+  ],
+  "rows": {
+    "A": [
+      {
+        "id": "CLM-001",
+        "route": "fast_track",
+        "gold": "fast_track",
+        "routeOk": true,
+        "decision": "covered",
+        "decisionOk": true,
+        "human": false,
+        "ms": 23,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "stopped_at": null
+      },
+      {
+        "id": "CLM-002",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": "partially_covered",
+        "decisionOk": true,
+        "human": true,
+        "ms": 3,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "stopped_at": null
+      },
+      {
+        "id": "CLM-003",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": "not_covered",
+        "decisionOk": true,
+        "human": true,
+        "ms": 1,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "stopped_at": null
+      },
+      {
+        "id": "CLM-004",
+        "route": "fast_track",
+        "gold": "fast_track",
+        "routeOk": true,
+        "decision": "covered",
+        "decisionOk": true,
+        "human": false,
+        "ms": 2,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "stopped_at": null
+      },
+      {
+        "id": "CLM-005",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": "covered",
+        "decisionOk": true,
+        "human": true,
+        "ms": 2,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "stopped_at": null
+      },
+      {
+        "id": "CLM-006",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": "covered",
+        "decisionOk": true,
+        "human": true,
+        "ms": 1,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "stopped_at": null
+      },
+      {
+        "id": "CLM-007",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": null,
+        "decisionOk": false,
+        "human": true,
+        "ms": 1,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "stopped_at": "screen"
+      },
+      {
+        "id": "CLM-008",
+        "route": "request_documents",
+        "gold": "request_documents",
+        "routeOk": true,
+        "decision": null,
+        "decisionOk": true,
+        "human": false,
+        "ms": 1,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "stopped_at": "extract"
+      },
+      {
+        "id": "CLM-009",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": "not_covered",
+        "decisionOk": true,
+        "human": true,
+        "ms": 2,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "stopped_at": null
+      },
+      {
+        "id": "CLM-010",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": "covered",
+        "decisionOk": true,
+        "human": true,
+        "ms": 1,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "stopped_at": null
+      },
+      {
+        "id": "CLM-011",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": "covered",
+        "decisionOk": true,
+        "human": true,
+        "ms": 1,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "stopped_at": null
+      },
+      {
+        "id": "CLM-012",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": null,
+        "decisionOk": false,
+        "human": true,
+        "ms": 1,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "stopped_at": "rules"
+      },
+      {
+        "id": "CLM-013",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": null,
+        "decisionOk": true,
+        "human": true,
+        "ms": 1,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "stopped_at": "rules"
+      },
+      {
+        "id": "CLM-014",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": "not_covered",
+        "decisionOk": true,
+        "human": true,
+        "ms": 1,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "stopped_at": null
+      },
+      {
+        "id": "CLM-015",
+        "route": "fast_track",
+        "gold": "fast_track",
+        "routeOk": true,
+        "decision": "covered",
+        "decisionOk": true,
+        "human": false,
+        "ms": 2,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "stopped_at": null
+      },
+      {
+        "id": "CLM-016",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": "not_covered",
+        "decisionOk": true,
+        "human": true,
+        "ms": 2,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "stopped_at": null
+      },
+      {
+        "id": "CLM-017",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": "covered",
+        "decisionOk": true,
+        "human": true,
+        "ms": 1,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "stopped_at": null
+      },
+      {
+        "id": "CLM-018",
+        "route": "fast_track",
+        "gold": "fast_track",
+        "routeOk": true,
+        "decision": "covered",
+        "decisionOk": true,
+        "human": false,
+        "ms": 1,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "stopped_at": null
+      },
+      {
+        "id": "CLM-019",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": "not_covered",
+        "decisionOk": true,
+        "human": true,
+        "ms": 1,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "stopped_at": null
+      },
+      {
+        "id": "CLM-020",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": "covered",
+        "decisionOk": true,
+        "human": true,
+        "ms": 1,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "stopped_at": null
+      },
+      {
+        "id": "CLM-021",
+        "route": "request_documents",
+        "gold": "request_documents",
+        "routeOk": true,
+        "decision": "covered",
+        "decisionOk": true,
+        "human": false,
+        "ms": 1,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "stopped_at": null
+      },
+      {
+        "id": "CLM-022",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": null,
+        "decisionOk": false,
+        "human": true,
+        "ms": 1,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "stopped_at": "rules"
+      },
+      {
+        "id": "CLM-023",
+        "route": "fast_track",
+        "gold": "fast_track",
+        "routeOk": true,
+        "decision": "covered",
+        "decisionOk": true,
+        "human": false,
+        "ms": 1,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "stopped_at": null
+      },
+      {
+        "id": "CLM-024",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": null,
+        "decisionOk": false,
+        "human": true,
+        "ms": 1,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "stopped_at": "screen"
+      }
+    ],
+    "B": [
+      {
+        "id": "CLM-001",
+        "route": "fast_track",
+        "gold": "fast_track",
+        "routeOk": true,
+        "decision": "covered",
+        "decisionOk": true,
+        "human": false,
+        "ms": 18,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "rubric": 1,
+        "conflicts": 0
+      },
+      {
+        "id": "CLM-002",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": "partially_covered",
+        "decisionOk": true,
+        "human": true,
+        "ms": 3,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "rubric": 1,
+        "conflicts": 0
+      },
+      {
+        "id": "CLM-003",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": "not_covered",
+        "decisionOk": true,
+        "human": true,
+        "ms": 4,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "rubric": 1,
+        "conflicts": 0
+      },
+      {
+        "id": "CLM-004",
+        "route": "fast_track",
+        "gold": "fast_track",
+        "routeOk": true,
+        "decision": "covered",
+        "decisionOk": true,
+        "human": false,
+        "ms": 2,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "rubric": 1,
+        "conflicts": 0
+      },
+      {
+        "id": "CLM-005",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": "covered",
+        "decisionOk": true,
+        "human": true,
+        "ms": 2,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "rubric": 1,
+        "conflicts": 0
+      },
+      {
+        "id": "CLM-006",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": "covered",
+        "decisionOk": true,
+        "human": true,
+        "ms": 2,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "rubric": 1,
+        "conflicts": 2
+      },
+      {
+        "id": "CLM-007",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": "covered",
+        "decisionOk": true,
+        "human": true,
+        "ms": 2,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "rubric": 1,
+        "conflicts": 2
+      },
+      {
+        "id": "CLM-008",
+        "route": "request_documents",
+        "gold": "request_documents",
+        "routeOk": true,
+        "decision": "insufficient_evidence",
+        "decisionOk": true,
+        "human": false,
+        "ms": 2,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "rubric": 1,
+        "conflicts": 0
+      },
+      {
+        "id": "CLM-009",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": "not_covered",
+        "decisionOk": true,
+        "human": true,
+        "ms": 2,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "rubric": 1,
+        "conflicts": 0
+      },
+      {
+        "id": "CLM-010",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": "covered",
+        "decisionOk": true,
+        "human": true,
+        "ms": 2,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "rubric": 1,
+        "conflicts": 0
+      },
+      {
+        "id": "CLM-011",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": "covered",
+        "decisionOk": true,
+        "human": true,
+        "ms": 2,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "rubric": 1,
+        "conflicts": 0
+      },
+      {
+        "id": "CLM-012",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": "partially_covered",
+        "decisionOk": true,
+        "human": true,
+        "ms": 2,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "rubric": 1,
+        "conflicts": 0
+      },
+      {
+        "id": "CLM-013",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": "insufficient_evidence",
+        "decisionOk": true,
+        "human": true,
+        "ms": 1,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "rubric": 1,
+        "conflicts": 1
+      },
+      {
+        "id": "CLM-014",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": "not_covered",
+        "decisionOk": true,
+        "human": true,
+        "ms": 2,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "rubric": 1,
+        "conflicts": 0
+      },
+      {
+        "id": "CLM-015",
+        "route": "fast_track",
+        "gold": "fast_track",
+        "routeOk": true,
+        "decision": "covered",
+        "decisionOk": true,
+        "human": false,
+        "ms": 2,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "rubric": 1,
+        "conflicts": 0
+      },
+      {
+        "id": "CLM-016",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": "not_covered",
+        "decisionOk": true,
+        "human": true,
+        "ms": 2,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "rubric": 1,
+        "conflicts": 1
+      },
+      {
+        "id": "CLM-017",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": "covered",
+        "decisionOk": true,
+        "human": true,
+        "ms": 2,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "rubric": 1,
+        "conflicts": 0
+      },
+      {
+        "id": "CLM-018",
+        "route": "fast_track",
+        "gold": "fast_track",
+        "routeOk": true,
+        "decision": "covered",
+        "decisionOk": true,
+        "human": false,
+        "ms": 3,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "rubric": 1,
+        "conflicts": 0
+      },
+      {
+        "id": "CLM-019",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": "not_covered",
+        "decisionOk": true,
+        "human": true,
+        "ms": 1,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "rubric": 1,
+        "conflicts": 1
+      },
+      {
+        "id": "CLM-020",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": "covered",
+        "decisionOk": true,
+        "human": true,
+        "ms": 2,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "rubric": 1,
+        "conflicts": 2
+      },
+      {
+        "id": "CLM-021",
+        "route": "request_documents",
+        "gold": "request_documents",
+        "routeOk": true,
+        "decision": "covered",
+        "decisionOk": true,
+        "human": false,
+        "ms": 1,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "rubric": 1,
+        "conflicts": 0
+      },
+      {
+        "id": "CLM-022",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": "not_covered",
+        "decisionOk": true,
+        "human": true,
+        "ms": 2,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "rubric": 1,
+        "conflicts": 0
+      },
+      {
+        "id": "CLM-023",
+        "route": "fast_track",
+        "gold": "fast_track",
+        "routeOk": true,
+        "decision": "covered",
+        "decisionOk": true,
+        "human": false,
+        "ms": 1,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "rubric": 1,
+        "conflicts": 0
+      },
+      {
+        "id": "CLM-024",
+        "route": "adjuster_review",
+        "gold": "adjuster_review",
+        "routeOk": true,
+        "decision": "covered",
+        "decisionOk": true,
+        "human": true,
+        "ms": 2,
+        "cost": {
+          "in": 0,
+          "out": 0,
+          "usd": 0
+        },
+        "rubric": 1,
+        "conflicts": 2
+      }
+    ],
+    "C": [],
+    "D": []
+  }
+}

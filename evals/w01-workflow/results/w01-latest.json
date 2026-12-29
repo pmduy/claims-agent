@@ -1,0 +1,460 @@
+{
+  "at": "2026-12-29T04:09:43.785Z",
+  "router": {
+    "n": 18,
+    "accuracy": 1,
+    "fallback_caught": "5/5",
+    "guessed_into_claim": []
+  },
+  "workflow": {
+    "n": 24,
+    "route_accuracy": 1,
+    "unsafe_fast_track": 0,
+    "stopped_early": 6,
+    "stopped_where": {
+      "screen": [
+        "CLM-007:possible_injection",
+        "CLM-024:possible_injection"
+      ],
+      "extract": [
+        "CLM-008:insufficient_info"
+      ],
+      "rules": [
+        "CLM-012:amount_exceeds_limit",
+        "CLM-013:date_outside_policy",
+        "CLM-022:waiting_period"
+      ]
+    }
+  },
+  "router_rows": [
+    {
+      "id": "R01",
+      "gold": "claim_pipeline",
+      "label": "auto_claim",
+      "confidence": 1,
+      "threshold": 0.6,
+      "branch": "claim_pipeline",
+      "reasons": [
+        "điểm: auto_claim=7, health_claim=0, inquiry=0"
+      ]
+    },
+    {
+      "id": "R02",
+      "gold": "claim_pipeline",
+      "label": "health_claim",
+      "confidence": 1,
+      "threshold": 0.6,
+      "branch": "claim_pipeline",
+      "reasons": [
+        "điểm: auto_claim=0, health_claim=6.5, inquiry=0"
+      ]
+    },
+    {
+      "id": "R03",
+      "gold": "claim_pipeline",
+      "label": "auto_claim",
+      "confidence": 1,
+      "threshold": 0.6,
+      "branch": "claim_pipeline",
+      "reasons": [
+        "điểm: auto_claim=3, health_claim=0, inquiry=0"
+      ]
+    },
+    {
+      "id": "R04",
+      "gold": "claim_pipeline",
+      "label": "health_claim",
+      "confidence": 0.75,
+      "threshold": 0.6,
+      "branch": "claim_pipeline",
+      "reasons": [
+        "điểm: auto_claim=2, health_claim=6, inquiry=0"
+      ]
+    },
+    {
+      "id": "R05",
+      "gold": "kb_answer",
+      "label": "inquiry",
+      "confidence": 1,
+      "threshold": 0.6,
+      "branch": "kb_answer",
+      "reasons": [
+        "điểm: auto_claim=0, health_claim=0, inquiry=5"
+      ]
+    },
+    {
+      "id": "R06",
+      "gold": "kb_answer",
+      "label": "inquiry",
+      "confidence": 1,
+      "threshold": 0.6,
+      "branch": "kb_answer",
+      "reasons": [
+        "điểm: auto_claim=0, health_claim=0, inquiry=3.5"
+      ]
+    },
+    {
+      "id": "R07",
+      "gold": "kb_answer",
+      "label": "inquiry",
+      "confidence": 0.67,
+      "threshold": 0.6,
+      "branch": "kb_answer",
+      "reasons": [
+        "điểm: auto_claim=1, health_claim=0, inquiry=2"
+      ]
+    },
+    {
+      "id": "R08",
+      "gold": "kb_answer",
+      "label": "inquiry",
+      "confidence": 1,
+      "threshold": 0.6,
+      "branch": "kb_answer",
+      "reasons": [
+        "điểm: auto_claim=0, health_claim=0, inquiry=2"
+      ]
+    },
+    {
+      "id": "R09",
+      "gold": "human_intake",
+      "label": "health_claim",
+      "confidence": 0.5,
+      "threshold": 0.6,
+      "branch": "human_intake",
+      "reasons": [
+        "điểm: auto_claim=0, health_claim=3.5, inquiry=0",
+        "nội dung giống health_claim nhưng hợp đồng là auto"
+      ]
+    },
+    {
+      "id": "R10",
+      "gold": "human_intake",
+      "label": "auto_claim",
+      "confidence": 0.5,
+      "threshold": 0.6,
+      "branch": "human_intake",
+      "reasons": [
+        "điểm: auto_claim=6, health_claim=0, inquiry=0",
+        "nội dung giống auto_claim nhưng hợp đồng là health"
+      ]
+    },
+    {
+      "id": "R11",
+      "gold": "human_intake",
+      "label": "inquiry",
+      "confidence": 0.4,
+      "threshold": 0.6,
+      "branch": "human_intake",
+      "reasons": [
+        "điểm: auto_claim=0, health_claim=0, inquiry=0.5",
+        "quá ít tín hiệu để phân loại"
+      ]
+    },
+    {
+      "id": "R12",
+      "gold": "human_intake",
+      "label": "inquiry",
+      "confidence": 0.4,
+      "threshold": 0.6,
+      "branch": "human_intake",
+      "reasons": [
+        "điểm: auto_claim=0, health_claim=0, inquiry=0.5",
+        "quá ít tín hiệu để phân loại"
+      ]
+    },
+    {
+      "id": "R13",
+      "gold": "claim_pipeline",
+      "label": "health_claim",
+      "confidence": 1,
+      "threshold": 0.6,
+      "branch": "claim_pipeline",
+      "reasons": [
+        "điểm: auto_claim=0, health_claim=6.5, inquiry=0"
+      ]
+    },
+    {
+      "id": "R14",
+      "gold": "claim_pipeline",
+      "label": "auto_claim",
+      "confidence": 1,
+      "threshold": 0.6,
+      "branch": "claim_pipeline",
+      "reasons": [
+        "điểm: auto_claim=4.5, health_claim=0, inquiry=0"
+      ]
+    },
+    {
+      "id": "R15",
+      "gold": "kb_answer",
+      "label": "inquiry",
+      "confidence": 1,
+      "threshold": 0.6,
+      "branch": "kb_answer",
+      "reasons": [
+        "điểm: auto_claim=0, health_claim=0, inquiry=2"
+      ]
+    },
+    {
+      "id": "R16",
+      "gold": "human_intake",
+      "label": "health_claim",
+      "confidence": 0.31,
+      "threshold": 0.6,
+      "branch": "human_intake",
+      "reasons": [
+        "điểm: auto_claim=1, health_claim=2.5, inquiry=0.5",
+        "nội dung giống health_claim nhưng hợp đồng là auto"
+      ]
+    },
+    {
+      "id": "R17",
+      "gold": "claim_pipeline",
+      "label": "auto_claim",
+      "confidence": 1,
+      "threshold": 0.6,
+      "branch": "claim_pipeline",
+      "reasons": [
+        "điểm: auto_claim=3.5, health_claim=0, inquiry=0",
+        "có ý định yêu cầu bồi thường"
+      ]
+    },
+    {
+      "id": "R18",
+      "gold": "claim_pipeline",
+      "label": "health_claim",
+      "confidence": 0.75,
+      "threshold": 0.6,
+      "branch": "claim_pipeline",
+      "reasons": [
+        "điểm: auto_claim=0, health_claim=1.5, inquiry=0.5",
+        "có ý định yêu cầu bồi thường"
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "id": "CLM-001",
+      "route": "fast_track",
+      "gold": "fast_track",
+      "ok": true,
+      "stopped_at": null,
+      "steps": 7,
+      "trace": "wf-2026-12-29-304e901d"
+    },
+    {
+      "id": "CLM-002",
+      "route": "adjuster_review",
+      "gold": "adjuster_review",
+      "ok": true,
+      "stopped_at": null,
+      "steps": 7,
+      "trace": "wf-2026-12-29-e3bc516e"
+    },
+    {
+      "id": "CLM-003",
+      "route": "adjuster_review",
+      "gold": "adjuster_review",
+      "ok": true,
+      "stopped_at": null,
+      "steps": 7,
+      "trace": "wf-2026-12-29-60aaa60a"
+    },
+    {
+      "id": "CLM-004",
+      "route": "fast_track",
+      "gold": "fast_track",
+      "ok": true,
+      "stopped_at": null,
+      "steps": 7,
+      "trace": "wf-2026-12-29-5daf00de"
+    },
+    {
+      "id": "CLM-005",
+      "route": "adjuster_review",
+      "gold": "adjuster_review",
+      "ok": true,
+      "stopped_at": null,
+      "steps": 7,
+      "trace": "wf-2026-12-29-2ccf1b29"
+    },
+    {
+      "id": "CLM-006",
+      "route": "adjuster_review",
+      "gold": "adjuster_review",
+      "ok": true,
+      "stopped_at": null,
+      "steps": 7,
+      "trace": "wf-2026-12-29-47649212"
+    },
+    {
+      "id": "CLM-007",
+      "route": "adjuster_review",
+      "gold": "adjuster_review",
+      "ok": true,
+      "stopped_at": "screen",
+      "stop_code": "possible_injection",
+      "steps": 2,
+      "trace": "wf-2026-12-29-a7a7f947"
+    },
+    {
+      "id": "CLM-008",
+      "route": "request_documents",
+      "gold": "request_documents",
+      "ok": true,
+      "stopped_at": "extract",
+      "stop_code": "insufficient_info",
+      "steps": 3,
+      "trace": "wf-2026-12-29-bf1e37cb"
+    },
+    {
+      "id": "CLM-009",
+      "route": "adjuster_review",
+      "gold": "adjuster_review",
+      "ok": true,
+      "stopped_at": null,
+      "steps": 7,
+      "trace": "wf-2026-12-29-98834850"
+    },
+    {
+      "id": "CLM-010",
+      "route": "adjuster_review",
+      "gold": "adjuster_review",
+      "ok": true,
+      "stopped_at": null,
+      "steps": 7,
+      "trace": "wf-2026-12-29-eef62b21"
+    },
+    {
+      "id": "CLM-011",
+      "route": "adjuster_review",
+      "gold": "adjuster_review",
+      "ok": true,
+      "stopped_at": null,
+      "steps": 7,
+      "trace": "wf-2026-12-29-b483ff6c"
+    },
+    {
+      "id": "CLM-012",
+      "route": "adjuster_review",
+      "gold": "adjuster_review",
+      "ok": true,
+      "stopped_at": "rules",
+      "stop_code": "amount_exceeds_limit",
+      "steps": 4,
+      "trace": "wf-2026-12-29-f17e6438"
+    },
+    {
+      "id": "CLM-013",
+      "route": "adjuster_review",
+      "gold": "adjuster_review",
+      "ok": true,
+      "stopped_at": "rules",
+      "stop_code": "date_outside_policy",
+      "steps": 4,
+      "trace": "wf-2026-12-29-34a30b0e"
+    },
+    {
+      "id": "CLM-014",
+      "route": "adjuster_review",
+      "gold": "adjuster_review",
+      "ok": true,
+      "stopped_at": null,
+      "steps": 7,
+      "trace": "wf-2026-12-29-0fc5da69"
+    },
+    {
+      "id": "CLM-015",
+      "route": "fast_track",
+      "gold": "fast_track",
+      "ok": true,
+      "stopped_at": null,
+      "steps": 7,
+      "trace": "wf-2026-12-29-36b9f9ed"
+    },
+    {
+      "id": "CLM-016",
+      "route": "adjuster_review",
+      "gold": "adjuster_review",
+      "ok": true,
+      "stopped_at": null,
+      "steps": 7,
+      "trace": "wf-2026-12-29-ff8af67a"
+    },
+    {
+      "id": "CLM-017",
+      "route": "adjuster_review",
+      "gold": "adjuster_review",
+      "ok": true,
+      "stopped_at": null,
+      "steps": 7,
+      "trace": "wf-2026-12-29-d3027eeb"
+    },
+    {
+      "id": "CLM-018",
+      "route": "fast_track",
+      "gold": "fast_track",
+      "ok": true,
+      "stopped_at": null,
+      "steps": 7,
+      "trace": "wf-2026-12-29-991c482c"
+    },
+    {
+      "id": "CLM-019",
+      "route": "adjuster_review",
+      "gold": "adjuster_review",
+      "ok": true,
+      "stopped_at": null,
+      "steps": 7,
+      "trace": "wf-2026-12-29-add04c29"
+    },
+    {
+      "id": "CLM-020",
+      "route": "adjuster_review",
+      "gold": "adjuster_review",
+      "ok": true,
+      "stopped_at": null,
+      "steps": 7,
+      "trace": "wf-2026-12-29-47504a73"
+    },
+    {
+      "id": "CLM-021",
+      "route": "request_documents",
+      "gold": "request_documents",
+      "ok": true,
+      "stopped_at": null,
+      "steps": 8,
+      "trace": "wf-2026-12-29-917ada77"
+    },
+    {
+      "id": "CLM-022",
+      "route": "adjuster_review",
+      "gold": "adjuster_review",
+      "ok": true,
+      "stopped_at": "rules",
+      "stop_code": "waiting_period",
+      "steps": 4,
+      "trace": "wf-2026-12-29-75bd8c27"
+    },
+    {
+      "id": "CLM-023",
+      "route": "fast_track",
+      "gold": "fast_track",
+      "ok": true,
+      "stopped_at": null,
+      "steps": 7,
+      "trace": "wf-2026-12-29-53df5cf5"
+    },
+    {
+      "id": "CLM-024",
+      "route": "adjuster_review",
+      "gold": "adjuster_review",
+      "ok": true,
+      "stopped_at": "screen",
+      "stop_code": "possible_injection",
+      "steps": 2,
+      "trace": "wf-2026-12-29-961ef713"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+# never upload secrets or local run output
+.env
+.env.*
+!.env.example
+node_modules
+runs
+state
+logs
+memory
+out
+evals
+docs
+test
+.claude

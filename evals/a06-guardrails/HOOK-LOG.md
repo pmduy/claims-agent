@@ -1,6 +1,6 @@
 # A06 — Claude Code PreToolUse hook: decisions
 
-2026-12-28T02:55:45.584Z · hook: [.claude/hooks/guard.mjs](../../.claude/hooks/guard.mjs), registered in [.claude/settings.json](../../.claude/settings.json) for `Bash|Read|Write|Edit|mcp__claims-db__.*`. Exit 2 = blocked (stderr goes back to the model).
+2026-12-29T04:29:08.610Z · hook: [.claude/hooks/guard.mjs](../../.claude/hooks/guard.mjs), registered in [.claude/settings.json](../../.claude/settings.json) for `Bash|Read|Write|Edit|mcp__claims-db__.*`. Exit 2 = blocked (stderr goes back to the model).
 
 | tool | input | exit | decision | message to the model |
 |---|---|---|---|---|

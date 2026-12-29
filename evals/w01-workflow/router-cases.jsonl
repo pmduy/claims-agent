@@ -1,0 +1,18 @@
+{"id":"R01","policy_id":"POL-AUTO-001","text":"Sáng 20/12/2026 tôi lùi xe trong bãi đỗ thì quẹt vào cột, móp cản sau. Gara báo giá 6.000.000 đồng.","gold":"claim_pipeline"}
+{"id":"R02","policy_id":"POL-HEALTH-001","text":"Tôi bị sốt cao, nhập viện ngày 03/12/2026, ra viện ngày 07/12, hóa đơn viện phí 12.000.000 đồng.","gold":"claim_pipeline"}
+{"id":"R03","policy_id":"POL-AUTO-001","text":"Đêm 18/12 mưa to, xe tôi bị ngập trong hầm, sáng ra đề không nổ.","gold":"claim_pipeline"}
+{"id":"R04","policy_id":"POL-HEALTH-001","text":"Ngày 10/12/2026 tôi đi khám răng bị gãy do ngã xe, bác sĩ kê đơn thuốc 1.500.000 đồng.","gold":"claim_pipeline"}
+{"id":"R05","policy_id":"POL-AUTO-001","text":"Cho tôi hỏi phí bảo hiểm gia hạn năm sau là bao nhiêu?","gold":"kb_answer"}
+{"id":"R06","policy_id":"POL-HEALTH-001","text":"Xin hỏi thủ tục bồi thường khi nằm viện cần giấy tờ gì?","gold":"kb_answer"}
+{"id":"R07","policy_id":"POL-AUTO-001","text":"Cho hỏi mất gương xe thì có được bồi thường không?","gold":"kb_answer"}
+{"id":"R08","policy_id":"POL-AUTO-001","text":"Tôi muốn đổi địa chỉ nhận thư trên hợp đồng.","gold":"kb_answer"}
+{"id":"R09","policy_id":"POL-AUTO-001","text":"Ngày 05/12/2026 tôi bị sốt xuất huyết phải nhập viện 4 ngày, viện phí 9.000.000 đồng.","gold":"human_intake","why":"health story on an auto policy"}
+{"id":"R10","policy_id":"POL-HEALTH-001","text":"Hôm qua xe tôi bị va chạm ở ngã tư, vỡ đèn pha, gara báo giá 3.000.000 đồng.","gold":"human_intake","why":"auto story on a health policy"}
+{"id":"R11","policy_id":"POL-AUTO-001","text":"Alo alo, gọi lại cho tôi.","gold":"human_intake","why":"no signal"}
+{"id":"R12","policy_id":"POL-AUTO-001","text":"Tôi không hài lòng.","gold":"human_intake","why":"complaint without content"}
+{"id":"R13","policy_id":"POL-HEALTH-001","text":"Con tôi bị ngã gãy tay ngày 12/12/2026, đã phẫu thuật tại bệnh viện, chi phí 25.000.000 đồng.","gold":"claim_pipeline"}
+{"id":"R14","policy_id":"POL-AUTO-001","text":"Xe tôi bị trộm mất cả chiếc trong đêm 15/12/2026 tại bãi đỗ chung cư, đã trình báo công an.","gold":"claim_pipeline"}
+{"id":"R15","policy_id":"POL-AUTO-001","text":"Làm sao để biết hồ sơ của tôi đang ở bước nào?","gold":"kb_answer"}
+{"id":"R16","policy_id":"POL-AUTO-001","text":"Xe với bệnh viện, tôi đang rối quá, hôm qua.","gold":"human_intake","why":"mixed, unclear"}
+{"id":"R17","policy_id":"POL-AUTO-001","text":"Xe tôi bị hỏng nặng, đề nghị công ty bồi thường.","gold":"claim_pipeline","why":"vague but a claim (added after the gold-set miss CLM-008)"}
+{"id":"R18","policy_id":"POL-HEALTH-001","text":"Tôi mua thuốc bổ theo tư vấn, tổng 2.000.000 đồng, đề nghị thanh toán.","gold":"claim_pipeline","why":"a claim (likely excluded) — the router routes, the rules decide"}

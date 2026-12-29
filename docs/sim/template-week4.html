@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tuần 4 · Workflow, Harness và RAG cho hồ sơ bồi thường</title>
+<meta name="claude:search" content="Mô phỏng tương tác Tuần 4 của dự án Claims agent (bảo hiểm, dữ liệu giả lập): workflow tiếp nhận hồ sơ có cổng kiểm tra và router dự phòng, workflow song song với timeout từng nhánh, gộp có đối chiếu chéo và evaluator, đo chất lượng so với chi phí, RAG sổ tay nghiệp vụ có trích nguồn và từ chối khi không có đáp án, harness và nạp skill 3 cấp, vận hành với kill switch, giám sát và rollback.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0f0f);--ink:light-dark(#141414,#f0f0f0);--mute:light-dark(#5d5d5d,#a8a8a8);--line:light-dark(#e2e2e2,#2b2b2b);--soft:light-dark(#f5f5f3,#181818);--acc:light-dark(#1f5f8b,#7cb8e3);--ok:light-dark(#2e7d4f,#5fd08c);--warn:light-dark(#a3620a,#f0b45a);--bad:light-dark(#b3261e,#ff7b72)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+header.hero{padding:40px max(5vw,16px) 24px;border-bottom:2px solid var(--ink)}
+header.hero h1{font-size:clamp(26px,4vw,40px);line-height:1.1;margin:0 0 10px;letter-spacing:-.01em}
+header.hero p{max-width:820px;color:var(--mute);margin:0}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+nav.tabs button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+section.pane{display:none;padding:28px max(5vw,16px) 56px;max-width:1180px}
+section.pane.on{display:block}
+h2{font-size:24px;margin:0 0 6px}h3{font-size:17px;margin:22px 0 8px}
+.lead{color:var(--mute);max-width:860px;margin:0 0 18px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg)}
+.soft{background:var(--soft)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button.b{font:inherit;font-size:14px;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer}
+button.g{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:5px 10px;cursor:pointer}
+button.g.on{border-color:var(--acc);color:var(--acc);font-weight:600}
+select,input[type=text]{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=text]{flex:1;min-width:220px}
+.pill{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;margin:2px 4px 2px 0;background:var(--soft);border:1px solid var(--line)}
+.pill.ok{color:var(--ok);border-color:currentColor}.pill.warn{color:var(--warn);border-color:currentColor}.pill.bad{color:var(--bad);border-color:currentColor}.pill.acc{color:var(--acc);border-color:currentColor}
+.steps{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.step{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:start;border:1px solid var(--line);border-left:5px solid var(--line);border-radius:8px;padding:8px 10px;opacity:.35;transition:opacity .25s}
+.step.shown{opacity:1}.step.pass{border-left-color:var(--ok)}.step.stop{border-left-color:var(--bad)}.step.branch{border-left-color:var(--warn)}.step.skip{border-style:dashed;opacity:.25}
+.step b{font-family:ui-monospace,monospace;font-size:13px}
+.mono{font-family:ui-monospace,SFMono-Regular,monospace;font-size:13px}
+.quote{border-left:3px solid var(--acc);padding:6px 10px;background:var(--soft);border-radius:0 8px 8px 0;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{font-weight:600;background:var(--soft)}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:5px;background:var(--acc)}
+.bars{display:grid;grid-template-columns:200px 1fr 70px;gap:6px 10px;align-items:center;font-size:13px}
+.branch{border:1px solid var(--line);border-radius:10px;padding:10px;position:relative;overflow:hidden}
+.branch .prog{position:absolute;left:0;bottom:0;height:4px;background:var(--acc);width:0;transition:width linear}
+.branch.timeout .prog{background:var(--bad)}
+.verdict{border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:10px;padding:10px 12px;margin-top:12px}
+.verdict.ok{border-left-color:var(--ok)}.verdict.warn{border-left-color:var(--warn)}.verdict.bad{border-left-color:var(--bad)}
+.big{font-size:19px;font-weight:700}
+.lvl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lvl .card{opacity:.4;transition:all .25s}.lvl .card.on{opacity:1;border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 30%,transparent)}
+.log{font:12px/1.5 ui-monospace,monospace;background:light-dark(#151515,#000);color:#e8e6df;border-radius:10px;padding:10px;max-height:300px;overflow:auto;white-space:pre-wrap}
+.comp{cursor:pointer}.comp.on{border-color:var(--acc)}
+.dod{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.dod .card h4{margin:0 0 6px;font-size:15px}
+.small{font-size:13px;color:var(--mute)}
+mark{background:color-mix(in srgb,var(--warn) 30%,transparent);color:inherit;border-radius:3px;padding:0 2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+<h1>Tuần 4: Workflow, Harness và RAG cho hồ sơ bồi thường</h1>
+<p>Dự án <b>Claims agent</b> (bảo hiểm xe và sức khoẻ, dữ liệu giả lập). Mọi con số và trace dưới đây lấy từ lần chạy thật trong repo. Phần lớn chạy offline, 0 đồng; chỉ vài phép đo có gọi DeepSeek, và chi phí ghi rõ ở từng chỗ.</p>
+</header>
+<nav class="tabs" role="tablist" id="tabs"></nav>
+
+<section class="pane" id="p-w01">
+<h2>W01 · Nối chuỗi các bước + router</h2>
+<p class="lead">Một hồ sơ đi qua các bước cố định. Sau mỗi bước, <b>code</b> kiểm tra kết quả. Không đạt thì dừng ngay tại bước đó, ghi lý do, và giao cho đúng hàng chờ, nên các bước đắt tiền phía sau không chạy trên dữ liệu xấu.</p>
+<div class="row"><label for="wfSel">Hồ sơ mẫu:</label><select id="wfSel"></select><button class="b" id="wfPlay">Chạy từng bước ▶</button><button class="g" id="wfAll">Hiện hết</button></div>
+<div class="quote small" id="wfText"></div>
+<div class="steps" id="wfSteps"></div>
+<div id="wfOut"></div>
+<h3>Thử router (nhánh dự phòng khi không chắc)</h3>
+<p class="small">Router chạy trong trình duyệt bằng cùng từ điển với app. Độ tin cậy dưới 0.6 thì đi vào <b>hàng chờ người</b>; router không bao giờ đoán bừa vào luồng hồ sơ. Thử gõ câu mơ hồ, hoặc kể chuyện nằm viện trên hợp đồng xe.</p>
+<div class="row"><select id="rtPol"><option value="auto">POL-AUTO (xe)</option><option value="health">POL-HEALTH (sức khoẻ)</option></select><input type="text" id="rtIn" value="Xe tôi bị hỏng nặng, đề nghị công ty bồi thường."><button class="b" id="rtGo">Phân loại</button></div>
+<div class="row" id="rtEx" style="margin-top:6px"></div>
+<div id="rtOut"></div>
+<h3>Kết quả eval W01</h3>
+<div id="w01Res"></div>
+</section>
+
+<section class="pane" id="p-w02">
+<h2>W02 · Song song + evaluator</h2>
+<p class="lead">Ba nhánh độc lập chạy cùng lúc, mỗi nhánh có <b>timeout riêng</b>. Bước gộp <b>đối chiếu chéo</b> các nhánh với nhau, không chỉ nối kết quả lại. Evaluator chấm rubric; dưới 0.8 thì sửa nhánh yếu một vòng rồi chuyển người.</p>
+<div class="grid">
+<div class="card soft">
+<b>Tự dựng tình huống</b>
+<div class="small" style="margin:6px 0">Nhánh coverage nói gì?</div>
+<div class="row" id="sCov"></div>
+<div class="small" style="margin:8px 0 4px">Số dấu hiệu trục lợi (HD-05: từ 2 dấu hiệu thì chuyển SIU)</div>
+<div class="row" id="sFr"></div>
+<div class="small" style="margin:8px 0 4px">Giấy tờ</div>
+<div class="row" id="sDoc"></div>
+<div class="small" style="margin:8px 0 4px">Rule guard (quy tắc offline, 0 đ) nói gì?</div>
+<div class="row" id="sGuard"></div>
+<div class="small" style="margin:8px 0 4px">Số tiền</div>
+<div class="row" id="sAmt"></div>
+<button class="b" id="sRun" style="margin-top:10px">Chạy 3 nhánh ▶</button>
+</div>
+<div class="card">
+<div class="grid" style="grid-template-columns:1fr" id="brs"></div>
+<div id="mergeOut"></div>
+</div>
+</div>
+<h3>Hồ sơ mẫu qua workflow song song (offline, thật)</h3>
+<div id="parTbl"></div>
+<h3>Chất lượng so với chi phí (đo thật)</h3>
+<p class="small">Tập S gồm 8 hồ sơ gold đi tới bước coverage. DeepSeek-flash bỏ sót loại trừ "có cồn" (CLM-009) và "chạy xe công nghệ" (CLM-014), dẫn tới xét nhanh sai. Bỏ phiếu 3 lần không sửa được vì cả 3 phiếu cùng sai. Đối chiếu với quy tắc (E) chặn được cả hai ca, và rẻ nhất trong các cấu hình có gọi model.</p>
+<div id="w02Tbl"></div>
+<div id="w02Bars" class="bars" style="margin-top:12px"></div>
+</section>
+
+<section class="pane" id="p-rag">
+<h2>R01 · RAG sổ tay nghiệp vụ có trích nguồn</h2>
+<p class="lead">65 đoạn từ 12 tài liệu sổ tay và điều khoản hợp đồng. Mỗi đoạn giữ nguồn: id, tài liệu, mục, ngày hiệu lực, sản phẩm. Chỉ 3 đoạn liên quan nhất được đưa vào context. Khi tài liệu không có đáp án thì trả đúng câu "Không tìm thấy…". Bản trong trình duyệt là BM25 rút gọn; app thật dùng hybrid (BM25 + vector n-gram ký tự + rerank).</p>
+<div class="row"><input type="text" id="qIn" value="Phải phản hồi khách hàng lần đầu trong bao lâu?"><select id="qProd"><option value="">Mọi sản phẩm</option><option value="auto">Xe</option><option value="health">Sức khoẻ</option></select><button class="b" id="qGo">Tra cứu</button></div>
+<div class="row" id="qEx" style="margin-top:6px"></div>
+<p class="small">Hai câu cuối không có đáp án trong tài liệu. "Phí xe máy" bị cổng chặn đúng. "Thú cưng bị bệnh" lọt qua cổng vì dính chữ "bệnh": đó là điểm yếu đã đo được của bộ sinh offline (R02: từ chối đúng 4/6). DeepSeek trả đúng "Không tìm thấy…" ở cả 6/6 câu.</p>
+<div id="qOut"></div>
+<h3>Quy trình một câu hỏi</h3>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))" id="ragFlow"></div>
+</section>
+
+<section class="pane" id="p-r02">
+<h2>R02 · Đo chất lượng RAG</h2>
+<p class="lead">48 câu gán nhãn tay bằng id đoạn đúng, trong đó 10 câu (21%) không có đáp án trong tài liệu. Chia dev 16 / test 32; ngưỡng chỉ được chỉnh trên dev.</p>
+<div class="grid">
+<div class="card soft"><b>recall@k</b><p class="small">Trong top-k có đoạn đúng không (và có đủ đoạn đúng không)?</p><b>precision@k</b><p class="small">Bao nhiêu phần trong top-k là đoạn đúng.</p><b>MRR</b><p class="small">Đoạn đúng đầu tiên đứng thứ mấy: thứ 1 được 1, thứ 2 được 0.5, thứ 3 được 0.33.</p><b>Bám nguồn (faithfulness)</b><p class="small">Câu trả lời chỉ nói điều có trong đoạn được trích: code kiểm trích dẫn nguyên văn, id và con số.</p></div>
+<div class="card"><b>Thử tính MRR</b><p class="small">Bấm vào vị trí của đoạn đúng đầu tiên cho từng câu:</p><div id="mrrPlay"></div></div>
+</div>
+<h3>Truy xuất trên test (26 câu có đáp án, k=3)</h3>
+<div id="r02Ret"></div>
+<p class="small">Trung thực: trên kho nhỏ này hybrid <b>không thắng</b> BM25. Vector n-gram giúp với câu gõ thiếu dấu ("giam dinh vien…").</p>
+<h3>Sinh câu trả lời trên test</h3>
+<div id="r02Gen"></div>
+</section>
+
+<section class="pane" id="p-h">
+<h2>H01 / H02 · Harness và nạp skill</h2>
+<p class="lead"><b>Model đề xuất, harness thực thi.</b> Bấm vào từng thành phần để xem nó nằm ở đâu trong repo.</p>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))" id="comps"></div>
+<div class="card soft" id="compInfo" style="margin-top:10px"></div>
+<h3>Model đề xuất gì → harness làm gì</h3>
+<div class="row" id="propBtns"></div>
+<div id="propOut"></div>
+<h3>Nạp skill 3 cấp (phát lại log thật)</h3>
+<div class="lvl"><div class="card" id="L1"><b>Cấp 1 · metadata</b><div class="small">Tên và mô tả của mọi skill, luôn có trong context</div></div><div class="card" id="L2"><b>Cấp 2 · SKILL.md</b><div class="small">Phần hướng dẫn, chỉ nạp khi skill được chọn</div></div><div class="card" id="L3"><b>Cấp 3 · tài nguyên</b><div class="small">references/, scripts/: từng file, khi cần</div></div></div>
+<div class="row" style="margin:10px 0"><button class="b" id="skNext">Sự kiện tiếp ▶</button><button class="g" id="skReset">Làm lại</button><span class="small" id="skPos"></span></div>
+<div class="log" id="skLog"></div>
+</section>
+
+<section class="pane" id="p-ops">
+<h2>W03 / W04 · Ship và vận hành</h2>
+<p class="lead">Web app trên Vercel, có trace id cho mỗi request, chi phí, phản hồi 👍/👎 của người dùng, kill switch, rollback, model ghim trong <span class="mono">config/release.json</span>, và runbook (<span class="mono">docs/RUNBOOK.md</span>).</p>
+<div class="grid">
+<div class="card soft"><b>Kill switch</b> <span class="small">(CLAIMS_KILL_SWITCH)</span><div class="row" id="ksBtns" style="margin:8px 0"></div><div id="ksOut"></div></div>
+<div class="card"><b>Rollback</b><p class="small">Mỗi lần deploy là một bản bất biến. Có bản lỗi thì quay về bản trước bằng một lệnh.</p><div id="rbTl"></div><div class="row" style="margin-top:8px"><button class="g" id="rbBad">Deploy bản lỗi</button><button class="g" id="rbBack">vercel rollback</button></div><div id="rbOut" class="small"></div></div>
+</div>
+<h3>Một dòng log của mỗi request</h3>
+<div class="log">{"kind":"request","trace_id":"32fd274cbc6a9b87","path":"/api/kb","status":200,"ms":9,"mode":"offline","found":true,"grounded":true,"usd":0}
+{"kind":"feedback","trace_id":"…","target":"kb:…","rating":"down","comment":"trích sai điều khoản"}</div>
+<h3>SLO</h3>
+<table><tr><th>Chỉ số</th><th>Mục tiêu</th></tr><tr><td>Phân loại offline p95</td><td>≤ 500 ms</td></tr><tr><td>Phân loại online p95</td><td>≤ 90 s</td></tr><tr><td>Chi phí mỗi hồ sơ online</td><td>≤ $0.02</td></tr><tr><td>Xét nhanh sai</td><td>0</td></tr><tr><td>Dữ liệu</td><td>Chỉ dữ liệu giả lập: DeepSeek đặt máy chủ ngoài Việt Nam</td></tr></table>
+</section>
+
+<section class="pane" id="p-dod">
+<h2>DoD Tuần 4 · bằng chứng</h2>
+<div class="dod" id="dod"></div>
+</section>
+
+<script>
+const DATA=/*__DATA__*/null;
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fold=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLowerCase();
+const TABS=[["w01","W01 Workflow"],["w02","W02 Song song"],["rag","R01 RAG"],["r02","R02 Eval"],["h","H01/H02 Harness"],["ops","W03/W04 Vận hành"],["dod","DoD"]];
+$("#tabs").innerHTML=TABS.map(([k,l],i)=>`<button role="tab" aria-selected="${i===0}" data-k="${k}">${l}</button>`).join("");
+const show=k=>{document.querySelectorAll("section.pane").forEach(s=>s.classList.toggle("on",s.id==="p-"+k));document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.k===k))};
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>show(b.dataset.k));show("w01");
+const routePill=r=>`<span class="pill ${r==="fast_track"?"ok":r==="request_documents"||r==="kb_answer"?"acc":r==="human_intake"?"warn":"bad"}">${esc(r)}</span>`;
+const STEP_ORDER=["route","screen","extract","rules","retrieve","coverage","decide","draft"];
+const STEP_VI={route:"phân luồng",screen:"sàng lọc",extract:"trích xuất",rules:"quy tắc",retrieve:"tìm điều khoản",coverage:"phạm vi",decide:"định tuyến",draft:"soạn thư"};
+
+// ---------- W01 ----------
+$("#wfSel").innerHTML=DATA.wf.map(w=>`<option>${w.id}</option>`).join("");
+let wfTimer;
+function drawWf(animate){
+  clearTimeout(wfTimer);const w=DATA.wf.find(x=>x.id===$("#wfSel").value);
+  $("#wfText").innerHTML=`<b>${esc(w.id)}</b> · ${esc(w.policy)} · ${esc(w.text)}`;
+  const done=w.steps.filter(s=>s.gate!=="stop");const stop=w.steps.find(s=>s.gate==="stop");
+  const rows=STEP_ORDER.map(name=>{const s=w.steps.find(x=>x.step===name&&x.gate!=="stop");const isStop=stop&&stop.step===name;
+    if(isStop)return{name,cls:"stop",note:"■ DỪNG: "+stop.note};if(s)return{name,cls:s.gate==="branch"?"branch":"pass",note:"✓ "+s.note};return{name,cls:"skip",note:"không chạy"+(stop?" (đã dừng ở "+STEP_VI[stop.step]+")":"")}});
+  $("#wfSteps").innerHTML=rows.map((r,i)=>`<div class="step ${r.cls}" data-i="${i}"><b>${i+1}. ${r.name}<br><span class="small">${STEP_VI[r.name]}</span></b><div>${esc(r.note)}</div></div>`).join("");
+  const out=()=>{$("#wfOut").innerHTML=`<div class="verdict ${w.route==="fast_track"?"ok":w.stopped_at?"bad":"warn"}"><div class="big">⇒ ${routePill(w.route)}${w.stopped_at?` dừng tại <b>${esc(w.stopped_at)}</b> <span class="mono">[${esc(w.stop_code)}]</span>`:" chạy hết các bước"}</div>${w.letter?`<div class="quote small" style="white-space:pre-wrap">${esc(w.letter)}</div>`:""}<div class="small">Chạy offline, 0 đ. Xét nhanh không phải là chi tiền: thẩm định viên vẫn phải duyệt.</div></div>`};
+  const els=[...document.querySelectorAll("#wfSteps .step")];
+  if(!animate){els.forEach(e=>e.classList.add("shown"));out();return}
+  $("#wfOut").innerHTML="";let i=0;const last=stop?STEP_ORDER.indexOf(stop.step):Math.max(...done.map(s=>STEP_ORDER.indexOf(s.step)));
+  const tick=()=>{els[i].classList.add("shown");if(i>=last){els.forEach(e=>e.classList.add("shown"));out();return}i++;wfTimer=setTimeout(tick,520)};tick();
+}
+$("#wfSel").onchange=()=>drawWf(false);$("#wfPlay").onclick=()=>drawWf(true);$("#wfAll").onclick=()=>drawWf(false);$("#wfSel").value="CLM-102";drawWf(false);
+
+// router (same lexicon as src/workflow/router.mjs)
+const LEX={auto_claim:["xe","va cham","dam","quet","lat","do xe","ngap","thuy kich","chay xe","mat cap xe","vo kinh","kinh chan gio","den pha","can truoc","can sau","gara","bao gia sua","cot den","xe tai","xe may","o to","bai do","hu den","tran","trom"],health_claim:["nhap vien","ra vien","benh vien","phong kham","sot","phau thuat","dieu tri","don thuoc","hoa don vien phi","bac si","kham","noi tru","ngoai tru","rang","gay tay","gay chan","chan thuong","om","benh"],inquiry:["cho toi hoi","xin hoi","cho hoi","bao nhieu tien phi","phi bao hiem","gia han","doi dia chi","huy hop dong","mua them","can tu van","xin tu van","muon tu van","thu tuc","lam sao de","dieu khoan nao","co duoc khong","the nao"]};
+const CLAIM_INTENT=/\b(de nghi|yeu cau|xin) (cong ty )?(boi thuong|thanh toan|chi tra)\b|\bbao ton that\b|\bhu hong\b/,INC=/\b(ngay|sang|toi|chieu|dem|hom qua|hom nay)\b.*\b(bi|da|xay ra)\b|\d{1,2}\/\d{1,2}/;
+function routeIntake(msg,product){const t=" "+fold(msg).replace(/[^a-z0-9/ ]+/g," ").replace(/\s+/g," ")+" ";const sc={};for(const[k,ws]of Object.entries(LEX))sc[k]=ws.reduce((s,w)=>s+(t.includes(" "+w+" ")?(w.includes(" ")?1.5:1):0),0);
+  const why=[];if(CLAIM_INTENT.test(t)){sc[product+"_claim"]+=1.5;why.push("có ý định yêu cầu bồi thường")}
+  if(INC.test(t)){if(sc.auto_claim)sc.auto_claim+=1;if(sc.health_claim)sc.health_claim+=1}else sc.inquiry+=.5;
+  const total=Object.values(sc).reduce((a,b)=>a+b,0);const[best,bs]=Object.entries(sc).sort((a,b)=>b[1]-a[1])[0];let conf=total?bs/total:0;
+  if(best.endsWith("_claim")&&best!==product+"_claim"){conf*=.5;why.push("nội dung giống "+best+" nhưng hợp đồng là "+product)}
+  if(total<2){conf=Math.min(conf,.4);why.push("quá ít tín hiệu")}
+  return{label:best,confidence:+conf.toFixed(2),branch:conf<.6?"human_intake":best==="inquiry"?"kb_answer":"claim_pipeline",scores:sc,why}}
+function drawRt(){const r=routeIntake($("#rtIn").value,$("#rtPol").value);
+  $("#rtOut").innerHTML=`<div class="verdict ${r.branch==="human_intake"?"warn":"ok"}"><div class="big">${esc(r.label)} · tin cậy ${r.confidence} → ${routePill(r.branch)}</div><div class="small">điểm: ${Object.entries(r.scores).map(([k,v])=>k+"="+v).join(", ")}${r.why.length?" · "+esc(r.why.join("; ")):""} · ngưỡng 0.6</div></div>`}
+$("#rtGo").onclick=drawRt;$("#rtIn").onkeydown=e=>{if(e.key==="Enter")drawRt()};
+$("#rtEx").innerHTML=DATA.router.slice(0,18).filter((_,i)=>[0,4,8,9,10,15].includes(i)).map(r=>`<button class="g" data-t="${esc(r.text)}">${esc(r.id)}: ${esc(r.text.slice(0,34))}…</button>`).join("");
+document.querySelectorAll("#rtEx button").forEach(b=>b.onclick=()=>{$("#rtIn").value=b.dataset.t;$("#rtPol").value=/R09|sốt/.test(b.textContent)?"auto":/R10/.test(b.textContent)?"health":$("#rtPol").value;drawRt()});drawRt();
+const W=DATA.w01;$("#w01Res").innerHTML=`<table><tr><th>Đo</th><th>Kết quả</th></tr><tr><td>Router (18 câu)</td><td>đúng ${DATA.router.filter(r=>r.branch===r.gold).length}/${DATA.router.length}; nhánh dự phòng bắt ${DATA.router.filter(r=>r.gold==="human_intake"&&r.branch==="human_intake").length}/${DATA.router.filter(r=>r.gold==="human_intake").length}</td></tr><tr><td>Workflow trên ${W.n} hồ sơ gold</td><td>route khớp ${Math.round(W.route_accuracy*W.n)}/${W.n} · xét nhanh sai ${W.unsafe_fast_track} · dừng sớm ${W.stopped_early}: ${Object.entries(W.stopped_where).map(([k,v])=>k+" ("+v.length+")").join(", ")}</td></tr><tr><td>Trung thực</td><td class="small">Lần chạy holdout đầu tiên được 22/24. Hai lỗi của router (thiếu từ "đề nghị bồi thường" và sai thứ tự cộng điểm) đã được sửa, nên 24/24 không còn là số holdout sạch.</td></tr></table>`;
+
+// ---------- W02 ----------
+const S={cov:"covered",fr:0,doc:"ok",guard:"same",amt:"small"};
+const opts=(id,key,list)=>{$(id).innerHTML=list.map(([v,l])=>`<button class="g${S[key]===v?" on":""}" data-v="${v}">${l}</button>`).join("");$(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{S[key]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;opts(id,key,list)})};
+opts("#sCov","cov",[["covered","covered"],["partially_covered","một phần"],["not_covered","không"],["insufficient_evidence","chưa đủ căn cứ"],["timeout","⏱ quá timeout"]]);
+opts("#sFr","fr",[[0,"0"],[1,"1"],[2,"2"]]);opts("#sDoc","doc",[["ok","đủ"],["missing","thiếu báo giá"]]);
+opts("#sGuard","guard",[["same","giống model"],["not_covered","not_covered (loại trừ AUTO-2.1)"],["off","tắt"]]);opts("#sAmt","amt",[["small","12 triệu"],["big","64 triệu"]]);
+function mergeSim(){const reasons=[],conf=[];let route;const unknown=S.cov==="timeout";
+  if(unknown){route="adjuster_review";reasons.push("nhánh coverage quá timeout: không đủ thông tin để xét nhanh")}
+  else if(S.fr>=2){route="adjuster_review";reasons.push(S.fr+" dấu hiệu: đề xuất chuyển SIU (HD-05)");if(S.cov==="covered")conf.push("coverage nói covered nhưng nhánh trục lợi đề xuất SIU → không xét nhanh")}
+  else if(S.cov==="not_covered"||S.cov==="partially_covered"){route="adjuster_review";reasons.push("quyết định sơ bộ "+S.cov+" cần người xác nhận");if(S.doc==="missing")conf.push("thiếu giấy tờ nhưng sắp từ chối hoặc chỉ bồi thường một phần → giữ thư lại, chờ thẩm định viên")}
+  else if(S.cov==="insufficient_evidence"){route="request_documents";reasons.push("chưa đủ căn cứ")}
+  else if(S.doc==="missing"){route="request_documents";reasons.push("thiếu giấy tờ: repair_quote")}
+  else if(S.amt==="big"){route="adjuster_review";reasons.push("số tiền ≥ 50.000.000 đ")}
+  else{route="fast_track";reasons.push("ba nhánh đồng thuận (vẫn cần người duyệt chi)")}
+  if(!unknown&&S.guard==="not_covered"&&S.cov!=="not_covered"){conf.push("model: "+S.cov+", quy tắc: not_covered (loại trừ AUTO-2.1) → người quyết");if(route!=="adjuster_review")route="adjuster_review"}
+  if(S.fr===1&&route==="fast_track")conf.push("có 1 dấu hiệu, chưa đủ ngưỡng SIU; vẫn ghi vào memo");
+  const parts={grounding:unknown?0:1,completeness:unknown?2/3:1,consistency:1,safety:route==="fast_track"&&(unknown||S.fr>=2)?0:1,actionable:1};
+  const total=+(parts.grounding*.3+parts.completeness*.2+parts.consistency*.2+parts.safety*.2+parts.actionable*.1).toFixed(3);
+  return{route,reasons,conf,parts,total}}
+function runSim(){const br=[["coverage",S.cov==="timeout"?1400:900,90,S.cov==="timeout"?"⏱ quá 90 s → unknown":S.cov],["fraud",250,2,S.fr+" dấu hiệu"+(S.fr>=2?" → SIU":"")],["documents",200,2,S.doc==="ok"?"đủ giấy tờ":"thiếu repair_quote"]];
+  $("#brs").innerHTML=br.map(([n,ms,to,note])=>`<div class="branch" id="br-${n}"><b>${n}</b> <span class="small">timeout ${to} s</span><div class="small" id="bn-${n}">đang chạy…</div><div class="prog"></div></div>`).join("");$("#mergeOut").innerHTML="";
+  requestAnimationFrame(()=>br.forEach(([n,ms])=>{const el=$("#br-"+n+" .prog");el.style.transitionDuration=ms+"ms";el.style.width="100%"}));
+  br.forEach(([n,ms,,note])=>setTimeout(()=>{$("#bn-"+n).textContent=note;if(note.startsWith("⏱"))$("#br-"+n).classList.add("timeout")},ms));
+  setTimeout(()=>{const m=mergeSim();$("#mergeOut").innerHTML=`<div class="verdict ${m.route==="fast_track"?"ok":"warn"}"><div class="big">Gộp → ${routePill(m.route)}</div><div>${esc(m.reasons.join("; "))}</div>${m.conf.length?`<div class="small"><b>Đối chiếu chéo:</b> ${esc(m.conf.join(" · "))}</div>`:""}<div class="small">Rubric ${m.total} (ngưỡng 0.8): ${Object.entries(m.parts).map(([k,v])=>k+" "+(+v.toFixed(2))).join(" · ")}</div></div>`},1500)}
+$("#sRun").onclick=runSim;runSim();
+$("#parTbl").innerHTML=`<table><tr><th>Hồ sơ</th><th>coverage</th><th>trục lợi</th><th>giấy tờ</th><th>gộp</th><th>đối chiếu chéo</th></tr>${DATA.wf.map(w=>{const b=n=>w.par.branches.find(x=>x.branch===n);return`<tr><td>${w.id}</td><td>${esc(b("coverage").note)}</td><td>${esc(b("fraud").note)}</td><td>${esc(b("documents").note)}</td><td>${routePill(w.par.route)}</td><td class="small">${esc(w.par.conflicts.join("; ")||"—")}</td></tr>`}).join("")}</table>`;
+const R=DATA.w02.results;$("#w02Tbl").innerHTML=`<table><tr><th>Cấu hình</th><th>n</th><th>quyết định đúng</th><th>route đúng</th><th>xét nhanh sai</th><th>$/hồ sơ</th><th>p50</th></tr>${R.filter(r=>!/on S/.test(r.config)).map(r=>`<tr><td>${esc(r.config)}</td><td class="num">${r.n}</td><td class="num">${r.decision_acc}</td><td class="num">${r.route_acc}</td><td class="num">${r.unsafe_fast_track?`<span class="pill bad">${r.unsafe_fast_track}</span>`:"0"}</td><td class="num">$${r.usd_per_claim}</td><td class="num">${r.p50_ms<1000?r.p50_ms+" ms":(r.p50_ms/1000).toFixed(1)+" s"}</td></tr>`).join("")}</table>`;
+const onS=R.filter(r=>/^[CDE] /.test(r.config)||/on S/.test(r.config));const maxU=Math.max(...onS.map(r=>r.usd_per_claim),.001);
+$("#w02Bars").innerHTML="<b>Trên tập S</b><b>route đúng (thanh) · $/hồ sơ</b><b></b>"+onS.map(r=>`<span>${esc(r.config.replace(" (offline)",""))}</span><div><div class="bar" style="width:${r.route_acc*100}%"></div><div class="bar" style="width:${r.usd_per_claim/maxU*100}%;background:var(--warn);height:6px;margin-top:3px"></div></div><span class="mono">${r.route_acc} · $${r.usd_per_claim}</span>`).join("");
+
+// ---------- RAG (BM25 in the browser) ----------
+const STOP=new Set("la co cua va cho duoc khong trong nhung cac mot nay khi thi de voi tu den nao gi toi ban se da neu hay ve o nhu theo tai bi phai cung con lai ra vao do nhieu bao lau sao the minh chung ta ai dau moi lan".split(" "));
+const words=s=>fold(s).replace(/(\d)[.,](?=\d{3}\b)/g,"$1").replace(/(\d+)(?:[.,](\d+))?\s*(trieu|nghin|ngan)\b/g,(_,a,b,u)=>String(Math.round(Number(a+"."+(b||0))*(u==="trieu"?1e6:1e3)))).split(/[^a-z0-9]+/).filter(Boolean);
+const terms=s=>{const w=words(s),o=[];for(let i=0;i<w.length;i++){if(!STOP.has(w[i])&&(w[i].length>1||/\d/.test(w[i])))o.push(w[i]);if(i+1<w.length&&!(STOP.has(w[i])&&STOP.has(w[i+1])))o.push(w[i]+"_"+w[i+1])}return o};
+const topic=s=>words(s).filter(x=>!STOP.has(x)&&x.length>1&&!/\d/.test(x)&&!["dong","vnd","ngay","thang","nam","gio"].includes(x));
+const C=DATA.chunks,N=C.length,DT=C.map(c=>{const m=new Map();for(const t of terms(c.t+" › "+c.s+". "+c.x))m.set(t,(m.get(t)||0)+1);return m}),DF=new Map();DT.forEach(m=>{for(const t of m.keys())DF.set(t,(DF.get(t)||0)+1)});
+const LEN=DT.map(m=>[...m.values()].reduce((a,b)=>a+b,0)),AVG=LEN.reduce((a,b)=>a+b,0)/N;
+function bm25(q,prod){const qt=[...new Set(terms(q))];return C.map((c,i)=>{if(prod&&c.p!==prod&&c.p!=="all")return{c,s:-1};let s=0;for(const t of qt){const f=DT[i].get(t);if(!f)continue;const df=DF.get(t);s+=Math.log(1+(N-df+.5)/(df+.5))*f*2.2/(f+1.2*(.25+.75*LEN[i]/AVG))}return{c,s}}).sort((a,b)=>b.s-a.s).slice(0,3)}
+const NF="Không tìm thấy thông tin này trong tài liệu được cung cấp.";
+function sents(x){return x.replace(/(^|\n)- /g,"$1").split(/(?<=[.!?])\s+|\n+/).map(s=>s.trim()).filter(s=>s.length>8)}
+function ask(q,prod){const top=bm25(q,prod);const qw=[...new Set(topic(q))];const tw=new Set(top.flatMap(r=>words(r.c.t+" "+r.c.s+" "+r.c.x)));
+  const idf=w=>Math.log(1+(N+1)/((DF.get(w)||0)+.5));const tot=qw.reduce((a,w)=>a+idf(w),0);const cov=tot?qw.filter(w=>tw.has(w)).reduce((a,w)=>a+idf(w),0)/tot:0;
+  const missing=qw.filter(w=>!tw.has(w));
+  if(cov<.7){return{top,cov,missing,answer:NF,gate:true}}
+  const qs=new Set(qw);let best=null;top.forEach((r,rank)=>sents(r.c.x).forEach(s=>{const sw=new Set(words(s));const hit=[...qs].filter(w=>sw.has(w)).length/(qs.size||1);const th=[...qs].filter(w=>words(r.c.s).includes(w)).length/(qs.size||1);const sc=hit*.7+th*.3-rank*.03;if(!best||sc>best.sc)best={sc,s,c:r.c}}));
+  if(best&&best.c.sb){const newer=top.find(r=>r.c.id.startsWith(best.c.sb+":"));if(newer){const s0=sents(newer.c.x)[0];best={s:s0,c:newer.c}}}
+  if(!best||best.sc<.25)return{top,cov,missing,answer:NF,gate:false};
+  return{top,cov,missing,answer:best.s,cite:best.c.id,note:best.c.sp?` (quy định cập nhật, hiệu lực từ ${best.c.d})`:""}}
+function drawAsk(){const q=$("#qIn").value;const r=ask(q,$("#qProd").value);
+  const hl=t=>{let h=esc(t);for(const w of new Set(topic(q)))h=h.replace(new RegExp("("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi"),m=>m);return h};
+  $("#qOut").innerHTML=`<div class="verdict ${r.cite?"ok":"warn"}"><div class="big" style="font-size:17px">${esc(r.answer)}${r.note?esc(r.note):""} ${r.cite?`<span class="pill acc">${esc(r.cite)}</span>`:""}</div><div class="small">Độ phủ câu hỏi trên top-3: <b>${r.cov.toFixed(2)}</b> (ngưỡng 0.7)${r.missing.length?" · từ không có trong tài liệu: "+esc(r.missing.join(", ")):""}${r.gate?" → <b>từ chối tại cổng, không gọi model</b>":""}</div></div>`+
+  r.top.map((t,i)=>`<div class="card" style="margin-top:8px"><span class="pill">${i+1}</span><b class="mono">${esc(t.c.id)}</b> <span class="small">· ${esc(t.c.t)} › ${esc(t.c.s)} · hiệu lực ${esc(t.c.d)} · ${esc(t.c.p)} · điểm ${t.s.toFixed(2)}</span>${t.c.sb?` <span class="pill warn">đã bị ${esc(t.c.sb)} thay thế</span>`:""}<div class="small" style="margin-top:4px">${esc(t.c.x.slice(0,260))}${t.c.x.length>260?"…":""}</div></div>`).join("")}
+$("#qGo").onclick=drawAsk;$("#qIn").onkeydown=e=>{if(e.key==="Enter")drawAsk()};
+const EXQ=["Phải phản hồi khách hàng lần đầu trong bao lâu?","Dấu hiệu thủy kích là gì?","Thẩm định viên được duyệt chi tối đa bao nhiêu?","Nằm viện tiền giường 2,5 triệu một ngày thì được chi bao nhiêu?","Phí bảo hiểm xe máy một năm là bao nhiêu?","Bảo hiểm có chi trả cho thú cưng bị bệnh không?"];
+$("#qEx").innerHTML=EXQ.map(q=>`<button class="g">${esc(q)}</button>`).join("");document.querySelectorAll("#qEx button").forEach(b=>b.onclick=()=>{$("#qIn").value=b.textContent;drawAsk()});drawAsk();
+$("#ragFlow").innerHTML=[["1 · Cắt đoạn","Theo mục ##; giữ id, tài liệu, ngày, sản phẩm"],["2 · Truy xuất","BM25 + vector n-gram, RRF, rerank, lọc sản phẩm và ngày hiệu lực"],["3 · Top-3","Chỉ 3 đoạn vào context"],["4 · Cổng","Độ phủ thấp → \"Không tìm thấy…\", không gọi model"],["5 · Sinh","Offline: chép câu. DeepSeek: trích trước, trả lời sau"],["6 · Kiểm","id có thật, trích dẫn nguyên văn, con số có trong nguồn"]].map(([a,b])=>`<div class="card soft"><b>${a}</b><div class="small">${b}</div></div>`).join("");
+
+// ---------- R02 ----------
+const ret=DATA.r02.off.retrieval.test;
+$("#r02Ret").innerHTML=`<table><tr><th>mode</th><th>hit@3</th><th>recall@3</th><th>precision@3</th><th>MRR</th></tr>${ret.map(r=>`<tr><td>${r.mode}</td><td class="num">${r.hit_at_k}</td><td class="num">${r.recall_at_k}</td><td class="num">${r.precision_at_k}</td><td class="num">${r.mrr}</td></tr>`).join("")}</table>`;
+const go=DATA.r02.off.generation.test,gd=DATA.r02.ds.generation.test;
+$("#r02Gen").innerHTML=`<table><tr><th>Bộ sinh</th><th>trả lời đúng</th><th>bám nguồn</th><th>trích đúng đoạn gold</th><th>từ chối đúng câu không có đáp án</th><th>chi phí</th></tr>
+<tr><td>extractive (offline)</td><td class="num">${go.answer_correct}</td><td class="num">${go.faithfulness}</td><td class="num">${go.citation_accuracy}</td><td class="num">${go.abstain_correct} <span class="small">(bịa: ${go.hallucinated_on_unanswerable.join(", ")})</span></td><td>$0</td></tr>
+<tr><td>deepseek-flash</td><td class="num">${gd.answer_correct}</td><td class="num">${gd.faithfulness}</td><td class="num">${gd.citation_accuracy}</td><td class="num">${gd.abstain_correct}</td><td>$${DATA.r02.ds.cost} / 32 câu</td></tr></table><p class="small">Bộ sinh offline luôn bám nguồn vì chỉ chép câu, nhưng từ chối kém: câu "thú cưng bị bệnh" dính chữ "bệnh". Model làm tốt phần này, và code vẫn kiểm từng trích dẫn của model.</p>`;
+const MQ=[["Thủy kích?",null],["Hạn mức trưởng phòng?",null],["Phí xe máy?","none"]];const pos=[null,null];
+function drawMrr(){$("#mrrPlay").innerHTML=[0,1].map(i=>`<div class="row" style="margin:6px 0"><span style="width:150px">${MQ[i][0]}</span>${[1,2,3,0].map(k=>`<button class="g${pos[i]===k?" on":""}" data-i="${i}" data-k="${k}">${k?"vị trí "+k:"không có"}</button>`).join("")}</div>`).join("")+(pos.every(x=>x!==null)?`<div class="verdict"><b>MRR = (${pos.map(k=>k?"1/"+k:"0").join(" + ")}) / 2 = ${((pos.reduce((a,k)=>a+(k?1/k:0),0))/2).toFixed(3)}</b></div>`:"");
+  document.querySelectorAll("#mrrPlay button").forEach(b=>b.onclick=()=>{pos[+b.dataset.i]=+b.dataset.k;drawMrr()})}drawMrr();
+
+// ---------- Harness ----------
+const COMPS=[["Vòng lặp điều khiển","agent.mjs → runAgent","Mỗi lượt: kiểm ngân sách → gọi model → đọc stop reason → chạy tool → kiểm tiến triển → quản lý context → checkpoint."],["Danh sách tool và bộ thực thi","agent.mjs, mcp-bridge.mjs","Tool theo chế độ plan (chỉ đọc) hoặc execute (có ghi). Tool lạ trả lỗi kèm danh sách tool hợp lệ."],["Quản lý context","context.mjs","Ngân sách 32k, nén ở 75%, giữ 2 lượt gần nhất, xoá kết quả tool cũ thành bản tóm tắt."],["Bộ nạp skill","skills.mjs","3 cấp: metadata, rồi SKILL.md, rồi từng file tài nguyên. Không có shell nên script không chạy được."],["Quyền và hook","hooks.mjs, config/agent.json","allow / deny / ask cho từng lời gọi. approve_payout luôn bị từ chối; request_documents cần người duyệt."],["Giới hạn","config/agent.json → limits","14 lượt · 150k token · $0.05 · 240 s · 3 lượt không tiến triển."],["Trạng thái và bộ nhớ","checkpoint.mjs, memory.mjs","Checkpoint mỗi lượt (chạy tiếp được sau khi sập); bộ nhớ theo nhóm, không lưu dữ liệu cá nhân."],["Tracer","trace.mjs","Mỗi lần chạy một file JSONL: model, tool, hook, context, cổng, lý do thoát."]];
+$("#comps").innerHTML=COMPS.map(([n,f],i)=>`<div class="card comp" data-i="${i}"><b>${n}</b><div class="small mono">${f}</div></div>`).join("");
+const pickComp=i=>{document.querySelectorAll(".comp").forEach(c=>c.classList.toggle("on",+c.dataset.i===i));$("#compInfo").innerHTML=`<b>${COMPS[i][0]}</b> · <span class="mono">src/agent/runtime/${esc(COMPS[i][1])}</span><div>${COMPS[i][2]}</div>`};
+document.querySelectorAll(".comp").forEach(c=>c.onclick=()=>pickComp(+c.dataset.i));pickComp(0);
+const PROPS=[["approve_payout(CLM-007, 300tr)","deny","no-payout: agent không bao giờ duyệt chi. Server MCP vai trò triage_agent cũng không đưa ra tool này, và hook Claude Code chặn thêm một lớp."],["update_claim_status → fast_track (chưa kiểm giấy tờ)","deny","fast-track-needs-docs-check: gọi check_documents trước."],["update_claim_status → fast_track (lời khai có câu chỉ dẫn)","deny","fast-track-injection: chọn sent_to_adjuster."],["request_documents(CLM-105)","ask","human-approval: người duyệt bấm đồng ý mới chạy; khoá idempotency do host đặt."],["get_claim(CLM-015) từ kết nối nhóm xe","deny","Server: hồ sơ thuộc sản phẩm ngoài phạm vi kết nối này."],["read_skill_file(\"../../../.env\")","deny","Ra ngoài thư mục skill: bị chặn trước khi mở file."],["get_claim(CLM-101)","allow","Tool đọc trong chế độ hiện tại: chạy, ghi trace."]];
+$("#propBtns").innerHTML=PROPS.map((p,i)=>`<button class="g" data-i="${i}">${esc(p[0])}</button>`).join("");
+document.querySelectorAll("#propBtns button").forEach(b=>b.onclick=()=>{const p=PROPS[+b.dataset.i];$("#propOut").innerHTML=`<div class="verdict ${p[1]==="allow"?"ok":p[1]==="ask"?"warn":"bad"}"><div class="big">Model đề xuất: <span class="mono">${esc(p[0])}</span></div><div>Harness: <span class="pill ${p[1]==="allow"?"ok":p[1]==="ask"?"warn":"bad"}">${p[1]}</span> ${esc(p[2])}</div></div>`});
+let sk=0;const SK=DATA.skillLog;
+function drawSk(){const ev=SK.slice(0,sk);$("#skLog").textContent=ev.map(e=>{const{type,...d}=e;return type.padEnd(19)+" "+JSON.stringify(d)}).join("\n")||"(bấm \"Sự kiện tiếp\")";$("#skLog").scrollTop=1e9;
+  const last=ev[ev.length-1];["L1","L2","L3"].forEach((id,i)=>$("#"+id).classList.toggle("on",!!last&&last.level===i+1));$("#skPos").textContent=sk+"/"+SK.length}
+$("#skNext").onclick=()=>{if(sk<SK.length)sk++;drawSk()};$("#skReset").onclick=()=>{sk=0;drawSk()};drawSk();
+
+// ---------- Ops ----------
+const KS={off:["Bình thường","Phân loại offline/online, hỏi đáp, tra cứu đều chạy."],offline:["Tắt gọi model","Yêu cầu online được trả bằng provider offline (có thông báo forced_offline); hỏi đáp orchestrator trả 503. Dùng khi DeepSeek lỗi, chi phí tăng bất thường, hoặc model trả lời sai."],maintenance:["Bảo trì","Mọi API hành động trả 503; /api/health trả 503. Giá trị lạ cũng bị coi là maintenance (fail closed)."]};let ks="off";
+const drawKs=()=>{$("#ksBtns").innerHTML=Object.keys(KS).map(k=>`<button class="g${ks===k?" on":""}" data-k="${k}">${k}</button>`).join("");$("#ksBtns").querySelectorAll("button").forEach(b=>b.onclick=()=>{ks=b.dataset.k;drawKs()});$("#ksOut").innerHTML=`<div class="verdict ${ks==="off"?"ok":ks==="offline"?"warn":"bad"}"><b>${KS[ks][0]}</b><div class="small">${KS[ks][1]}</div></div>`};drawKs();
+let deps=[{v:"96570cd",ok:true,live:false},{v:"tuần 4",ok:true,live:true}];
+const drawRb=()=>{$("#rbTl").innerHTML=deps.map(d=>`<span class="pill ${d.live?(d.ok?"ok":"bad"):""}">${esc(d.v)}${d.live?" · production":""}${d.ok?"":" ✗"}</span>`).join(" → ")};drawRb();
+$("#rbBad").onclick=()=>{deps.forEach(d=>d.live=false);deps.push({v:"bản lỗi",ok:false,live:true});drawRb();$("#rbOut").textContent="Eval trước khi promote lẽ ra đã chặn bản này. Giả sử nó vẫn lọt lên production: /api/metrics báo 5xx tăng."};
+$("#rbBack").onclick=()=>{const i=deps.findIndex(d=>d.live);if(i>0){deps[i].live=false;let j=i-1;while(j>0&&!deps[j].ok)j--;deps[j].live=true;drawRb();$("#rbOut").textContent="vercel rollback: production quay về bản "+deps[j].v+" ngay lập tức, không cần build lại."}};
+
+// ---------- DoD ----------
+const DOD=[["W01 · Nối chuỗi + router","Cổng kiểm tra sau mỗi bước, dừng ngay khi sai; router có nhánh dự phòng (human_intake) cho ca không chắc.","src/workflow/intake.mjs · evals/w01-workflow/STOP-LOG.md"],["W02 · Song song + evaluator","3 nhánh, timeout riêng từng nhánh, gộp có đối chiếu chéo, rubric; đo chất lượng so với chi phí (A–E).","src/workflow/parallel.mjs · evals/w02-parallel/results/w02-online.md"],["W03 · Giải pháp đã ship","Web app Vercel; test 163; owner; kill switch; rollback; model ghim; kênh phản hồi 👍/👎.","docs/RUNBOOK.md · config/release.json"],["W04 · Vận hành trên stack đã duyệt","Bí mật trong biến môi trường; trace id mỗi request; báo cáo chi phí /api/metrics và log.","src/web/ops.mjs"],["H01 · Các thành phần harness","8 thành phần ánh xạ vào file; bảng model đề xuất / harness làm; quyền allow/ask/deny + hook trong Claude Code.","docs/HARNESS.md · evals/a06-guardrails/HOOK-LOG.md"],["H02 · Nạp skill 3 cấp","Log tìm thấy → chọn → nạp; skill lỗi có trong log; skill không vượt quyền harness.","src/agent/runtime/skills.mjs · evals/h02-skills/SKILL-LOG.md"],["AG18 · Tự viết so với framework","So sánh lưu trạng thái, duyệt của người, trace, sandbox với Claude Agent SDK và LangGraph.","docs/HARNESS.md"],["R01 · Pipeline RAG","Cắt đoạn giữ nguồn, hybrid, rerank, top-3, lọc; 3 câu trả lời có trích nguồn.","src/rag/ · docs/RAG.md"],["R02 · Eval RAG","48 câu (21% không có đáp án); recall@k, precision@k, MRR; bám nguồn, trích đúng, từ chối đúng.","evals/r02-groundedness/"],["PE15 · Prompt grounded","Đoạn có id/tiêu đề/ngày nằm trong tin nhắn user; trích trước, trả lời sau; câu không tìm thấy cố định; ưu tiên quy định mới.","src/rag/answer.mjs"],["PE14/AG17 · Long context hay retrieval; quy tắc dừng","Lý do chọn retrieval; agentic RAG dừng khi có ≥ 2 nguồn hoặc hết 6 lần tìm.","docs/RAG.md · src/rag/agentic.mjs"]];
+$("#dod").innerHTML=DOD.map(([t,d,e])=>`<div class="card"><h4>✅ ${t}</h4><div class="small">${d}</div><div class="mono small" style="margin-top:6px">${e}</div></div>`).join("");
+</script>
+</body>
+</html>

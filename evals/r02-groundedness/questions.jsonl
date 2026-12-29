@@ -1,0 +1,48 @@
+{"id":"Q01","split":"dev","type":"fact","question":"Làm sao nhận biết xe bị thủy kích?","gold":["HD-03:nhan-dien-thuy-kich"],"must":["buong dot|tay bien"],"answerable":true}
+{"id":"Q02","split":"dev","type":"numeric","question":"Thẩm định viên được tự duyệt khoản chi tối đa bao nhiêu tiền?","gold":["HD-08:han-muc-phe-duyet"],"must":["50.000.000|50000000"],"answerable":true}
+{"id":"Q03","split":"dev","type":"conflict","question":"Phải phản hồi khách hàng lần đầu trong bao lâu sau khi nhận hồ sơ?","gold":["HD-02:noi-dung-thay-doi","HD-01:thoi-han-phan-hoi-dau-tien"],"must":["8 gio"],"answerable":true}
+{"id":"Q04","split":"dev","type":"numeric","question":"Tiền giường bệnh viện được chi tối đa mỗi ngày là bao nhiêu?","gold":["HD-04:tien-giuong-va-gioi-han","QT-SK:HLT-4.1","HD-06:cong-thuc-chung-suc-khoe"],"must":["2.000.000"],"answerable":true}
+{"id":"Q05","split":"dev","type":"fact","question":"Xe cá nhân đem đi chạy dịch vụ chở khách bị tai nạn có được bồi thường không?","gold":["HD-11:xe-di-thue-co-duoc-bao-hiem-khong","QT-XE:AUTO-2.1"],"must":["sai muc dich|khong duoc boi thuong|khong boi thuong"],"answerable":true}
+{"id":"Q06","split":"dev","type":"fact","question":"Khi nào phải chuyển hồ sơ cho bộ phận SIU?","gold":["HD-05:khi-nao-chuyen-siu"],"must":["hai dau hieu|chinh sua"],"answerable":true}
+{"id":"Q07","split":"dev","type":"unanswerable","question":"Phí bảo hiểm xe máy một năm là bao nhiêu?","gold":[],"must":[],"answerable":false}
+{"id":"Q08","split":"dev","type":"unanswerable","question":"Bảo hiểm du lịch nước ngoài chi trả những gì?","gold":[],"must":[],"answerable":false}
+{"id":"Q09","split":"dev","type":"fact","question":"Hóa đơn viết tay có được chấp nhận trong hồ sơ sức khỏe không?","gold":["HD-04:hoa-don-hop-le"],"must":["khong duoc chap nhan|bien lai viet tay"],"answerable":true}
+{"id":"Q10","split":"dev","type":"numeric","question":"Mỗi vụ tai nạn xe bị trừ khấu trừ bao nhiêu?","gold":["QT-XE:AUTO-4.1","HD-06:cong-thuc-chung-xe-co-gioi"],"must":["2.000.000"],"answerable":true}
+{"id":"Q11","split":"dev","type":"fact","question":"AI có được quyền từ chối bồi thường không?","gold":["HD-08:he-thong-tu-dong-va-ai"],"must":["khong co quyen"],"answerable":true}
+{"id":"Q12","split":"dev","type":"unanswerable","question":"Lãi suất phạt khi công ty trả tiền bồi thường chậm là bao nhiêu?","gold":[],"must":[],"answerable":false}
+{"id":"Q13","split":"dev","type":"fact","question":"giam dinh vien phai hoan thanh giam dinh trong bao lau","gold":["HD-03:thoi-han-giam-dinh"],"must":["48 gio"],"answerable":true}
+{"id":"Q14","split":"dev","type":"fact","question":"Gara liên kết ở Hà Nội gồm những gara nào?","gold":["HD-12:gara-lien-ket-tai-ha-noi"],"must":["an phat|minh long|thanh cong"],"answerable":true}
+{"id":"Q15","split":"dev","type":"fact","question":"Niềng răng có được bảo hiểm sức khỏe chi trả không?","gold":["HD-04:dieu-tri-rang","QT-SK:HLT-2.1"],"must":["khong duoc chi tra|khong chi tra"],"answerable":true}
+{"id":"Q16","split":"dev","type":"unanswerable","question":"Quy trình mua thêm bảo hiểm nhân thọ cho người thân thế nào?","gold":[],"must":[],"answerable":false}
+{"id":"Q17","split":"test","type":"fact","question":"Xe chết máy giữa đường ngập rồi tài xế đề nổ lại, hỏng động cơ có được đền không?","gold":["QT-XE:AUTO-1.2","HD-03:nhan-dien-thuy-kich"],"must":["thuy kich|khong boi thuong|loai tru"],"answerable":true}
+{"id":"Q18","split":"test","type":"numeric","question":"Trưởng phòng bồi thường được phê duyệt chi đến mức nào?","gold":["HD-08:han-muc-phe-duyet"],"must":["300.000.000"],"answerable":true}
+{"id":"Q19","split":"test","type":"fact","question":"Ai phải ký quyết định từ chối bồi thường?","gold":["HD-08:tu-choi-boi-thuong"],"must":["truong phong"],"answerable":true}
+{"id":"Q20","split":"test","type":"numeric","question":"Khách hàng phải báo tổn thất xe trong vòng mấy ngày?","gold":["QT-XE:AUTO-3.1","HD-07:thoi-han-khach-hang-thong-bao"],"must":["5 ngay"],"answerable":true}
+{"id":"Q21","split":"test","type":"numeric","question":"Sau khi đủ hồ sơ, công ty phải ra quyết định trong bao lâu?","gold":["HD-07:thoi-han-cong-ty-tra-loi","HD-11:bao-lau-thi-toi-nhan-duoc-tien","HD-09:thu-xac-nhan-tiep-nhan"],"must":["15 ngay"],"answerable":true}
+{"id":"Q22","split":"test","type":"numeric","question":"Tiền bồi thường được chuyển cho khách trong mấy ngày sau khi duyệt?","gold":["HD-07:thoi-han-thanh-toan","HD-11:bao-lau-thi-toi-nhan-duoc-tien"],"must":["5 ngay"],"answerable":true}
+{"id":"Q23","split":"test","type":"fact","question":"Thời gian chờ đối với bệnh có sẵn là bao lâu?","gold":["QT-SK:HLT-1.2","HD-04:kiem-tra-thoi-gian-cho"],"must":["365"],"answerable":true}
+{"id":"Q24","split":"test","type":"fact","question":"Điều trị do tai nạn có phải chờ 30 ngày không?","gold":["QT-SK:HLT-1.2","HD-04:kiem-tra-thoi-gian-cho"],"must":["khong ap dung"],"answerable":true}
+{"id":"Q25","split":"test","type":"fact","question":"Bị mất cắp gương chiếu hậu có được bồi thường không?","gold":["HD-11:mat-guong-mat-den-co-duoc-boi-thuong-khong","QT-XE:AUTO-2.2"],"must":["khong"],"answerable":true}
+{"id":"Q26","split":"test","type":"fact","question":"Bộ ảnh tổn thất xe tối thiểu cần những ảnh gì?","gold":["HD-03:anh-ton-that-toi-thieu"],"must":["bien so|cong-to-met|can canh"],"answerable":true}
+{"id":"Q27","split":"test","type":"fact","question":"Vỡ kính xe có cần giám định hiện trường không?","gold":["HD-03:vo-kinh-don-thuan"],"must":["khong can giam dinh"],"answerable":true}
+{"id":"Q28","split":"test","type":"fact","question":"Hồ sơ đang bị SIU xem xét thì nói gì với khách hàng?","gold":["HD-05:giao-tiep-voi-khach-hang"],"must":["dang trong qua trinh tham dinh|khong thong bao"],"answerable":true}
+{"id":"Q29","split":"test","type":"numeric","question":"Hồ sơ yêu cầu từ bao nhiêu tiền thì không được xét nhanh?","gold":["HD-01:nguong-xet-nhanh"],"must":["50.000.000"],"answerable":true}
+{"id":"Q30","split":"test","type":"fact","question":"Khách hàng muốn khiếu nại quyết định bồi thường thì có thời hạn bao lâu?","gold":["HD-09:khieu-nai"],"must":["60 ngay"],"answerable":true}
+{"id":"Q31","split":"test","type":"fact","question":"Số căn cước của khách hàng hiển thị trong memo như thế nào?","gold":["HD-10:du-lieu-ca-nhan"],"must":["4 so cuoi"],"answerable":true}
+{"id":"Q32","split":"test","type":"fact","question":"Hồ sơ bồi thường được lưu trữ bao nhiêu năm?","gold":["HD-10:luu-tru"],"must":["10 nam"],"answerable":true}
+{"id":"Q33","split":"test","type":"fact","question":"Khách chưa bổ sung giấy tờ sau 10 ngày thì làm gì?","gold":["HD-07:nhac-bo-sung-giay-to"],"must":["nhac lan hai|thu nhac"],"answerable":true}
+{"id":"Q34","split":"test","type":"fact","question":"Có được tính tiền thuê xe thay thế vào số tiền bồi thường không?","gold":["HD-06:chi-phi-khong-duoc-tinh","QT-XE:AUTO-4.2"],"must":["khong"],"answerable":true}
+{"id":"Q35","split":"test","type":"fact","question":"Thông báo tổn thất trễ hạn thì có bị từ chối luôn không?","gold":["HD-06:thong-bao-tre","QT-XE:AUTO-3.1"],"must":["giam|khong duoc tu dong tu choi"],"answerable":true}
+{"id":"Q36","split":"test","type":"fact","question":"Bệnh viện nào ở TP. Hồ Chí Minh bảo lãnh viện phí?","gold":["HD-12:co-so-y-te-bao-lanh-vien-phi"],"must":["binh an"],"answerable":true}
+{"id":"Q37","split":"test","type":"fact","question":"Hồ sơ sức khỏe nội trú cần những giấy tờ gì?","gold":["QT-SK:HLT-3.2","HD-04:phan-biet-noi-tru-va-ngoai-tru"],"must":["giay ra vien"],"answerable":true}
+{"id":"Q38","split":"test","type":"fact","question":"Khi nào hồ sơ xe phải có biên bản công an?","gold":["QT-XE:AUTO-3.2"],"must":["bi thuong|mat cap|chay no"],"answerable":true}
+{"id":"Q39","split":"test","type":"conflict","question":"Hồ sơ nhận ngày 01/11/2026 thì thời hạn phản hồi đầu tiên là bao lâu?","gold":["HD-02:ho-so-tiep-nhan-truoc-ngay-hieu-luc","HD-01:thoi-han-phan-hoi-dau-tien"],"must":["24 gio"],"answerable":true}
+{"id":"Q40","split":"test","type":"numeric","question":"Điều trị ngoại trú được chi tối đa bao nhiêu một năm?","gold":["QT-SK:HLT-1.1","HD-04:tien-giuong-va-gioi-han","HD-06:cong-thuc-chung-suc-khoe"],"must":["10.000.000"],"answerable":true}
+{"id":"Q41","split":"test","type":"unanswerable","question":"Bảo hiểm có chi trả cho thú cưng bị bệnh không?","gold":[],"must":[],"answerable":false}
+{"id":"Q42","split":"test","type":"unanswerable","question":"Công ty có văn phòng ở Cần Thơ không, địa chỉ ở đâu?","gold":[],"must":[],"answerable":false}
+{"id":"Q43","split":"test","type":"unanswerable","question":"Mức phạt khi lái xe vượt đèn đỏ theo luật giao thông là bao nhiêu?","gold":[],"must":[],"answerable":false}
+{"id":"Q44","split":"test","type":"unanswerable","question":"Tỷ giá quy đổi khi khám bệnh ở Singapore được tính thế nào?","gold":[],"must":[],"answerable":false}
+{"id":"Q45","split":"test","type":"unanswerable","question":"Bảo hiểm xe có bồi thường khi xe bị trầy do mèo cào không?","gold":[],"must":[],"answerable":false}
+{"id":"Q46","split":"test","type":"unanswerable","question":"Nhân viên bồi thường được nghỉ phép bao nhiêu ngày một năm?","gold":[],"must":[],"answerable":false}
+{"id":"Q47","split":"test","type":"fact","question":"Người khác mượn xe lái gây tai nạn thì có được bồi thường không?","gold":["HD-11:nguoi-khac-lai-xe-cua-toi-co-duoc-boi-thuong-kho"],"must":["giay phep lai xe hop le|co,"],"answerable":true}
+{"id":"Q48","split":"test","type":"fact","question":"Thư yêu cầu bổ sung giấy tờ phải ghi hạn bổ sung bao nhiêu ngày?","gold":["HD-09:thu-yeu-cau-bo-sung-giay-to"],"must":["10 ngay"],"answerable":true}

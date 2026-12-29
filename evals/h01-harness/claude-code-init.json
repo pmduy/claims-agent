@@ -1,0 +1,28 @@
+{
+  "note": "Filtered from one headless `claude -p` run in this repo (2026-12-29). Only project-related fields kept; personal skills/plugins removed.",
+  "claude_code_version": "2.1.150",
+  "permissionMode": "default",
+  "cwd_is_repo": true,
+  "mcp_servers": [
+    {
+      "name": "claims-db",
+      "status": "connected"
+    }
+  ],
+  "project_skill_metadata_loaded": [
+    "claims-triage"
+  ],
+  "mcp_tools_offered": [
+    "mcp__claims-db__check_documents",
+    "mcp__claims-db__get_claim",
+    "mcp__claims-db__request_documents",
+    "mcp__claims-db__search_claims",
+    "mcp__claims-db__search_policy_clauses",
+    "mcp__claims-db__update_claim_status"
+  ],
+  "result": {
+    "subtype": "success",
+    "turns": 1,
+    "text": "Not logged in · Please run /login"
+  }
+}

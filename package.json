@@ -32,7 +32,13 @@
     "agent:run": "node --env-file=.env src/cli/run-agent.mjs",
     "multi:run": "node --env-file=.env src/cli/run-multi.mjs",
     "orch:ask": "node --env-file=.env src/cli/run-orch.mjs",
-    "app": "node --env-file=.env src/web/app.mjs"
+    "app": "node --env-file=.env src/web/app.mjs",
+    "rag:index": "node src/rag/cli.mjs index",
+    "rag:ask": "node --env-file-if-exists=.env src/rag/cli.mjs ask",
+    "eval:r02": "node evals/r02-groundedness/run.mjs",
+    "wf:run": "node --env-file-if-exists=.env src/workflow/cli.mjs",
+    "eval:w01": "node evals/w01-workflow/run.mjs",
+    "eval:w02": "node --env-file-if-exists=.env evals/w02-parallel/run.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
