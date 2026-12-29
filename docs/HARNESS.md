@@ -58,6 +58,46 @@ File `.claude/settings.json`:
 
 Test: `test/skills.test.mjs` (4).
 
+## Khái niệm và định nghĩa (bằng lời của tôi)
+
+- **Harness** là chương trình bao quanh model. Model chỉ sinh ra chữ, kể cả lời đề nghị gọi tool. Harness quyết định mọi thứ còn lại: model thấy gì (context), được đề nghị tool nào, lời đề nghị nào được chạy (quyền, hook), chạy tới đâu thì dừng (giới hạn), nhớ gì giữa các lượt (checkpoint, bộ nhớ), và ghi lại những gì (trace). Tóm tắt: model đề xuất, harness thực thi.
+- **H01** là phần runtime đó. **H02** là cách một skill trở nên sống trong runtime:
+  1. Harness **tìm thấy** skill bằng cách quét thư mục skill và kiểm metadata.
+  2. Harness đưa tên và mô tả của mọi skill vào context (cấp 1).
+  3. Harness **chọn** skill khi tác vụ khớp mô tả, rồi **nạp** SKILL.md (cấp 2).
+  4. Khi skill cần, harness cho đọc từng file references/ hoặc chạy scripts/ (cấp 3). Việc này chỉ được phép nếu chính harness có quyền đó: harness của tôi không có shell, nên script bị từ chối.
+
+## Khi nào cần harness, khi nào đóng gói skill
+
+| Tình huống trong dự án bồi thường | Chọn | Vì sao |
+|---|---|---|
+| Phân loại một hồ sơ theo các bước cố định | **Workflow** (W01), chưa cần harness agent | Các bước biết trước, code kiểm từng bước, rẻ và dễ kiểm |
+| Trả lời câu hỏi mở của thẩm định viên về nhiều hồ sơ | **Harness agent** (vòng lặp + tool + giới hạn) | Không biết trước cần gọi tool nào, bao nhiêu lần; cần ngân sách, quyền, trace |
+| Có tool ghi (yêu cầu bổ sung giấy tờ) hoặc tool nguy hiểm (duyệt chi) | **Harness có quyền và hook** | Model không được tự quyết; cần ask/deny ở lớp thực thi |
+| Cùng một quy trình được dùng lại ở nhiều nơi (Claude Code, agent tự viết) | **Đóng gói skill** (claims-triage, kb-lookup) | Một nguồn hướng dẫn duy nhất, chỉ nạp khi cần nên tiết kiệm context |
+| Hướng dẫn ngắn, chỉ dùng ở một chỗ | Để trong prompt, không cần skill | Skill thêm chi phí quản lý mà không lợi gì |
+
+## Case study
+
+**H01: agent hỏi đáp trên dữ liệu bồi thường** (`src/agent/`). Thẩm định viên hỏi: "Hồ sơ nào của POL-AUTO-002 đang chờ giấy tờ? Gửi yêu cầu bổ sung giúp tôi." Harness kiểm soát:
+
+- **Tool được đưa ra.** Chế độ plan chỉ có tool đọc. `approve_payout` không bao giờ xuất hiện.
+- **Mỗi lời đề nghị tool.** Hook `request_documents` trả về ask, chờ người duyệt; khoá idempotency do host đặt, không phải model.
+- **Giới hạn.** 14 lượt, $0.05, 3 lượt không tiến triển thì dừng.
+- **Context.** Kết quả tool cũ bị nén thành bản tóm tắt.
+- **Checkpoint.** Mỗi lượt, nên chạy tiếp được sau khi sập.
+- **Trace.** Mỗi lần chạy một file JSONL.
+
+**H02: skill kb-lookup trong Claude Code và trong bộ nạp tự viết** (`.claude/skills/kb-lookup`). Harness kiểm soát:
+
+- **Skill lỗi.** Skill sai tên hoặc thiếu frontmatter không vào index; có sự kiện skill_error.
+- **Chọn hay không chọn.** "Thời hạn phản hồi khách hàng" thì chọn kb-lookup; "viết bài thơ" thì không chọn skill nào.
+- **Phần được nạp.** Chỉ nạp SKILL.md khi được chọn; `references/citation-rules.md` chỉ được đọc khi skill đã kích hoạt.
+- **Ranh giới.** Đường dẫn `../../../.env` bị chặn. Script bị từ chối vì harness không có shell.
+- **Quyền.** Skill không thể cho mình quyền mà harness không có.
+
+Bằng chứng: `evals/h02-skills/SKILL-LOG.md` và `evals/h01-harness/claude-code-init.json`. Trong Claude Code, metadata của claims-triage được nạp; danh sách tool MCP không có approve_payout.
+
 ## AG18: vòng lặp tự viết so với framework
 
 | Tiêu chí | Vòng lặp tự viết (dự án này) | Claude Agent SDK | LangGraph |
