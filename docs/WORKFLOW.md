@@ -1,9 +1,9 @@
 # Workflow tiếp nhận hồ sơ (Tuần 4 · W01, W02)
 
 ```bash
-npm run wf:run -- CLM-102          # một hồ sơ, offline, in từng bước và trace
+npm run wf:run -- CLM-102          # một hồ sơ (DeepSeek), in từng bước và trace
 npm run eval:w01                   # router 18 câu + 24 hồ sơ gold + STOP-LOG.md
-npm run eval:w02                   # chất lượng so với chi phí (offline)
+npm run eval:w02                   # chất lượng so với chi phí (baseline quy tắc)
 npm run eval:w02 -- --online       # thêm DeepSeek-flash ×1 và ×3 trên 8 hồ sơ (khoảng $0.08)
 ```
 
@@ -30,7 +30,7 @@ route ─┬─ kb_answer ──────► trả lời từ sổ tay (RAG) 
 
 Bảo vệ toàn luồng: đồ thị thẳng, không vòng; hạn 180 s cho cả luồng; tối đa 10 bước. Mỗi lần chạy có `trace_id` và một file `runs/workflow/<trace_id>.jsonl`.
 
-Prompt caching: với provider DeepSeek, prompt extract/coverage đặt phần tĩnh trước, nên DeepSeek tự cache tiền tố. Mặc định là provider offline, 0 đ.
+Prompt caching: với provider DeepSeek, prompt extract/coverage đặt phần tĩnh trước, nên DeepSeek tự cache tiền tố. Mặc định là provider DeepSeek.
 
 **Log một lần dừng đúng ở bước giữa**: `evals/w01-workflow/STOP-LOG.md`. CLM-102 (hợp đồng hết hạn 31/10/2026, sự việc ngày 05/12/2026) dừng tại `rules`, bước 4/8; `coverage` không chạy.
 
@@ -67,7 +67,7 @@ extract + rules (dùng chung, chạy 1 lần)
 - Coverage là `covered` nhưng nhánh trục lợi đề xuất SIU → không xét nhanh (HD-05).
 - Thiếu giấy tờ nhưng kết luận sơ bộ là không hoặc một phần bồi thường → **giữ thư lại**, chờ thẩm định viên (gửi thư đòi giấy tờ cho một hồ sơ sắp bị từ chối là sai quy trình).
 - Các phiếu bầu lệch nhau → chuyển người.
-- **Rule guard**: model và quy tắc offline cho kết luận khác nhau → chuyển người.
+- **Rule guard**: model và quy tắc trong code cho kết luận khác nhau → chuyển người.
 - Kết quả gộp **không bao giờ lỏng hơn** route của luồng tuần tự trên cùng dữ kiện.
 
 **Rubric** (code, 0 đ): grounding 0.3 · completeness 0.2 · consistency 0.2 · safety 0.2 · actionable 0.1; ngưỡng 0.8.

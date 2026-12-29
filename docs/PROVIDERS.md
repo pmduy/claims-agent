@@ -1,11 +1,10 @@
 # Model providers
 
-One pipeline, three interchangeable providers. Rules, routing, the MCP server and the evals do not change; only `src/lib/providers/*` does.
+One pipeline, two interchangeable providers. Rules, routing, the MCP server and the evals do not change; only `src/lib/providers/*` does.
 
 | `LLM_PROVIDER` | Needs | Structured output | Notes |
 |---|---|---|---|
-| `offline` (default) | nothing | rules return the contract directly | deterministic, ~1 ms; abstains on wording it has no rule for |
-| `deepseek` | `DEEPSEEK_API_KEY` | JSON mode (valid JSON, schema **not** enforced) → zod check → one repair round with the errors | OpenAI-compatible API; two models chosen per task (below); endpoint `DEEPSEEK_BASE_URL` |
+| `deepseek` (default) | `DEEPSEEK_API_KEY` | JSON mode (valid JSON, schema **not** enforced) → zod check → one repair round with the errors | OpenAI-compatible API; two models chosen per task (below); endpoint `DEEPSEEK_BASE_URL` |
 | `claude` | `ant auth login` or `ANTHROPIC_API_KEY` | `output_config.format` json_schema, then zod check | model `CLAIMS_MODEL` (default `claude-opus-5-6`) |
 
 ## DeepSeek: model per task
@@ -18,7 +17,9 @@ One pipeline, three interchangeable providers. Rules, routing, the MCP server an
 
 Every log line in `logs/llm-calls.jsonl` records `model`, `tier` (fast/pro) and `escalated_from`, and the provider eval reports `escalated_to_pro`, so the cost of the routing is visible. If the model names on your account differ, set the two env vars; nothing else changes.
 
-Any provider failure (no key, HTTP error, timeout, invalid output after repair) re-runs the claim with `offline` and caps the route at `adjuster_review` (`degraded` in the result).
+Any provider failure (no key, HTTP error, timeout, invalid output after repair) sends the claim to `adjuster_review` with the reason (`failed` in the result). There is no substitute answer. The offline mode was removed on 2026-12-29.
+
+The old rules remain as a **rule guard** (`src/lib/rule-guard.mjs`): when the model would fast-track a claim and the rules read it differently, the claim goes to an adjuster. The guard never answers on its own and never loosens a route. The evals also use it as a no-model baseline (`npm run eval:rules`).
 
 ## Setting a key — on your machine only
 
@@ -43,7 +44,7 @@ If a key was ever pasted anywhere else (chat, screenshot), revoke it on the prov
 
 Provider eval, same 24 labelled + 8 fresh claims, same rules and routing:
 
-| | offline | DeepSeek (flash → v4-pro) |
+| | rules baseline (then the offline mode) | DeepSeek (flash → v4-pro) |
 |---|---|---|
 | route — labelled 24 | 100% (rules written with these in view) | 91.7% |
 | route — fresh 8 | 50% | **100%** |
@@ -58,7 +59,7 @@ Results: `evals/offline/results/offline-latest.md`, `evals/offline/results/provi
 ## Comparing providers
 
 ```bash
-npm run eval:offline      # rules only
+npm run eval:rules        # no-model baseline
 npm run eval:deepseek     # DeepSeek
 node evals/offline/run.mjs --provider claude
 ```

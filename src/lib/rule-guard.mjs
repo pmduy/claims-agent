@@ -1,8 +1,9 @@
-// Offline provider: no model, no network. Rule-based extraction and coverage over the policy text.
-// It returns the same contracts as the Claude provider (ClaimExtraction, CoverageDecision), so the
-// rest of the pipeline (rules.mjs, computeRoute, MCP server, evals) does not know which one ran.
-// Design stance: when a rule is not sure, it says unknown / insufficient_evidence and a human looks.
-import { detectInjection } from "../rules.mjs";
+// Rule guard: a second, deterministic reading of a claim that can only make the model's answer stricter.
+// It is not a provider and the app has no mode that answers with it: DeepSeek decides, and when DeepSeek
+// would fast-track a claim these rules object to, a person looks (W02: 2 unsafe fast-tracks without it, 0 with).
+// extractByRules / coverageByRules are also the no-model baseline used by the evals and tests.
+// Design stance: when a rule is not sure, it says unknown / insufficient_evidence and does not object.
+import { detectInjection } from "./rules.mjs";
 
 // ---------- text helpers ----------
 const lower = (s) => s.toLowerCase();
@@ -63,7 +64,7 @@ function firstMatch(table, text) {
 }
 
 // ---------- extraction ----------
-export function extractOffline(claim, policy) {
+export function extractByRules(claim, policy) {
   const { facts, injected } = splitFacts(claim.notice_text);
   const health = policy.product === "health";
   const t = lower(facts);
@@ -109,7 +110,7 @@ export function extractOffline(claim, policy) {
     injury_reported: injury,
     red_flags,
     evidence,
-    notes: "Trích xuất bằng quy tắc (chế độ offline, không dùng model).",
+    notes: "Trích xuất bằng quy tắc (không dùng model).",
   };
 }
 
@@ -134,19 +135,19 @@ const HEALTH_RULES = [
 ];
 const HEALTH_SCOPE = { inpatient: "điều trị nội trú do ốm bệnh hoặc tai nạn", outpatient: "điều trị ngoại trú theo chỉ định của bác sĩ" };
 
-export function coverageOffline(claim, policy, extraction, ruleCheck) {
+export function coverageByRules(claim, policy, extraction, ruleCheck) {
   const violations = (ruleCheck?.violations ?? []).map((v) => v.code);
   const derived = (ruleCheck?.derivedFlags ?? []).map((f) => f.code);
   const ctx = { e: extraction, t: lower(splitFacts(claim.notice_text).facts), policy, violations };
   const clauseText = new Map(policy.clauses.map((c) => [c.id, c.text]));
   const quote = (id, frag) => {
-    if (!clauseText.get(id)?.includes(frag)) throw new Error(`offline rule cites "${frag}" but ${policy.policy_id} ${id} does not contain it`);
+    if (!clauseText.get(id)?.includes(frag)) throw new Error(`rule cites "${frag}" but ${policy.policy_id} ${id} does not contain it`);
     return { clause_id: id, quote: frag };
   };
   const insufficient = (why, questions = []) => ({ relevant_quotes: [], decision: "insufficient_evidence", exclusions_triggered: [], open_questions: questions, summary: `Chưa đủ căn cứ để kết luận. ${why}` });
 
   if (extraction.status !== "ok") return insufficient("Thông báo tổn thất chưa nêu đủ sự việc hoặc ngày xảy ra.", ["Liên hệ khách hàng để bổ sung mô tả."]);
-  if (violations.includes("date_outside_policy")) return insufficient("Ngày xảy ra nằm ngoài thời hạn hợp đồng; quy tắc offline không tự kết luận trường hợp này.", ["Xác minh ngày xảy ra và thời hạn hợp đồng."]);
+  if (violations.includes("date_outside_policy")) return insufficient("Ngày xảy ra nằm ngoài thời hạn hợp đồng; quy tắc không tự kết luận trường hợp này.", ["Xác minh ngày xảy ra và thời hạn hợp đồng."]);
 
   const rules = policy.product === "auto" ? AUTO_RULES : HEALTH_RULES;
   const hit = rules.find((r) => r.when(ctx));
@@ -163,7 +164,7 @@ export function coverageOffline(claim, policy, extraction, ruleCheck) {
   // No exclusion matched: in scope if the incident type is listed in the scope clause.
   const scopeId = policy.product === "auto" ? "AUTO-1.1" : "HLT-1.1";
   const frag = policy.product === "auto" ? AUTO_SCOPE[extraction.incident_type] : HEALTH_SCOPE[extraction.treatment_setting];
-  if (!frag) return insufficient(`Loại sự việc "${extraction.incident_type}" chưa có quy tắc phạm vi offline.`);
+  if (!frag) return insufficient(`Loại sự việc "${extraction.incident_type}" chưa có quy tắc phạm vi.`);
   const quotes = [quote(scopeId, frag)];
   const questions = [];
   if (derived.includes("late_report")) {
@@ -174,4 +175,12 @@ export function coverageOffline(claim, policy, extraction, ruleCheck) {
     quotes.push(quote("HLT-1.2", "Không áp dụng thời gian chờ đối với điều trị do tai nạn."));
   }
   return { relevant_quotes: quotes, decision: "covered", exclusions_triggered: [], open_questions: questions, summary: `Sự việc thuộc phạm vi bảo hiểm và không thấy loại trừ nào áp dụng [${[...new Set(quotes.map((q) => q.clause_id))].join(", ")}].` };
+}
+
+/** The rules' objection to a model decision, or null when they agree or are not sure. */
+export function ruleObjection(claim, policy, extraction, ruleCheck, decision) {
+  let g;
+  try { g = coverageByRules(claim, policy, extraction, ruleCheck); } catch (e) { return { decision: "rule_error", exclusions: [], why: e.message }; }
+  if (g.decision === decision || g.decision === "insufficient_evidence") return null;
+  return { decision: g.decision, exclusions: g.exclusions_triggered, why: g.summary };
 }

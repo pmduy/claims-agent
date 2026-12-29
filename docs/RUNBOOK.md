@@ -2,7 +2,7 @@
 
 Giải pháp đã ship: **Claims agent**, web app hỗ trợ thẩm định viên.
 
-- Phân loại hồ sơ: offline hoặc DeepSeek.
+- Phân loại hồ sơ bằng DeepSeek.
 - Hỏi đáp nhiều hồ sơ (orchestrator).
 - Nộp hồ sơ.
 - Tra cứu sổ tay có trích nguồn (RAG).
@@ -15,18 +15,17 @@ Dữ liệu giả lập.
 | Mã nguồn | github.com/pmduy/claims-agent, nhánh `main` |
 | Owner | pmduy (Phạm Minh Duy); người review: mentor Nam Nguyen |
 | Manifest phát hành | `config/release.json`: model đã ghim, SLO, chế độ mặc định, ghi chú dữ liệu |
-| Stack | Node 20, Vercel Functions (`api/index.mjs` → `src/web/app.mjs`), DeepSeek API (tuỳ chọn) |
+| Stack | Node 20, Vercel Functions (`api/index.mjs` → `src/web/app.mjs`), DeepSeek API (bắt buộc: `DEEPSEEK_API_KEY`) |
 
 ## 1. Yêu cầu phi chức năng và SLO
 
 | Chỉ số | Mục tiêu | Đo ở đâu |
 |---|---|---|
-| Độ trễ phân loại offline p95 | ≤ 500 ms | `/api/metrics` → `latency_ms./api/triage` |
-| Độ trễ phân loại online p95 | ≤ 90 s (bước coverage dùng deepseek-v4-pro) | log `requests.jsonl` / log stream của Vercel |
-| Độ trễ tra cứu offline p95 | ≤ 300 ms | `/api/metrics` |
+| Độ trễ phân loại p95 | ≤ 90 s (bước coverage dùng deepseek-v4-pro) | log `requests.jsonl` / log stream của Vercel |
+| Độ trễ tra cứu sổ tay p95 | ≤ 15 s | `/api/metrics` |
 | Chi phí mỗi hồ sơ online | ≤ $0.02 | `cost_usd` trong log; eval W02: $0.0024–0.0073 |
 | Xét nhanh sai | 0 | eval W01/W02 trước mỗi lần phát hành |
-| Sẵn sàng | 99% request có trả lời (trả lời bằng chế độ offline vẫn tính) | log stream: tỉ lệ 5xx |
+| Sẵn sàng | 99% request có trả lời (hồ sơ bị chuyển người vì model lỗi không tính) | log stream: tỉ lệ 5xx |
 | Dữ liệu | Chỉ dữ liệu giả lập. DeepSeek đặt máy chủ ngoài Việt Nam: chưa được gửi dữ liệu khách hàng thật khi chưa có thoả thuận xử lý dữ liệu và chưa review nơi lưu trữ (HD-10) | review bảo mật |
 
 ## 2. Giám sát
@@ -50,17 +49,18 @@ Biến môi trường `CLAIMS_KILL_SWITCH`:
 | Giá trị | Tác dụng |
 |---|---|
 | `off` (mặc định) | Bình thường |
-| `offline` | Không gọi model: phân loại và tra cứu chuyển sang offline (có thông báo `forced_offline`), hỏi đáp orchestrator trả 503. Dùng khi DeepSeek lỗi, chi phí tăng bất thường, hoặc model trả lời sai |
-| `maintenance` | Mọi API hành động trả 503, `/api/health` trả 503. Dùng khi có sự cố dữ liệu hoặc bảo mật |
+| `maintenance` | Mọi API hành động trả 503, `/api/health` trả 503. Dùng khi có sự cố dữ liệu hoặc bảo mật, chi phí tăng bất thường, hoặc model trả lời sai |
 | giá trị lạ | Coi như `maintenance` (fail closed) |
 
 ```bash
-vercel env add CLAIMS_KILL_SWITCH production   # nhập: offline (hoặc maintenance)
+vercel env add CLAIMS_KILL_SWITCH production   # nhập: maintenance
 vercel deploy --prod                           # biến môi trường mới có hiệu lực sau khi deploy
-# Nhanh hơn khi đang có sự cố: rollback (mục 4), hoặc xoá DEEPSEEK_API_KEY → mọi chế độ online báo thiếu khoá
+# Nhanh hơn khi đang có sự cố: rollback (mục 4), hoặc xoá DEEPSEEK_API_KEY → mọi chức năng gọi model báo thiếu khoá
 ```
 
-Đã thử ở máy local: `offline` → yêu cầu online được trả về bằng provider offline kèm thông báo; `maintenance` → health 503, triage 503.
+Đã thử ở máy local: `maintenance` → health 503, triage 503. Giá trị `offline` đã bỏ ngày 29/12/2026; nếu còn đặt, app coi là giá trị lạ và vào bảo trì.
+
+Khi DeepSeek lỗi mà không bật kill switch: phân loại chuyển hồ sơ cho thẩm định viên kèm lý do, tra cứu sổ tay trả 502.
 
 ## 4. Rollback
 
@@ -76,7 +76,7 @@ vercel promote <deployment-url>           # đưa một bản preview đã kiể
 Trước khi đưa lên production, chạy theo thứ tự:
 
 1. `npm test`
-2. `npm run eval:w01 && npm run eval:w02 && npm run eval:r02` (offline, 0 đ): không có ca xét nhanh sai, R02 bám nguồn = 1.0
+2. `npm run eval:w01 && npm run eval:w02 && npm run eval:r02` (baseline quy tắc, không gọi model): không có ca xét nhanh sai, R02 bám nguồn = 1.0
 3. `vercel deploy` (bản preview), rồi mở `/api/health` và thử `/kb` với một câu
 4. `vercel promote <preview-url>`
 
@@ -103,6 +103,6 @@ Ghim model: `config/release.json` cùng biến môi trường `DEEPSEEK_MODEL_FA
 ## 7. Khi có sự cố
 
 1. Mở `/api/health` và `/api/metrics`. Lọc log stream theo `trace_id` của ca bị báo lỗi.
-2. Kết quả sai hoặc có nguy cơ: `CLAIMS_KILL_SWITCH=offline`, hoặc rollback.
+2. Kết quả sai hoặc có nguy cơ: `CLAIMS_KILL_SWITCH=maintenance`, hoặc rollback.
 3. Thêm ca đó vào bộ eval (W01/W02/R02). Sửa, chạy lại eval, deploy bản preview, rồi promote.
 4. Ghi lại diễn biến vào `docs/DECISIONS.md`.

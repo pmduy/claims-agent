@@ -18,9 +18,9 @@ export function searchClauses(policy, query, k = 5) {
   return search(query, { k, ix: policyIndex(policy) }).results.map((r) => ({ ...byId.get(r.id), score: r.score }));
 }
 
-/** Scope, exclusions and the claim-specific hits; the scope/exclusion clauses are always included. */
+/** Scope, exclusions, waiting period and the claim-specific hits; the first three can decide a claim on their own, so they are always included. */
 export function clausesForClaim(policy, extraction, noticeText, k = 4) {
-  const always = policy.clauses.filter((c) => /Phạm vi|Loại trừ/.test(c.title));
+  const always = policy.clauses.filter((c) => /Phạm vi|Loại trừ|Thời gian chờ/.test(c.title));
   const hits = searchClauses(policy, `${extraction.incident_type} ${noticeText}`, k);
   const seen = new Set();
   return [...always, ...hits].filter((c) => (seen.has(c.id) ? false : seen.add(c.id)));

@@ -1,10 +1,10 @@
 # DoD map — evidence per item
 
-Status: **✅ verified offline** (runs now, no API) · **🔑 needs credential** (runner written; run after `ant auth login`) · **📝 manual** (record from a real session)
+Status: **✅ verified without API** (runs now, no API) · **🔑 needs credential** (runner written; run after `ant auth login`) · **📝 manual** (record from a real session)
 
 ## Running without an API key
 
-See `docs/NO-API.md`. Offline provider: `npm run eval:offline` (labelled route 100% upper bound, fresh 50%, 0 unsafe fast-tracks). Items marked 🔑 can be done by hand in Claude Code where noted (S04, T04 via `evals/manual/`); P02, P09, S03 still need the Claude API.
+See `docs/NO-API.md`. Rules baseline (offline mode removed 2026-12-29): `npm run eval:rules` (labelled route 100% upper bound, fresh 50%, 0 unsafe fast-tracks). Items marked 🔑 can be done by hand in Claude Code where noted (S04, T04 via `evals/manual/`); P02, P09, S03 still need the Claude API.
 
 ## G1 Prompting
 

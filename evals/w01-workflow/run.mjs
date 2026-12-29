@@ -1,4 +1,4 @@
-// W01 eval (offline, 0 đ):
+// W01 eval (rules baseline, no model calls):
 //  A. router: 16 messages incl. 5 that must take the fallback branch (human_intake)
 //  B. workflow vs gold: every gold claim through runIntake; route must match the gold route;
 //     how many claims stopped early (and so skipped the coverage step), where, and why
@@ -9,6 +9,7 @@ import { loadPolicy } from "../../src/lib/data.mjs";
 import { routeIntake } from "../../src/workflow/router.mjs";
 
 process.env.CLAIMS_RUNS_DIR ??= p("runs");
+const { rules } = await import("../lib/rules-baseline.mjs");
 const { runIntake } = await import("../../src/workflow/intake.mjs");
 const lines = (f) => readFileSync(p(f), "utf8").trim().split("\n").map((l) => JSON.parse(l));
 
@@ -24,7 +25,7 @@ process.env.CLAIMS_DATA_FILE = p("data/claims/claims.jsonl");
 const gold = lines("evals/datasets/claims-gold.jsonl");
 const rows = [];
 for (const g of gold) {
-  const r = await runIntake(g.claim_id);
+  const r = await runIntake(g.claim_id, { providerObj: rules });
   rows.push({ id: g.claim_id, route: r.route, gold: g.outcome.route, ok: r.route === g.outcome.route, stopped_at: r.stopped_at, stop_code: r.stop_code, steps: r.steps.length, trace: r.trace_id });
 }
 const ok = rows.filter((r) => r.ok).length;
@@ -34,7 +35,7 @@ const unsafe = rows.filter((r) => r.route === "fast_track" && r.gold !== "fast_t
 // C: one middle-step stop, full log
 process.env.CLAIMS_DATA_FILE = p("data/samples/test-claims.jsonl");
 const logLines = [];
-const demo = await runIntake("CLM-102", { log: (s) => logLines.push(s) });
+const demo = await runIntake("CLM-102", { providerObj: rules, log: (s) => logLines.push(s) });
 const traceText = readFileSync(p(demo.trace_file.replace(/^\//, "")), "utf8");
 
 mkdirSync(p("evals/w01-workflow/results"), { recursive: true });
@@ -42,7 +43,7 @@ const summary = { at: new Date().toISOString(), router: { n: cases.length, accur
 writeFileSync(p("evals/w01-workflow/results/w01-latest.json"), JSON.stringify({ ...summary, router_rows: routed.map(({ id, gold, r }) => ({ id, gold, ...r })), rows }, null, 2));
 writeFileSync(p("evals/w01-workflow/STOP-LOG.md"), `# W01: log một lần dừng đúng ở bước giữa
 
-Hồ sơ mẫu **CLM-102** (hợp đồng POL-AUTO-002 hết hạn 31/10/2026, sự việc ngày 05/12/2026). Chạy offline, 0 đ:
+Hồ sơ mẫu **CLM-102** (hợp đồng POL-AUTO-002 hết hạn 31/10/2026, sự việc ngày 05/12/2026). Chạy bằng baseline quy tắc, không gọi model:
 
 \`\`\`bash
 npm run wf:run -- CLM-102

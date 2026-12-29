@@ -9,20 +9,19 @@
     "kb_answer": "deepseek-flash",
     "_why": "DeepSeek serves these names as aliases. Pinned here and checked against the model field of every response (model_drift in logs); a mismatch is an alert, not a silent upgrade."
   },
-  "default_mode": "offline",
-  "_why_default": "Offline rules cost 0 and stay up when the API is down; the model is opt-in per request.",
+  "default_mode": "online",
+  "_why_default": "DeepSeek answers every request. If it fails, the claim goes to an adjuster with the reason; deterministic rules only guard (fast_track -> adjuster_review).",
   "slo": {
-    "offline_triage_p95_ms": 500,
     "online_triage_p95_ms": 90000,
-    "kb_offline_p95_ms": 300,
+    "kb_p95_ms": 15000,
     "cost_per_online_claim_usd_max": 0.02,
-    "availability_target": "99% of requests answered (offline fallback counts as answered)",
+    "availability_target": "99% of requests answered (a claim handed to an adjuster because the model failed does not count)",
     "unsafe_fast_track_allowed": 0
   },
   "data": {
     "classification": "synthetic only",
     "residency": "DeepSeek API is hosted outside Vietnam: real customer data must not be sent until a data-processing agreement and residency review exist (HD-10)."
   },
-  "kill_switch_env": "CLAIMS_KILL_SWITCH = off | offline | maintenance",
+  "kill_switch_env": "CLAIMS_KILL_SWITCH = off | maintenance",
   "feedback": "POST /api/feedback (👍/👎 + comment) → logs/feedback.jsonl and the platform log stream"
 }

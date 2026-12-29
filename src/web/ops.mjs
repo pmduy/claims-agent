@@ -9,10 +9,10 @@ export const RELEASE = JSON.parse(readFileSync(p("config/release.json"), "utf8")
 const LOG_DIR = () => process.env.CLAIMS_LOG_DIR ?? p("logs");
 const PRICE = { in: 0.27, hit: 0.07, out: 1.1 };
 
-/** off (normal) · offline (no model calls: model routes fall back or return 503) · maintenance (no actions) */
+/** off (normal) · maintenance (every action returns 503) */
 export function killSwitch() {
   const v = String(process.env.CLAIMS_KILL_SWITCH ?? "off").toLowerCase();
-  return ["off", "offline", "maintenance"].includes(v) ? v : "maintenance"; // unknown value fails closed
+  return ["off", "maintenance"].includes(v) ? v : "maintenance"; // unknown value fails closed
 }
 
 export const newTraceId = () => randomBytes(8).toString("hex");

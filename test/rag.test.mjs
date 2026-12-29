@@ -33,15 +33,15 @@ test("asOf filter drops a rule not yet in force", () => {
   assert.ok(!r.results.some((c) => c.doc_id === "HD-02"));
 });
 
-test("offline answer cites a retrieved chunk and passes the code check", async () => {
-  const r = await answer("Thẩm định viên được duyệt chi tới bao nhiêu?");
+test("extractive baseline cites a retrieved chunk and passes the code check", async () => {
+  const r = await answer("Thẩm định viên được duyệt chi tới bao nhiêu?", { gen: "extractive" });
   assert.ok(r.found);
   assert.match(r.answer, /\[HD-08:han-muc-phe-duyet\]/);
   assert.ok(r.verify.ok, r.verify.problems.join("; "));
 });
 
 test("conflict: the answer uses the most recent rule", async () => {
-  const r = await answer("Phải phản hồi khách hàng lần đầu trong bao lâu?");
+  const r = await answer("Phải phản hồi khách hàng lần đầu trong bao lâu?", { gen: "extractive" });
   assert.match(r.answer, /8 giờ/);
   assert.match(r.answer, /HD-02/);
 });
@@ -78,4 +78,18 @@ test("agentic search splits sub-questions and stops on enough sources or budget"
   for (const s of r.subs) assert.ok(["enough_sources", "budget_spent", "no_better_query"].includes(s.stop));
   const tight = agenticSearch("Mất gương có được đền không, và phải báo trong mấy ngày?", { stop: { minSources: 9, budget: 1, minScore: 0.55 } });
   assert.equal(tight.searches, 1);
+});
+
+test("a stalled model call is retried once, then reported as an error (no made-up answer)", async () => {
+  let n = 0;
+  const r = await answer("Thẩm định viên được duyệt chi tới bao nhiêu?", { chat: async () => { n++; return { ok: false, reason: "timeout" }; } });
+  assert.equal(n, 2);
+  assert.equal(r.error, "timeout");
+  assert.equal(r.found, false);
+});
+
+test("the waiting-period clause always reaches the coverage step", async () => {
+  const { clausesForClaim } = await import("../src/lib/clauses.mjs");
+  const { loadPolicy } = await import("../src/lib/data.mjs");
+  assert.ok(clausesForClaim(loadPolicy("POL-HEALTH-001"), { incident_type: "inpatient" }, "nhập viện vì sốt xuất huyết").some((c) => c.id === "HLT-1.2"));
 });

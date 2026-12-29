@@ -1,12 +1,11 @@
 # RAG: tra cứu sổ tay nghiệp vụ bồi thường (Tuần 4 · R01, R02, PE15, PE14/AG17)
 
-Mọi tài liệu là **dữ liệu giả lập**. Mặc định chạy offline, không gọi API.
+Mọi tài liệu là **dữ liệu giả lập**. Truy xuất chạy trong code; câu trả lời do DeepSeek viết, code kiểm trích dẫn.
 
 ```bash
 npm run rag:index                                   # dựng lại data/kb/index.json
-npm run rag:ask -- "Dấu hiệu thủy kích là gì?"      # offline, 0 đ
-npm run rag:ask -- "..." --gen deepseek             # model viết câu trả lời, code kiểm trích dẫn
-npm run eval:r02                                    # eval offline 48 câu
+npm run rag:ask -- "Dấu hiệu thủy kích là gì?"      # model viết câu trả lời, code kiểm trích dẫn
+npm run eval:r02                                    # baseline trích câu, 48 câu, không gọi model
 npm run app   # → http://127.0.0.1:4646/kb  (trang "Tra cứu sổ tay")
 ```
 

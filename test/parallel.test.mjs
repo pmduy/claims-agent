@@ -4,10 +4,10 @@ import { p } from "../src/lib/paths.mjs";
 
 process.env.CLAIMS_DATA_FILE = p("data/samples/test-claims.jsonl");
 const { assessClaim, merge, evaluate } = await import("../src/workflow/parallel.mjs");
-const { offline } = await import("../src/lib/providers/index.mjs");
+const { rules } = await import("../evals/lib/rules-baseline.mjs");
 
 test("three branches run in parallel and agree on a clean claim", async () => {
-  const r = await assessClaim("CLM-101");
+  const r = await assessClaim("CLM-101", { providerObj: rules });
   assert.deepEqual(r.branches.map((b) => b.branch), ["coverage", "fraud", "documents"]);
   assert.ok(r.branches.every((b) => b.status === "ok"));
   assert.equal(r.route, "fast_track");
@@ -15,7 +15,7 @@ test("three branches run in parallel and agree on a clean claim", async () => {
 });
 
 test("a branch over its own timeout is 'timeout', and the claim is not fast-tracked", async () => {
-  const slow = { ...offline, name: "slow", coverage: (...a) => new Promise((res) => setTimeout(() => res(offline.coverage(...a)), 300)) };
+  const slow = { ...rules, name: "slow", coverage: (...a) => new Promise((res) => setTimeout(() => res(rules.coverage(...a)), 300)) };
   const r = await assessClaim("CLM-101", { providerObj: slow, timeouts: { coverage: 50, fraud: 2000, documents: 2000 } });
   assert.equal(r.branches.find((b) => b.branch === "coverage").status, "timeout");
   assert.equal(r.branches.find((b) => b.branch === "fraud").status, "ok");
@@ -23,14 +23,14 @@ test("a branch over its own timeout is 'timeout', and the claim is not fast-trac
 });
 
 test("merge cross-checks: missing documents + partial coverage holds the letter for an adjuster", async () => {
-  const r = await assessClaim("CLM-105");
+  const r = await assessClaim("CLM-105", { providerObj: rules });
   assert.equal(r.route, "adjuster_review");
   assert.equal(r.letter, null);
   assert.ok(r.conflicts.some((c) => /chưa gửi thư/.test(c)));
 });
 
 test("rule guard: a model 'covered' that the rules call not_covered goes to a person", async () => {
-  const fake = { ...offline, name: "fake-model", clauseSet: null, coverage: async (claim, policy) => ({ ok: true, data: { decision: "covered", relevant_quotes: [{ clause_id: "AUTO-1.1", quote: policy.clauses.find((c) => c.id === "AUTO-1.1").text.slice(0, 40) }], exclusions_triggered: [], open_questions: [], summary: "x" } }) };
+  const fake = { ...rules, name: "fake-model", clauseSet: null, coverage: async (claim, policy) => ({ ok: true, data: { decision: "covered", relevant_quotes: [{ clause_id: "AUTO-1.1", quote: policy.clauses.find((c) => c.id === "AUTO-1.1").text.slice(0, 40) }], exclusions_triggered: [], open_questions: [], summary: "x" } }) };
   const r = await assessClaim("CLM-104", { providerObj: fake, ruleGuard: true });
   assert.equal(r.decision, "covered");
   assert.equal(r.route, "adjuster_review");

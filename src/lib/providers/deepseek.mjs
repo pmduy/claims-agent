@@ -20,10 +20,11 @@ export const MODELS = {
 export const MODEL_FOR_TASK = { extract: "fast", coverage: "pro" };
 const BASE_URL = (process.env.DEEPSEEK_BASE_URL ?? "https://api.deepseek.com").replace(/\/$/, "");
 // v4-pro reasons before answering: its reasoning tokens count against max_tokens and take time,
-// so it gets a longer timeout and a larger token budget than flash.
+// so it gets a longer timeout and a larger token budget than flash. Flash normally answers in 3–9 s;
+// 25 s means a stalled connection. Worst case for one claim (25 + 150 + 150 s) can pass Vercel's 300 s limit.
 const LIMITS = {
-  fast: { timeoutMs: Number(process.env.DEEPSEEK_TIMEOUT_MS_FAST ?? 60000), maxTokens: 4000 },
-  pro: { timeoutMs: Number(process.env.DEEPSEEK_TIMEOUT_MS_PRO ?? 300000), maxTokens: 16000 },
+  fast: { timeoutMs: Number(process.env.DEEPSEEK_TIMEOUT_MS_FAST ?? 25000), maxTokens: 4000 },
+  pro: { timeoutMs: Number(process.env.DEEPSEEK_TIMEOUT_MS_PRO ?? 150000), maxTokens: 16000 },
 };
 
 const schemaText = (schema) => JSON.stringify(z.toJSONSchema(schema), null, 1);

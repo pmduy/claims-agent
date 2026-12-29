@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { callDeepSeekStructured } from "../src/lib/providers/deepseek.mjs";
-import { extractOffline } from "../src/lib/providers/offline.mjs";
+import { extractByRules, coverageByRules } from "../src/lib/rule-guard.mjs";
 import { extractPrompt } from "../src/lib/prompts.mjs";
 import { getClaim, loadPolicy } from "../src/lib/data.mjs";
 import { ClaimExtraction } from "../src/lib/schema.mjs";
@@ -11,7 +11,7 @@ import { triageClaim } from "../src/lib/triage.mjs";
 const claim = getClaim("CLM-004");
 const policy = loadPolicy(claim.policy_id);
 const prompt = extractPrompt(claim, policy);
-const good = JSON.stringify(extractOffline(claim, policy));
+const good = JSON.stringify(extractByRules(claim, policy));
 const reply = (text, finish = "stop") => ({ ok: true, text, finish, usage: { prompt_tokens: 10, completion_tokens: 5 }, model: "fake" });
 
 test("valid JSON on the first try is accepted", async () => {
@@ -36,13 +36,13 @@ test("still invalid after repair, truncated output and HTTP errors fail cleanly"
   assert.equal((await callDeepSeekStructured({ prompt, schema: ClaimExtraction, chatFn: async () => ({ ok: false, reason: "http_401" }) })).reason, "http_401");
 });
 
-test("no key: no network call, and triage degrades to offline without fast-track", async () => {
+test("no key: no network call, and triage hands the claim to an adjuster", async () => {
   const saved = process.env.DEEPSEEK_API_KEY;
   delete process.env.DEEPSEEK_API_KEY;
   try {
     const r = await triageClaim("CLM-004", { provider: "deepseek" });
-    assert.equal(r.degraded.from, "deepseek");
-    assert.match(r.degraded.reason, /no_credentials/);
+    assert.match(r.failed, /no_credentials/);
+    assert.equal(r.coverage, undefined);
     assert.equal(r.route, "adjuster_review");
   } finally {
     if (saved !== undefined) process.env.DEEPSEEK_API_KEY = saved;
@@ -52,7 +52,6 @@ test("no key: no network call, and triage degrades to offline without fast-track
 // ---- model per task ----
 import { makeDeepseek } from "../src/lib/providers/deepseek.mjs";
 import { checkExtraction } from "../src/lib/rules.mjs";
-import { coverageOffline } from "../src/lib/providers/offline.mjs";
 
 const models = { fast: "deepseek-flash", pro: "deepseek-v4-pro" };
 const recorder = (answer) => {
@@ -67,7 +66,7 @@ test("extract uses the fast model, coverage uses the pro model", async () => {
   assert.equal(ex.ok, true);
   assert.equal(ex.escalated, false);
   const rc = checkExtraction(ex.data, { claim, policy });
-  const covJson = JSON.stringify(coverageOffline(claim, policy, ex.data, rc));
+  const covJson = JSON.stringify(coverageByRules(claim, policy, ex.data, rc));
   const cov = await makeDeepseek({ chatFn: async (m, o) => (used.push(o.model), reply(covJson)), models }).coverage(claim, policy, ex.data, policy.clauses, rc);
   assert.equal(cov.ok, true);
   assert.deepEqual(used, ["deepseek-flash", "deepseek-v4-pro"]);

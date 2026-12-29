@@ -1,5 +1,5 @@
 // Provider eval: one provider on (a) the 24 labelled claims and (b) 8 fresh claims written after the
-// offline rules were frozen, with different wording. Default provider offline (no API, deterministic);
+// rules were frozen, with different wording. Default is the no-model rules baseline (evals only);
 // `--provider deepseek|claude` runs the same sets through a model so the providers can be compared.
 // A failed model call counts as a miss here (no fallback), so the numbers show the provider alone.
 // Honesty note: the rules were written by the same author who wrote set (a), so (a) is an upper
@@ -8,17 +8,18 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadPolicy, readJsonl, getClaim } from "../../src/lib/data.mjs";
 import { getProvider } from "../../src/lib/providers/index.mjs";
+import { rules } from "../lib/rules-baseline.mjs";
 import { clausesForClaim } from "../../src/lib/clauses.mjs";
 import { checkExtraction, checkCoverage, computeRoute, missingDocuments } from "../../src/lib/rules.mjs";
 import { loadGold, scoreExtraction, writeReport, pct, mapLimit } from "../lib/common.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
-const providerName = args.includes("--provider") ? args[args.indexOf("--provider") + 1] : "offline";
-const provider = await getProvider(providerName);
+const providerName = args.includes("--provider") ? args[args.indexOf("--provider") + 1] : "rules";
+const provider = providerName === "rules" ? rules : await getProvider(providerName);
 const KEYS = { deepseek: ["DEEPSEEK_API_KEY"], claude: ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE"] };
 if (KEYS[providerName] && !KEYS[providerName].some((k) => process.env[k])) {
-  console.error(`--provider ${providerName} cần ${KEYS[providerName].join(" hoặc ")} trong môi trường (xem docs/PROVIDERS.md). Chạy offline: npm run eval:offline`);
+  console.error(`--provider ${providerName} cần ${KEYS[providerName].join(" hoặc ")} trong môi trường (xem docs/PROVIDERS.md). Chạy baseline quy tắc: npm run eval:rules`);
   process.exit(3);
 }
 
@@ -59,7 +60,7 @@ function summarize(rows) {
   };
 }
 
-const CONC = providerName === "offline" ? 1 : 4;
+const CONC = providerName === "rules" ? 1 : 4;
 const labelled = await mapLimit(loadGold(), CONC, async (g) => {
   const r = await run(getClaim(g.claim_id));
   const sc = r.failed ? { allCorrect: false, fields: { "(provider failed)": false } } : scoreExtraction(g.extraction, r.extraction);
@@ -76,12 +77,12 @@ const fresh = await mapLimit(readJsonl(path.join(here, "../datasets/fresh-claims
 const a = summarize(labelled), b = summarize(fresh);
 const miss = (rows) => rows.filter((r) => !r.routeOk || !r.extractOk || !r.decisionOk).map((r) => `- ${r.id}${r.failed ? ` [FAILED: ${r.failed}]` : ""}: route ${r.route} (gold ${r.goldRoute}); decision ${r.decision ?? "—"}${r.decisionOk ? "" : " ✗"}${r.missedFields.length ? `; fields ✗ ${r.missedFields.join(", ")}` : ""}`);
 const md = [
-  `# Provider eval — ${provider.name}${provider.name === "offline" ? " (no API)" : ""}`, "",
-  provider.name === "offline" ? "| metric | labelled set (24) — upper bound | fresh set (8) — generalisation |" : "| metric | labelled set (24) | fresh set (8) |", "|---|---|---|",
+  `# Provider eval — ${provider.name}${provider.name === "rules" ? " (no API)" : ""}`, "",
+  provider.name === "rules" ? "| metric | labelled set (24) — upper bound | fresh set (8) — generalisation |" : "| metric | labelled set (24) | fresh set (8) |", "|---|---|---|",
   ...Object.keys(a).map((k) => `| ${k} | ${a[k]} | ${b[k]} |`), "",
-  provider.name === "offline" ? "The rules were written with the labelled set in view, so its numbers are optimistic. The fresh set was written after the rules were frozen, with new wording; read it as the realistic estimate." : "Same sets, same rules and routing in code; only the provider changes. A provider failure counts as a miss (no fallback in this eval).", "",
+  provider.name === "rules" ? "The rules were written with the labelled set in view, so its numbers are optimistic. The fresh set was written after the rules were frozen, with new wording; read it as the realistic estimate." : "Same sets, same rules and routing in code; only the provider changes. A provider failure counts as a miss (no fallback in this eval).", "",
   "Misses (labelled):", ...(miss(labelled).length ? miss(labelled) : ["- none"]), "",
   "Misses (fresh):", ...(miss(fresh).length ? miss(fresh) : ["- none"]),
 ].join("\n");
-writeReport(here, provider.name === "offline" ? "offline" : `provider-${provider.name}`, { provider: provider.name, labelled, fresh, summary: { labelled: a, fresh: b } }, md);
+writeReport(here, provider.name === "rules" ? "offline" : `provider-${provider.name}`, { provider: provider.name, labelled, fresh, summary: { labelled: a, fresh: b } }, md);
 process.exit(a.unsafe_fast_track + b.unsafe_fast_track > 0 ? 1 : 0);

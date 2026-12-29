@@ -1,7 +1,7 @@
 // W02: parallel (sectioning) + evaluator workflow for one claim.
 //
 //   extract + rules (shared, once)
-//        ├── coverage branch   (clauses → decision; offline rules, DeepSeek, or 3-vote DeepSeek)
+//        ├── coverage branch   (clauses → decision; DeepSeek, or 3-vote DeepSeek)
 //        ├── fraud branch      (HD-05 signals → SIU referral or not; code + handbook citations)
 //        └── documents branch  (required vs attached → draft letter; code)
 //   each branch has its OWN timeout; a branch that times out or fails is "unknown", never "ok"
@@ -62,9 +62,9 @@ async function voteCoverage(provider, n, args) {
   return { ok: true, data: pick.data, usage, votes: Object.fromEntries(tally), agreement: +(votes / n).toFixed(2) };
 }
 
-import { offline } from "../lib/providers/index.mjs";
+import { coverageByRules } from "../lib/rule-guard.mjs";
 
-export async function assessClaim(input, { provider: providerName = "offline", votes = 1, providerObj, ruleGuard, timeouts = TIMEOUTS, log = () => {} } = {}) {
+export async function assessClaim(input, { provider: providerName, votes = 1, providerObj, ruleGuard, timeouts = TIMEOUTS, log = () => {} } = {}) {
   const claim = typeof input === "string" ? getClaim(input) : input;
   const policy = loadPolicy(claim.policy_id);
   const provider = providerObj ?? (await getProvider(providerName));
@@ -76,7 +76,7 @@ export async function assessClaim(input, { provider: providerName = "offline", v
   usage.push(...[].concat(ex.usage ?? []));
   const extraction = ex.data;
   const ruleCheck = checkExtraction(extraction, { claim, policy });
-  const useGuard = ruleGuard ?? false;
+  const useGuard = ruleGuard ?? provider.name !== "rules";
 
   const coverageBranch = async (allClauses = false) => {
     if (extraction.status !== "ok") return { decision: "insufficient_evidence", note: "lời khai chưa đủ thông tin", cites: [] };
@@ -86,9 +86,9 @@ export async function assessClaim(input, { provider: providerName = "offline", v
     usage.push(...[].concat(r.usage ?? []));
     if (!r.ok) throw new Error(r.reason);
     const chk = checkCoverage(r.data, clauses);
-    // rule guard: the free offline rules read the same claim; a model/rule disagreement is a conflict for the merge
+    // rule guard: deterministic rules read the same claim; a model/rule disagreement is a conflict for the merge
     let guard;
-    if (useGuard) { const g = await offline.coverage(claim, policy, extraction, policy.clauses, ruleCheck); if (g.ok) guard = { decision: g.data.decision, exclusions: g.data.exclusions_triggered }; }
+    if (useGuard) { const g = coverageByRules(claim, policy, extraction, ruleCheck); guard = { decision: g.decision, exclusions: g.exclusions_triggered }; }
     return { guard, decision: r.data.decision, coverage: r.data, check: chk, grounded: chk.violations.length === 0, cites: r.data.relevant_quotes.map((q) => q.clause_id), exclusions: r.data.exclusions_triggered, votes: r.votes, agreement: r.agreement, note: `${r.data.decision}${r.votes ? ` (phiếu ${JSON.stringify(r.votes)})` : ""}` };
   };
   const fraudBranch = async () => fraudSignals(claim, policy, extraction, ruleCheck);

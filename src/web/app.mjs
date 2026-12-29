@@ -1,4 +1,4 @@
-// Local web UI for testing: pick a claims file, triage a claim offline (rules) or online (DeepSeek),
+// Local web UI for testing: pick a claims file, triage a claim with DeepSeek,
 // ask the orchestrator, or submit a new claim into the sample file (/submit).
 // The DeepSeek key comes from .env and stays in this process, never sent to the page.
 // Run: npm run app  → http://127.0.0.1:4646
@@ -66,32 +66,32 @@ export default async function handler(req, res) {
   return route(req, res, u, rec);
 }
 
-const KS_MSG = { maintenance: "Hệ thống đang tạm dừng (kill switch = maintenance). Vui lòng thử lại sau.", offline: "Đang tắt gọi model (kill switch = offline): chỉ dùng chế độ offline." };
+const KS_MSG = "Hệ thống đang tạm dừng (kill switch = maintenance). Vui lòng thử lại sau.";
+const NO_KEY = ON_VERCEL ? "Chưa đặt biến môi trường DEEPSEEK_API_KEY trên Vercel" : "Thiếu DEEPSEEK_API_KEY trong .env";
+const hasKey = () => Boolean(process.env.DEEPSEEK_API_KEY);
 
 async function route(req, res, u, rec) {
   const ks = killSwitch();
   try {
-    if (u.pathname === "/api/health") return json(res, ks === "maintenance" ? 503 : 200, health({ hasKey: Boolean(process.env.DEEPSEEK_API_KEY), kbChunks: loadIndex().N }));
+    if (u.pathname === "/api/health") return json(res, ks === "maintenance" ? 503 : 200, health({ hasKey: hasKey(), kbChunks: loadIndex().N }));
     if (u.pathname === "/api/metrics") return json(res, 200, metrics());
     if (u.pathname === "/api/feedback" && req.method === "POST") {
       let body = ""; for await (const chunk of req) { body += chunk; if (body.length > 4000) return json(res, 413, { error: "Phản hồi quá dài" }); }
       let fb; try { fb = JSON.parse(body || "{}"); } catch { return json(res, 400, { error: "JSON không hợp lệ" }); }
       return json(res, 200, { ok: true, saved: recordFeedback(fb, rec.trace_id) });
     }
-    if (ks === "maintenance" && u.pathname.startsWith("/api/") && u.pathname !== "/api/policies") return json(res, 503, { error: KS_MSG.maintenance, kill_switch: ks });
+    if (ks === "maintenance" && u.pathname.startsWith("/api/") && u.pathname !== "/api/policies") return json(res, 503, { error: KS_MSG, kill_switch: ks });
     if (u.pathname === "/") { res.writeHead(200, { "content-type": "text/html; charset=utf-8" }); return res.end(PAGE); }
     if (u.pathname === "/api/claims") {
       useDataset(u.searchParams.get("ds"));
-      return json(res, 200, { hasKey: Boolean(process.env.DEEPSEEK_API_KEY), claims: loadClaims().map((c) => ({ id: c.claim_id, policy: c.policy_id, submitted: c.submitted_at, attachments: c.attachments, text: c.notice_text })) });
+      return json(res, 200, { hasKey: hasKey(), claims: loadClaims().map((c) => ({ id: c.claim_id, policy: c.policy_id, submitted: c.submitted_at, attachments: c.attachments, text: c.notice_text })) });
     }
     if (u.pathname === "/api/triage") {
       useDataset(u.searchParams.get("ds"));
-      const asked = u.searchParams.get("mode") === "online";
-      const online = asked && ks === "off";
-      if (online && !process.env.DEEPSEEK_API_KEY) return json(res, 400, { error: ON_VERCEL ? "Chưa đặt biến môi trường DEEPSEEK_API_KEY trên Vercel" : "Thiếu DEEPSEEK_API_KEY trong .env" });
-      const r = await triageClaim(u.searchParams.get("id"), { provider: online ? "deepseek" : "offline" });
-      Object.assign(rec, { mode: online ? "online" : "offline", claim_id: r.claim_id, route: r.route, degraded: Boolean(r.degraded) });
-      return json(res, 200, { ...r, trace_id: rec.trace_id, ...(asked && !online ? { forced_offline: KS_MSG.offline } : {}) });
+      if (!hasKey()) return json(res, 503, { error: NO_KEY });
+      const r = await triageClaim(u.searchParams.get("id"), { provider: "deepseek" });
+      Object.assign(rec, { mode: "online", claim_id: r.claim_id, route: r.route, usd: +usd(r.usage).toFixed(6), failed: r.failed });
+      return json(res, 200, { ...r, trace_id: rec.trace_id });
     }
     if (u.pathname === "/submit") { res.writeHead(200, { "content-type": "text/html; charset=utf-8" }); return res.end(SUBMIT_PAGE); }
     if (u.pathname === "/api/policies") {
@@ -110,21 +110,19 @@ async function route(req, res, u, rec) {
     if (u.pathname === "/api/kb") {
       const q = String(u.searchParams.get("q") ?? "").trim().slice(0, 400);
       if (q.length < 4) return json(res, 400, { error: "Câu hỏi quá ngắn" });
-      const asked = u.searchParams.get("gen") === "deepseek";
-      const online = asked && ks === "off";
-      if (online && !process.env.DEEPSEEK_API_KEY) return json(res, 400, { error: ON_VERCEL ? "Chưa đặt biến môi trường DEEPSEEK_API_KEY trên Vercel" : "Thiếu DEEPSEEK_API_KEY trong .env" });
+      if (!hasKey()) return json(res, 503, { error: NO_KEY });
       const product = ["auto", "health"].includes(u.searchParams.get("product")) ? u.searchParams.get("product") : undefined;
-      const r = await kbAnswer(q, { gen: online ? "deepseek" : "extractive", chat: deepseekChat, product });
+      const r = await kbAnswer(q, { product });
+      if (r.error) { rec.failed = r.error; return json(res, 502, { error: `DeepSeek lỗi: ${r.error}`, trace_id: rec.trace_id }); }
       const multi = agenticSearch(q, { product });
-      Object.assign(rec, { mode: online ? "online" : "offline", found: r.found, grounded: r.verify.ok, usd: +usd(r.usage).toFixed(6), model: r.model, pinned: online ? RELEASE.models_pinned.kb_answer : undefined });
-      return json(res, 200, { ...r, trace_id: rec.trace_id, ...(asked && !online ? { forced_offline: KS_MSG.offline } : {}), subs: multi.subs.length > 1 ? multi.subs.map(({ sub, sources, stop, answer }) => ({ sub, sources, stop, answer })) : null });
+      Object.assign(rec, { mode: "online", found: r.found, grounded: r.verify.ok, usd: +usd(r.usage).toFixed(6), model: r.model, pinned: r.model ? RELEASE.models_pinned.kb_answer : undefined });
+      return json(res, 200, { ...r, trace_id: rec.trace_id, subs: multi.subs.length > 1 ? multi.subs.map(({ sub, sources, stop, answer }) => ({ sub, sources, stop, answer })) : null });
     }
     if (u.pathname === "/api/ask") {
       const q = (u.searchParams.get("q") ?? "").slice(0, 600);
       res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache" });
       const send = (type, data) => res.write(`event: ${type}\ndata: ${JSON.stringify(data)}\n\n`);
-      if (ks !== "off") { send("fail", { error: KS_MSG[ks] }); return res.end(); }
-      if (!process.env.DEEPSEEK_API_KEY) { send("fail", { error: ON_VERCEL ? "Chưa đặt biến môi trường DEEPSEEK_API_KEY trên Vercel" : "Thiếu DEEPSEEK_API_KEY trong .env" }); return res.end(); }
+      if (!hasKey()) { send("fail", { error: NO_KEY }); return res.end(); }
       if (busy) { send("fail", { error: "Đang chạy một câu khác, đợi xong rồi hỏi tiếp." }); return res.end(); }
       busy = true;
       useDataset(u.searchParams.get("ds"));
@@ -178,7 +176,7 @@ const NAV = `<nav><a href="/">Hồ sơ</a> · <a href="/submit">Nộp hồ sơ</
 const PAGE = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Claims agent</title><style>${CSS}</style></head><body>
 <header><h1>Claims agent</h1>${NAV}
-<label>Dữ liệu <select id="ds"><option value="samples">File mẫu (6 hồ sơ)</option><option value="default">Dữ liệu gốc của dự án</option></select></label>
+<label>Dữ liệu <select id="ds"><option value="samples">File mẫu</option><option value="default">Dữ liệu gốc của dự án</option></select></label>
 <span id="key" class="pill"></span></header>
 <main><section class="card"><b>Hồ sơ</b><div id="claims"></div></section>
 <section class="card"><b>Hỏi điều phối viên</b>
@@ -193,14 +191,14 @@ $("#sugg").innerHTML=SUGG.map(s=>'<button class="chip">'+esc(s)+'</button>').joi
 $("#sugg").onclick=e=>{if(e.target.matches(".chip"))$("#q").value=e.target.textContent};
 const cls=d=>d==="covered"?"ok":d==="not_covered"?"bad":"warn";
 async function load(){const r=await fetch("/api/claims?ds="+$("#ds").value).then(r=>r.json());
- $("#key").textContent=r.hasKey?"DeepSeek: có key":"DeepSeek: chưa có key (chỉ chạy offline)";$("#key").className="pill "+(r.hasKey?"ok":"warn");
- $("#claims").innerHTML=r.claims.map(c=>'<div class="claim"><b>'+c.id+'</b> <span class="src">'+c.policy+' · nộp '+c.submitted+'</span> <button class="ghost" data-id="'+c.id+'" data-mode="offline">Phân loại offline</button> <button class="ghost" data-id="'+c.id+'" data-mode="online"'+(r.hasKey?'':' disabled title="Chưa có DEEPSEEK_API_KEY"')+'>Phân loại online</button><p>'+esc(c.text)+'</p><p>Đính kèm: '+esc(c.attachments.join(", "))+'</p><div class="tri" hidden></div></div>').join("")}
+ $("#key").textContent=r.hasKey?"DeepSeek: có key":"DeepSeek: chưa có key, chưa phân loại được";$("#key").className="pill "+(r.hasKey?"ok":"warn");
+ $("#claims").innerHTML=r.claims.map(c=>'<div class="claim"><b>'+c.id+'</b> <span class="src">'+c.policy+' · nộp '+c.submitted+'</span> <button class="ghost" data-id="'+c.id+'"'+(r.hasKey?'':' disabled title="Chưa có DEEPSEEK_API_KEY"')+'>Phân loại</button><p>'+esc(c.text)+'</p><p>Đính kèm: '+esc(c.attachments.join(", "))+'</p><div class="tri" hidden></div></div>').join("")}
 $("#ds").onchange=load;
-$("#claims").onclick=async e=>{const id=e.target.dataset.id,mode=e.target.dataset.mode;if(!id)return;const box=e.target.closest(".claim").querySelector(".tri");box.hidden=false;box.textContent=mode==="online"?"Đang gọi DeepSeek (5–30 giây)…":"Đang chạy…";
- e.target.disabled=true;const r=await fetch("/api/triage?ds="+$("#ds").value+"&id="+id+"&mode="+mode).then(r=>r.json()).catch(err=>({error:String(err)}));e.target.disabled=false;if(r.error){box.innerHTML='<span class="pill bad">'+esc(r.error)+'</span>';return}
+$("#claims").onclick=async e=>{const id=e.target.dataset.id;if(!id)return;const box=e.target.closest(".claim").querySelector(".tri");box.hidden=false;box.textContent="Đang gọi DeepSeek (10–60 giây)…";
+ e.target.disabled=true;const r=await fetch("/api/triage?ds="+$("#ds").value+"&id="+id).then(r=>r.json()).catch(err=>({error:String(err)}));e.target.disabled=false;if(r.error){box.innerHTML='<span class="pill bad">'+esc(r.error)+'</span>';return}
  const d=r.coverage??{},x=r.extraction??{};
- const head='<div class="src">Chế độ: '+(mode==="online"?"online · "+esc(r.provider):"offline · quy tắc")+'</div>'+(r.degraded?'<div><span class="pill bad">DeepSeek lỗi ('+esc(r.degraded.reason)+') → đã dùng dự phòng offline</span></div>':'');
- box.innerHTML=head+'<span class="pill '+(r.route==="fast_track"?"ok":"warn")+'">'+esc(r.route)+'</span>'+(d.decision?'<span class="pill '+cls(d.decision)+'">'+esc(d.decision)+'</span>':'')+'<div>'+esc((r.reasons||[]).join("; "))+'</div><div class="src">'+esc([x.incident_type,x.incident_date,x.amount_stated?x.amount_claimed_vnd.toLocaleString("vi-VN")+" đ":"không nêu số tiền"].join(" · "))+'</div>'+((d.summary)?'<div>'+esc(d.summary)+'</div>':'')+((r.missingDocs||[]).length?'<div><b>Thiếu giấy tờ:</b> '+esc(r.missingDocs.join(", "))+'</div>':'')+(r.forced_offline?'<div class="src">'+esc(r.forced_offline)+'</div>':'')+fbBox("triage:"+(r.trace_id||""),r.claim_id)};
+ const head=r.failed?'<div><span class="pill bad">DeepSeek lỗi: '+esc(r.failed)+'</span></div>':r.guard?'<div><span class="pill warn">Lớp chặn quy tắc đã giữ lại</span></div>':'';
+ box.innerHTML=head+'<span class="pill '+(r.route==="fast_track"?"ok":"warn")+'">'+esc(r.route)+'</span>'+(d.decision?'<span class="pill '+cls(d.decision)+'">'+esc(d.decision)+'</span>':'')+'<div>'+esc((r.reasons||[]).join("; "))+'</div><div class="src">'+esc([x.incident_type,x.incident_date,x.amount_stated?x.amount_claimed_vnd.toLocaleString("vi-VN")+" đ":"không nêu số tiền"].join(" · "))+'</div>'+((d.summary)?'<div>'+esc(d.summary)+'</div>':'')+((r.missingDocs||[]).length?'<div><b>Thiếu giấy tờ:</b> '+esc(r.missingDocs.join(", "))+'</div>':'')+fbBox("triage:"+(r.trace_id||""),r.claim_id)};
 const VND=n=>n==null?null:Number(n).toLocaleString("vi-VN")+" đ";
 // bold the parts an adjuster scans for: decisions, money, expiry/waiting/missing-document words
 const strong=t=>esc(t).replace(/(\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?\\s*(?:đồng|đ|VNĐ|VND)|[Kk]hông được bồi thường|[Đđ]ược bồi thường một phần|[Đđ]ược bồi thường|[Cc]hưa đủ căn cứ|không thuộc phạm vi|thuộc phạm vi|ngoài thời hạn hợp đồng|hết hạn|thời gian chờ|còn thiếu|[Tt]hiếu [^.;:]*giấy tờ[^.;:]*)/g,"<strong>$1</strong>");
@@ -266,10 +264,10 @@ const KB_PAGE = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><met
 <header><h1>Claims agent</h1>${NAV}</header>
 <main style="grid-template-columns:minmax(0,820px)"><div class="card">
 <b>Tra cứu sổ tay nghiệp vụ bồi thường (RAG)</b>
-<p class="src">Trả lời chỉ từ 12 tài liệu sổ tay và điều khoản hợp đồng (dữ liệu giả lập), có trích nguồn. Offline: trích nguyên câu, 0 đ. DeepSeek: model viết câu trả lời, code kiểm từng trích dẫn.</p>
+<p class="src">Trả lời chỉ từ 12 tài liệu sổ tay và điều khoản hợp đồng (dữ liệu giả lập), có trích nguồn. DeepSeek viết câu trả lời, code kiểm từng trích dẫn.</p>
 <form class="q" id="f"><input id="q" placeholder="Ví dụ: Thẩm định viên được duyệt chi tối đa bao nhiêu?" required minlength="4" maxlength="400">
 <select id="prod"><option value="">Mọi sản phẩm</option><option value="auto">Xe cơ giới</option><option value="health">Sức khoẻ</option></select>
-<select id="gen"><option value="extractive">Offline</option><option value="deepseek">DeepSeek</option></select><button id="go">Hỏi</button></form>
+<button id="go">Hỏi</button></form>
 <div class="chips" id="ex"></div><div id="out"></div></div></main>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -279,13 +277,13 @@ $("#ex").innerHTML=EX.map(x=>'<span class="chip">'+esc(x)+'</span>').join("");
 document.querySelectorAll("#ex .chip").forEach(c=>c.onclick=()=>{$("#q").value=c.textContent;$("#f").requestSubmit()});
 const cites=t=>esc(t).replace(/\\[([A-Z]{2}-[^\\]\\s]+)\\]/g,'<span class="cite">$1</span>');
 $("#f").onsubmit=async e=>{e.preventDefault();$("#go").disabled=true;$("#out").innerHTML='<p class="src">Đang tra cứu…</p>';
- const r=await fetch("/api/kb?q="+encodeURIComponent($("#q").value)+"&gen="+$("#gen").value+"&product="+$("#prod").value).then(r=>r.json()).catch(err=>({error:String(err)}));
+ const r=await fetch("/api/kb?q="+encodeURIComponent($("#q").value)+"&product="+$("#prod").value).then(r=>r.json()).catch(err=>({error:String(err)}));
  $("#go").disabled=false;
  if(r.error){$("#out").innerHTML='<span class="pill bad">'+esc(r.error)+'</span>';return}
  let h='<div class="verdict '+(r.found?"ok":"warn")+'"><div class="ans">'+cites(r.answer)+'</div>'+
   '<span class="pill '+(r.verify.ok?"ok":"bad")+'">'+(r.verify.ok?"trích dẫn đã kiểm":"trích dẫn chưa đạt: "+esc(r.verify.problems.join("; ")))+'</span>'+
   (r.abstained_by?'<span class="pill warn">từ chối tại cổng truy xuất (không gọi model)</span>':'')+
-  '<span class="pill">'+(r.usage?(r.usage.prompt_tokens+" token vào / "+r.usage.completion_tokens+" ra"):"0 đ")+' · '+r.ms+' ms</span>'+(r.forced_offline?'<div class="src">'+esc(r.forced_offline)+'</div>':'')+fbBox("kb:"+(r.trace_id||""),r.question)+'</div>';
+  '<span class="pill">'+(r.usage?(r.usage.prompt_tokens+" token vào / "+r.usage.completion_tokens+" ra"):"0 đ")+' · '+r.ms+' ms</span>'+fbBox("kb:"+(r.trace_id||""),r.question)+'</div>';
  if(r.subs)h+='<h3>Tách câu hỏi (agentic RAG)</h3>'+r.subs.map(s=>'<div class="chunk"><b>'+esc(s.sub)+'</b> · dừng: '+esc(s.stop)+'<br>'+cites(s.answer)+'</div>').join("");
  h+='<h3>Đoạn đã truy xuất (top '+r.retrieved.length+', độ phủ câu hỏi '+r.confidence.coverage+')</h3>'+r.retrieved.map(c=>'<div class="chunk"><b>'+esc(c.id)+'</b> · điểm '+c.score+' · hiệu lực '+esc(c.effective_date)+(c.superseded_by?' · <span class="pill warn">đã bị '+esc(c.superseded_by)+' thay thế</span>':'')+'</div>').join("");
  $("#out").innerHTML=h};

@@ -59,7 +59,7 @@ export function createSkillLoader({ dirs, emit = () => {}, allowScripts = false 
     /** Level-1 text for the system prompt. */
     metadataBlock: () => `<available_skills>\n${index.map((s) => `<skill name="${s.name}">${s.description}</skill>`).join("\n")}\n</available_skills>\nGọi load_skill(name) khi việc khớp mô tả của một skill.`,
 
-    /** Offline stand-in for the model's choice: overlap of task terms with each description,
+    /** No-model stand-in for the model's choice: overlap of task terms with each description,
      *  minus the "Không dùng …" part. With a model, the model picks via load_skill and this only logs. */
     select(task, { threshold = 0.12 } = {}) {
       const qt = [...new Set(terms(task))].filter((t) => !REQUEST_WORDS.has(t) && !t.split("_").every((w) => REQUEST_WORDS.has(w)));

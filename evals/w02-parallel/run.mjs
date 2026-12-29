@@ -1,7 +1,7 @@
 // W02 eval: quality vs cost of four configurations on the gold claims.
-//   A  sequential workflow (W01), offline rules             — 24 claims, 0 đ
-//   B  parallel sectioning + evaluator, offline rules        — 24 claims, 0 đ
-//   C  parallel, coverage branch = deepseek-flash × 1        — subset S (--online), extraction offline
+//   A  sequential workflow (W01), rules baseline            — 24 claims, 0 đ
+//   B  parallel sectioning + evaluator, rules baseline       — 24 claims, 0 đ
+//   C  parallel, coverage branch = deepseek-flash × 1        — subset S (--online), extraction by rules
 //   D  parallel, coverage branch = deepseek-flash × 3 votes  — subset S (--online)
 // Quality: decision accuracy (coverage vs gold), route accuracy, unsafe fast_track; cost in USD; latency.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -11,7 +11,7 @@ process.env.CLAIMS_DATA_FILE = p("data/claims/claims.jsonl");
 process.env.CLAIMS_RUNS_DIR ??= p("runs");
 const { runIntake } = await import("../../src/workflow/intake.mjs");
 const { assessClaim } = await import("../../src/workflow/parallel.mjs");
-const { offline } = await import("../../src/lib/providers/index.mjs");
+const { rules } = await import("../lib/rules-baseline.mjs");
 const ONLINE = process.argv.includes("--online");
 const S_SIZE = 8;
 const PRICE = { in: 0.27, hit: 0.07, out: 1.1 };
@@ -37,12 +37,12 @@ const row = (id, r, extra = {}) => {
 
 const A = [], B = [];
 for (const g of gold) {
-  const a = await runIntake(g.claim_id);
+  const a = await runIntake(g.claim_id, { providerObj: rules });
   A.push(row(g.claim_id, { ...a, usage: [] }, { stopped_at: a.stopped_at }));
-  const b = await assessClaim(g.claim_id, { provider: "offline" });
+  const b = await assessClaim(g.claim_id, { providerObj: rules });
   B.push(row(g.claim_id, b, { rubric: b.rubric.total, conflicts: b.conflicts.length }));
 }
-const results = [score("A sequential · offline", A), score("B parallel+evaluator · offline", B)];
+const results = [score("A sequential · rules", A), score("B parallel+evaluator · rules", B)];
 
 // subset S: claims whose coverage branch actually runs (no early stop in A), round-robin over gold decisions
 const runs = A.filter((r) => !r.stopped_at).map((r) => r.id);
@@ -50,7 +50,7 @@ const byDecision = new Map();
 for (const id of runs) { const d = G.get(id).outcome.decision[0]; byDecision.set(d, [...(byDecision.get(d) ?? []), id]); }
 const S = [];
 while (S.length < S_SIZE && [...byDecision.values()].some((l) => l.length)) for (const l of byDecision.values()) if (l.length && S.length < S_SIZE) S.push(l.shift());
-results.push(score("A on S (offline)", A.filter((r) => S.includes(r.id))), score("B on S (offline)", B.filter((r) => S.includes(r.id))));
+results.push(score("A on S (rules)", A.filter((r) => S.includes(r.id))), score("B on S (rules)", B.filter((r) => S.includes(r.id))));
 
 let C = [], D = [], E = [];
 const GUARD_ONLY = process.argv.includes("--guard-only");
@@ -61,7 +61,7 @@ if (GUARD_ONLY) {
   results.push(...prev.results.filter((r) => /^[CD] /.test(r.config)));
   const { makeDeepseek, MODELS } = await import("../../src/lib/providers/deepseek.mjs");
   const ds = makeDeepseek({ models: { fast: MODELS.fast, pro: MODELS.fast } });
-  const hybrid = { name: "offline-extract+deepseek-flash-coverage", extract: offline.extract, coverage: (...a) => ds.coverage(...a), clauseSet: null };
+  const hybrid = { name: "rules-extract+deepseek-flash-coverage", extract: rules.extract, coverage: (...a) => ds.coverage(...a), clauseSet: null };
   for (const id of S) {
     const e = await assessClaim(id, { providerObj: hybrid, votes: 1, ruleGuard: true });
     const cov = e.branches.find((b) => b.branch === "coverage");
@@ -72,11 +72,11 @@ if (GUARD_ONLY) {
 } else if (ONLINE) {
   const { makeDeepseek, MODELS } = await import("../../src/lib/providers/deepseek.mjs");
   const ds = makeDeepseek({ models: { fast: MODELS.fast, pro: MODELS.fast } }); // flash for every call: cheap and fast
-  const hybrid = { name: "offline-extract+deepseek-flash-coverage", extract: offline.extract, coverage: (...a) => ds.coverage(...a), clauseSet: null };
+  const hybrid = { name: "rules-extract+deepseek-flash-coverage", extract: rules.extract, coverage: (...a) => ds.coverage(...a), clauseSet: null };
   for (const id of S) {
-    const c = await assessClaim(id, { providerObj: hybrid, votes: 1 });
+    const c = await assessClaim(id, { providerObj: hybrid, votes: 1, ruleGuard: false });
     C.push(row(id, c, { rubric: c.rubric.total }));
-    const d = await assessClaim(id, { providerObj: hybrid, votes: 3 });
+    const d = await assessClaim(id, { providerObj: hybrid, votes: 3, ruleGuard: false });
     const cov = d.branches.find((b) => b.branch === "coverage");
     D.push(row(id, d, { rubric: d.rubric.total, agreement: cov.agreement, votes: cov.votes }));
     console.error(`${id}: C ${c.decision}/${c.route} · D ${d.decision}/${d.route} ${JSON.stringify(cov.votes)} · gold ${G.get(id).outcome.decision}/${G.get(id).outcome.route}`);

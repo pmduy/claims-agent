@@ -1,13 +1,13 @@
 // R01 augment + generate. Classic RAG: code retrieves once, then answers only from the top chunks.
 //  1. retrieve top-k (hybrid_rerank, product/asOf filters)
 //  2. abstain gate in code: weak retrieval → exact not-found sentence, no model call (saves money)
-//  3. generate: "extractive" (offline, 0 đ: copies the best supporting sentences verbatim with their
-//     chunk id) or "deepseek" (flash, grounded prompt: chunks with id/title/date in the user turn,
+//  3. generate: "deepseek" (flash, grounded prompt: chunks with id/title/date in the user turn,
 //     quote-then-answer, exact not-found wording, prefer the most recent rule on conflict)
 //  4. verify in code: every cited id was retrieved, every quote is verbatim in its chunk, every number
 //     in the answer appears in a cited chunk. One repair round, then fail visibly (never a silent guess).
 import { z } from "zod";
 import { search } from "./index.mjs";
+import { deepseekChat } from "../lib/providers/deepseek.mjs";
 import { contentWords, sentences, squash, numbersIn, words } from "./text.mjs";
 
 export const NOT_FOUND = "Không tìm thấy thông tin này trong tài liệu được cung cấp.";
@@ -53,7 +53,7 @@ export function verify(out, chunks) {
   return { ok: problems.length === 0, problems, cited };
 }
 
-/** Offline generator: best supporting sentences, verbatim, with their chunk id. */
+/** Best supporting sentences, verbatim, with their chunk id: evidence per sub-question (agentic.mjs) and the no-model eval baseline. */
 export function extractive(question, chunks) {
   const qw = new Set(contentWords(question));
   const qb = new Set(); const w = words(question); for (let i = 0; i + 1 < w.length; i++) qb.add(`${w[i]} ${w[i + 1]}`);
@@ -87,7 +87,7 @@ export function extractive(question, chunks) {
  */
 export async function answer(question, o = {}) {
   const t0 = Date.now();
-  const { k = 3, gen = "extractive" } = o;
+  const { k = 3, gen = "deepseek", chat = deepseekChat } = o;
   const gate = o.gate ?? (gen === "extractive" ? GATE : GATE_LLM);
   const r = search(question, { k, mode: o.mode ?? "hybrid_rerank", product: o.product, asOf: o.asOf });
   const base = { question, retrieved: r.results.map((c) => ({ id: c.id, score: c.score, effective_date: c.effective_date, superseded_by: c.superseded_by ?? null })), confidence: r.confidence, gen };
@@ -102,7 +102,9 @@ export async function answer(question, o = {}) {
   let usage = { prompt_tokens: 0, completion_tokens: 0, cache_hit: 0 };
   let last;
   for (let round = 0; round < 2; round++) {
-    const res = await o.chat({ model: o.model ?? "deepseek-flash", messages, response_format: { type: "json_object" }, max_tokens: 900, timeoutMs: 45000 });
+    const ask = () => chat({ model: o.model ?? "deepseek-flash", messages, response_format: { type: "json_object" }, max_tokens: 900, timeoutMs: 25000 });
+    let res = await ask();
+    if (!res.ok && /^(timeout|network)/.test(res.reason)) res = await ask(); // a stalled connection: one more try
     if (!res.ok) return { ...base, found: false, answer: NOT_FOUND, quotes: [], error: res.reason, verify: { ok: false, problems: [`model call failed: ${res.reason}`] }, usage, ms: Date.now() - t0 };
     usage.prompt_tokens += res.usage?.prompt_tokens ?? 0; usage.completion_tokens += res.usage?.completion_tokens ?? 0; usage.cache_hit += res.usage?.prompt_cache_hit_tokens ?? 0;
     let parsed; try { parsed = Out.safeParse(JSON.parse(res.text)); } catch { parsed = { success: false, error: { message: "not JSON" } }; }

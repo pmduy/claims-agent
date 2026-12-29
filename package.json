@@ -9,7 +9,7 @@
   },
   "scripts": {
     "test": "node --test test/",
-    "triage": "node src/cli/triage.mjs",
+    "triage": "node --env-file-if-exists=.env src/cli/triage.mjs",
     "eval:p02": "node evals/p02-fewshot/run.mjs",
     "eval:p03": "node evals/p03-injection/run.mjs",
     "eval:p09": "node evals/p09-effort/run.mjs",
@@ -22,7 +22,7 @@
     "eval:t04": "node evals/t04-tool-selection/run.mjs",
     "eval:t01": "node evals/t01-tool-design/lint.mjs && node evals/t01-tool-design/errors.mjs",
     "docs:tools": "node evals/t01-tool-design/gen-docs.mjs",
-    "eval:offline": "node evals/offline/run.mjs",
+    "eval:rules": "node evals/offline/run.mjs",
     "eval:manual": "node evals/manual/make-sheets.mjs",
     "eval:manual:score": "node evals/manual/score-sheets.mjs",
     "eval:t02": "node evals/t02-mcp/demo.mjs",

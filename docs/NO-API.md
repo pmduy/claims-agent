@@ -1,5 +1,7 @@
 # Running without a third-party API
 
+> **Lịch sử.** Chế độ offline (Mode A bên dưới) đã bị gỡ khỏi app ngày 29/12/2026: app luôn gọi DeepSeek. Bộ quy tắc còn lại ở `src/lib/rule-guard.mjs`, chỉ làm lớp chặn và baseline cho eval (`npm run eval:rules`). Mode B (Claude Code qua MCP và skill) vẫn dùng được.
+
 The app needs no API key. It has two ways to work without one, and keeps the Claude provider for when a key exists.
 
 ## Mode A — the app alone: offline rules (`LLM_PROVIDER=offline`, the default)

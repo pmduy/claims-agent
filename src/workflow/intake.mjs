@@ -7,7 +7,7 @@
 // Fail fast: a gate that fails stops the chain at that step, writes why, and hands the claim to the
 // right queue. Later (more expensive) steps never run on bad input. The graph is linear (acyclic),
 // with an end-to-end deadline and a step counter. Every run gets a trace id and a JSONL trace.
-// Provider: offline (rules, 0 đ) by default; deepseek runs extract (flash) + coverage (pro).
+// Provider: deepseek runs extract (flash) + coverage (pro). A step whose model call fails stops the chain.
 import { mkdirSync, appendFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { getClaim, loadPolicy } from "../lib/data.mjs";
@@ -23,9 +23,11 @@ export const LIMITS = { deadlineMs: 180_000, maxSteps: 10 };
 // rule violations that make the rest of the chain pointless: a person must look first
 const HARD = new Set(["date_outside_policy", "waiting_period", "date_after_submission", "type_not_in_product", "amount_exceeds_limit", "quote_not_in_source", "bad_date_format", "negative_amount"]);
 
-export async function runIntake(input, { provider: providerName = "offline", log = () => {}, traceDir = process.env.CLAIMS_RUNS_DIR ? `${process.env.CLAIMS_RUNS_DIR}/workflow` : p("runs/workflow"), limits = LIMITS } = {}) {
+export async function runIntake(input, { provider: name, providerObj, kbOptions = {}, log = () => {}, traceDir = process.env.CLAIMS_RUNS_DIR ? `${process.env.CLAIMS_RUNS_DIR}/workflow` : p("runs/workflow"), limits = LIMITS } = {}) {
   const claim = typeof input === "string" ? getClaim(input) : input;
   const policy = loadPolicy(claim.policy_id);
+  const provider = providerObj ?? (await getProvider(name));
+  const providerName = provider.name;
   const trace_id = `wf-${new Date().toISOString().slice(0, 10)}-${randomUUID().slice(0, 8)}`;
   const t0 = Date.now();
   const steps = [];
@@ -66,7 +68,7 @@ export async function runIntake(input, { provider: providerName = "offline", log
       return { gate: r.branch === "claim_pipeline" ? "pass" : "branch", note: `${r.label} (tin cậy ${r.confidence}, ngưỡng ${r.threshold}) → ${r.branch}` };
     });
     if (state.routing.branch === "kb_answer") {
-      const a = await kbAnswer(claim.notice_text, { product: policy.product });
+      const a = await kbAnswer(claim.notice_text, { product: policy.product, ...kbOptions });
       return finish({ route: "kb_answer", routing: state.routing, answer: a.answer, citations: a.verify.cited ?? [], stopped_at: null });
     }
     if (state.routing.branch === "human_intake") throw stop("route", "low_confidence", `router không chắc (${state.routing.confidence} < ${state.routing.threshold}): ${state.routing.reasons.join("; ")}`, "human_intake");
@@ -78,8 +80,6 @@ export async function runIntake(input, { provider: providerName = "offline", log
       if (hits.length) throw stop("screen", "possible_injection", "lời khai chứa câu chỉ dẫn cho hệ thống (HD-05: dấu hiệu bất thường)", "adjuster_review", { flags: hits.length });
       return { note: "không có chỉ dẫn lạ trong lời khai" };
     });
-
-    const provider = await getProvider(providerName);
 
     // 3. EXTRACT: schema-valid facts, or stop
     await step("extract", async () => {
@@ -103,7 +103,7 @@ export async function runIntake(input, { provider: providerName = "offline", log
 
     // 5. RETRIEVE: clauses through the hybrid retriever (R01); scope + exclusions always included
     await step("retrieve", async () => {
-      // same convention as triage: a provider that reasons over the whole policy (offline rules) gets every clause
+      // same convention as triage: a provider that reasons over the whole policy (the rules baseline) gets every clause
       state.clauses = provider.clauseSet ? provider.clauseSet(policy) : clausesForClaim(policy, state.extraction, claim.notice_text);
       if (!state.clauses.some((c) => /Phạm vi/.test(c.title))) throw stop("retrieve", "no_scope_clause", "không lấy được điều khoản phạm vi", "human_intake");
       return { note: state.clauses.map((c) => c.id).join(", ") };
