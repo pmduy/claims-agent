@@ -2,6 +2,7 @@
 // ask the orchestrator, or submit a new claim into the sample file (/submit).
 // The DeepSeek key comes from .env and stays in this process, never sent to the page.
 // Run: npm run app  → http://127.0.0.1:4646
+import { errVi, labelsJs } from "./labels.mjs";
 import http from "node:http";
 import { appendFileSync, readFileSync, copyFileSync, existsSync, mkdirSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -66,7 +67,7 @@ export default async function handler(req, res) {
   return route(req, res, u, rec);
 }
 
-const KS_MSG = "Hệ thống đang tạm dừng (kill switch = maintenance). Vui lòng thử lại sau.";
+const KS_MSG = "Hệ thống đang tạm dừng để bảo trì. Vui lòng thử lại sau.";
 const NO_KEY = ON_VERCEL ? "Chưa đặt biến môi trường DEEPSEEK_API_KEY trên Vercel" : "Thiếu DEEPSEEK_API_KEY trong .env";
 const hasKey = () => Boolean(process.env.DEEPSEEK_API_KEY);
 
@@ -113,7 +114,7 @@ async function route(req, res, u, rec) {
       if (!hasKey()) return json(res, 503, { error: NO_KEY });
       const product = ["auto", "health"].includes(u.searchParams.get("product")) ? u.searchParams.get("product") : undefined;
       const r = await kbAnswer(q, { product });
-      if (r.error) { rec.failed = r.error; return json(res, 502, { error: `DeepSeek lỗi: ${r.error}`, trace_id: rec.trace_id }); }
+      if (r.error) { rec.failed = r.error; return json(res, 502, { error: errVi(r.error), code: r.error, trace_id: rec.trace_id }); }
       const multi = agenticSearch(q, { product });
       Object.assign(rec, { mode: "online", found: r.found, grounded: r.verify.ok, usd: +usd(r.usage).toFixed(6), model: r.model, pinned: r.model ? RELEASE.models_pinned.kb_answer : undefined });
       return json(res, 200, { ...r, trace_id: rec.trace_id, subs: multi.subs.length > 1 ? multi.subs.map(({ sub, sources, stop, answer }) => ({ sub, sources, stop, answer })) : null });
@@ -171,6 +172,8 @@ select,input[type=date]{font:inherit;padding:6px;border:1px solid var(--line);bo
 const FEEDBACK_JS = `function fbBox(target,about){return '<div class="fb" data-t="'+esc(target)+'" data-a="'+esc(about)+'">Câu trả lời này có đúng không? <button class="ghost" onclick="fbSend(this,\\'up\\')">👍</button> <button class="ghost" onclick="fbSend(this,\\'down\\')">👎</button> <input placeholder="góp ý (không bắt buộc)" maxlength="500"></div>'}
 async function fbSend(btn,rating){const d=btn.parentElement;const r=await fetch("/api/feedback",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({target:d.dataset.t,about:d.dataset.a,rating,comment:d.querySelector("input").value})}).then(r=>r.json()).catch(()=>({}));d.innerHTML=r.ok?'<span class="pill ok">Đã ghi phản hồi, cảm ơn bạn</span>':'<span class="pill bad">Chưa gửi được</span>'}`;
 
+const LABELS_JS = labelsJs();
+
 const NAV = `<nav><a href="/">Hồ sơ</a> · <a href="/submit">Nộp hồ sơ</a> · <a href="/kb">Tra cứu sổ tay</a></nav>`;
 
 const PAGE = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -186,37 +189,39 @@ const PAGE = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta n
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 ${FEEDBACK_JS}
+${LABELS_JS}
 const SUGG=["Trạng thái CLM-101?","CLM-103 có được bồi thường không?","CLM-105 còn thiếu giấy tờ gì?","Tóm tắt hồ sơ CLM-999","So sánh CLM-101, CLM-104 và CLM-105 cho thẩm định viên"];
 $("#sugg").innerHTML=SUGG.map(s=>'<button class="chip">'+esc(s)+'</button>').join("");
 $("#sugg").onclick=e=>{if(e.target.matches(".chip"))$("#q").value=e.target.textContent};
 const cls=d=>d==="covered"?"ok":d==="not_covered"?"bad":"warn";
 async function load(){const r=await fetch("/api/claims?ds="+$("#ds").value).then(r=>r.json());
  $("#key").textContent=r.hasKey?"DeepSeek: có key":"DeepSeek: chưa có key, chưa phân loại được";$("#key").className="pill "+(r.hasKey?"ok":"warn");
- $("#claims").innerHTML=r.claims.map(c=>'<div class="claim"><b>'+c.id+'</b> <span class="src">'+c.policy+' · nộp '+c.submitted+'</span> <button class="ghost" data-id="'+c.id+'"'+(r.hasKey?'':' disabled title="Chưa có DEEPSEEK_API_KEY"')+'>Phân loại</button><p>'+esc(c.text)+'</p><p>Đính kèm: '+esc(c.attachments.join(", "))+'</p><div class="tri" hidden></div></div>').join("")}
+ $("#claims").innerHTML=r.claims.map(c=>'<div class="claim"><b>'+c.id+'</b> <span class="src">'+c.policy+' · nộp '+vi(c.submitted)+'</span> <button class="ghost" data-id="'+c.id+'"'+(r.hasKey?'':' disabled title="Chưa có DEEPSEEK_API_KEY"')+'>Phân loại</button><p>'+esc(c.text)+'</p><p>Đính kèm: '+esc(c.attachments.map(d=>name("DOCS",d)).join(", ")||"chưa có giấy tờ")+'</p><div class="tri" hidden></div></div>').join("")}
 $("#ds").onchange=load;
 $("#claims").onclick=async e=>{const id=e.target.dataset.id;if(!id)return;const box=e.target.closest(".claim").querySelector(".tri");box.hidden=false;box.textContent="Đang gọi DeepSeek (10–60 giây)…";
  e.target.disabled=true;const r=await fetch("/api/triage?ds="+$("#ds").value+"&id="+id).then(r=>r.json()).catch(err=>({error:String(err)}));e.target.disabled=false;if(r.error){box.innerHTML='<span class="pill bad">'+esc(r.error)+'</span>';return}
  const d=r.coverage??{},x=r.extraction??{};
- const head=r.failed?'<div><span class="pill bad">DeepSeek lỗi: '+esc(r.failed)+'</span></div>':r.guard?'<div><span class="pill warn">Lớp chặn quy tắc đã giữ lại</span></div>':'';
- box.innerHTML=head+'<span class="pill '+(r.route==="fast_track"?"ok":"warn")+'">'+esc(r.route)+'</span>'+(d.decision?'<span class="pill '+cls(d.decision)+'">'+esc(d.decision)+'</span>':'')+'<div>'+esc((r.reasons||[]).join("; "))+'</div><div class="src">'+esc([x.incident_type,x.incident_date,x.amount_stated?x.amount_claimed_vnd.toLocaleString("vi-VN")+" đ":"không nêu số tiền"].join(" · "))+'</div>'+((d.summary)?'<div>'+esc(d.summary)+'</div>':'')+((r.missingDocs||[]).length?'<div><b>Thiếu giấy tờ:</b> '+esc(r.missingDocs.join(", "))+'</div>':'')+fbBox("triage:"+(r.trace_id||""),r.claim_id)};
+ const head=r.failed?'<div><span class="pill bad">Chưa phân loại được</span></div><div>'+esc(errVi(r.failed))+'</div><div>Chưa có kết luận tự động. Hồ sơ cần thẩm định viên xem.</div>':r.guard?'<div><span class="pill warn">Lớp chặn quy tắc đã giữ lại</span></div>':'';
+ if(r.failed){box.innerHTML=head;return}
+ box.innerHTML=head+'<span class="pill '+(r.route==="fast_track"?"ok":"warn")+'">'+esc(name("ROUTES",r.route))+'</span>'+(d.decision?'<span class="pill '+cls(d.decision)+'">'+esc(name("DECISIONS",d.decision))+'</span>':'')+'<div>'+esc(vi((r.reasons||[]).join("; ")))+'</div><div class="src">'+esc([name("INCIDENTS",x.incident_type),x.incident_date==="unknown"?"chưa rõ ngày":vi(x.incident_date),x.amount_stated?x.amount_claimed_vnd.toLocaleString("vi-VN")+" đ":"không nêu số tiền"].join(" · "))+'</div>'+((d.summary)?'<div>'+esc(vi(d.summary))+'</div>':'')+((r.missingDocs||[]).length?'<div><b>Thiếu giấy tờ:</b> '+esc(r.missingDocs.map(d=>name("DOCS",d)).join(", "))+'</div>':'')+fbBox("triage:"+(r.trace_id||""),r.claim_id)};
 const VND=n=>n==null?null:Number(n).toLocaleString("vi-VN")+" đ";
 // bold the parts an adjuster scans for: decisions, money, expiry/waiting/missing-document words
-const strong=t=>esc(t).replace(/(\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?\\s*(?:đồng|đ|VNĐ|VND)|[Kk]hông được bồi thường|[Đđ]ược bồi thường một phần|[Đđ]ược bồi thường|[Cc]hưa đủ căn cứ|không thuộc phạm vi|thuộc phạm vi|ngoài thời hạn hợp đồng|hết hạn|thời gian chờ|còn thiếu|[Tt]hiếu [^.;:]*giấy tờ[^.;:]*)/g,"<strong>$1</strong>");
+const strong=t=>esc(vi(t)).replace(/(\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?\\s*(?:đồng|đ|VNĐ|VND)|[Kk]hông được bồi thường|[Đđ]ược bồi thường một phần|[Đđ]ược bồi thường|[Cc]hưa đủ căn cứ|không thuộc phạm vi|thuộc phạm vi|ngoài thời hạn hợp đồng|hết hạn|thời gian chờ|còn thiếu|[Tt]hiếu [^.;:]*giấy tờ[^.;:]*)/g,"<strong>$1</strong>");
 const verdictHtml=v=>{const c=v.decision==="covered"?"ok":v.decision==="not_covered"?"bad":"warn";
  return '<div class="verdict '+c+'"><div class="big">'+esc(v.claim_id)+': '+esc(v.decision_vi||"chưa có kết luận")+'</div>'
  +(v.payout_vnd!=null?'<div>Ước tính nhận: <strong style="font-size:17px">'+VND(v.payout_vnd)+'</strong>'+(v.claimed_vnd?' <span class="src">(yêu cầu '+VND(v.claimed_vnd)+')</span>':'')+'</div>':'')
- +(v.basis?'<div class="src">Cách tính: '+esc(v.basis)+'</div>':'')
- +(v.issues.length?'<ul>'+v.issues.map(i=>'<li><strong>'+esc(i)+'</strong></li>').join("")+'</ul>':'')
+ +(v.basis?'<div class="src">Cách tính: '+esc(vi(v.basis))+'</div>':'')
+ +(v.issues.length?'<ul>'+v.issues.map(i=>'<li><strong>'+esc(vi(i))+'</strong></li>').join("")+'</ul>':'')
  +'<div class="src">Số ước tính bằng code trước thẩm định, không phải số chi trả chính thức.</div></div>'};
-const line=e=>{const t=e.subtask?"["+e.subtask+"] ":"";switch(e.type){case"route":return"route → "+e.route+" ("+e.why+")";case"plan":return"kế hoạch: "+e.kept+"/"+e.proposed+" phần việc";case"delegate":return t+"giao "+e.worker+" "+e.claim_id;case"worker_done":return t+"xong ok="+e.ok+" "+(e.tokens??"")+" token";case"policy_check":return"["+e.subtask+"] kiểm tra code "+e.claim_id+": "+(e.checks.join(", ")||"không có vấn đề");case"retry":return e.label+": thử lại lần "+e.attempt;case"call_error":return e.label+": lỗi "+e.reason;case"evaluation":return"chấm vòng "+e.round+": "+e.score;case"exit":return"xong: "+e.status+" · "+e.tokens+" token · $"+e.cost_usd+" · "+e.seconds+"s";default:return null}};
+const line=e=>{const w=(e.worker?name("WORKERS",e.worker)+" ":"")+(e.claim_id||"");switch(e.type){case"route":return"Cách xử lý: "+name("ROUTES",e.route)+" ("+vi(e.why)+")";case"plan":return"Kế hoạch: "+e.kept+" phần việc";case"delegate":return"Giao việc: "+w+(e.attempt>1?" (làm lại)":"");case"worker_done":return e.ok?"Xong: "+w:"Chưa đạt: "+w;case"policy_check":return"Kiểm tra hợp đồng "+e.claim_id+": "+(e.checks.map(c=>name("CHECKS",c)).join(", ")||"không có vấn đề");case"retry":return"Gọi lại model, lần "+e.attempt;case"call_error":return"Lỗi gọi model: "+errVi(e.reason);case"evaluation":return"Chấm câu trả lời, vòng "+e.round+": "+Math.round(e.score*100)+"/100 điểm";case"exit":return name("STATUSES",e.status)+" sau "+Math.round(e.seconds)+" giây, chi phí "+Number(e.cost_usd).toFixed(4)+" USD";default:return null}};
 $("#ask").onclick=()=>{const q=$("#q").value.trim();if(!q)return;$("#ask").disabled=true;$("#out").innerHTML="";const log=$("#log");log.hidden=false;log.textContent="";$("#st").textContent="Đang chạy (10–60 giây)…";
  const es=new EventSource("/api/ask?ds="+$("#ds").value+"&q="+encodeURIComponent(q));
  const end=()=>{es.close();$("#ask").disabled=false;$("#st").textContent=""};
  es.addEventListener("ev",m=>{const s=line(JSON.parse(m.data));if(s){log.textContent+=s+"\\n";log.scrollTop=1e9}});
  es.addEventListener("fail",m=>{$("#out").innerHTML='<p class="pill bad">'+esc(JSON.parse(m.data).error)+'</p>';end()});
- es.addEventListener("done",m=>{const r=JSON.parse(m.data);let h='<p><span class="pill">'+esc(r.route)+'</span><span class="pill '+(r.status==="complete"?"ok":"warn")+'">'+esc(r.status)+'</span>'+(r.confidence?'<span class="pill">'+esc(r.confidence)+'</span>':'')+'</p>';
+ es.addEventListener("done",m=>{const r=JSON.parse(m.data);let h='<p><span class="pill">'+esc(name("ROUTES",r.route))+'</span><span class="pill '+(r.status==="complete"?"ok":"warn")+'">'+esc(name("STATUSES",r.status))+'</span>'+(r.confidence?'<span class="pill">'+esc(name("STATUSES",r.confidence))+'</span>':'')+'</p>';
   h+=(r.verdicts||[]).filter(v=>v.decision).map(verdictHtml).join("");
-  if(r.memo){h+='<h3>Trả lời</h3><p>'+strong(r.memo.summary)+'</p><h3>Chi tiết</h3><ul>'+r.memo.points.map(p=>'<li>'+strong(p.text)+' <span class="src">['+p.sources.join(", ")+']</span></li>').join("")+'</ul><h3>Bước tiếp theo</h3><p>'+strong(r.memo.next_step)+'</p>'+(r.memo.gaps.length?'<h3>Còn để mở</h3><ul>'+r.memo.gaps.map(g=>'<li><span class="src">'+g.subtask+'</span> '+esc(g.note)+'</li>').join("")+'</ul>':'')}
+  if(r.memo){h+='<h3>Trả lời</h3><p>'+strong(r.memo.summary)+'</p><h3>Chi tiết</h3><ul>'+r.memo.points.map(p=>'<li>'+strong(p.text)+' <span class="src">['+p.sources.join(", ")+']</span></li>').join("")+'</ul><h3>Bước tiếp theo</h3><p>'+strong(r.memo.next_step)+'</p>'+(r.memo.gaps.length?'<h3>Còn để mở</h3><ul>'+r.memo.gaps.map(g=>'<li><span class="src">'+g.subtask+'</span> '+esc(vi(g.note))+'</li>').join("")+'</ul>':'')}
   else h+='<p>'+strong(r.answer)+'</p>';
   h+='<p class="src">Lần chạy: runs/'+esc(r.run_id)+'</p>'+fbBox("ask:"+(r.trace_id||""),r.run_id||"");$("#out").innerHTML=h;end()});
  es.onerror=()=>{if(es.readyState===2)end()}};
@@ -228,7 +233,7 @@ const SUBMIT_PAGE = `<!doctype html><html lang="vi"><head><meta charset="utf-8">
 <header><h1>Claims agent</h1>${NAV}</header>
 <main style="grid-template-columns:minmax(0,720px)"><form class="card" id="f">
 <b>Nộp hồ sơ bồi thường mới</b>
-<p class="src">Hồ sơ được thêm vào file mẫu <code>data/samples/test-claims.jsonl</code> với mã kế tiếp (CLM-107, CLM-108…). Dữ liệu gốc của dự án không bị đổi.</p>
+<p class="src">Hồ sơ mới nhận mã kế tiếp và vào danh sách chờ phân loại. Đây là bản dùng thử: đừng nhập thông tin khách hàng thật.</p>
 <label for="pol">Hợp đồng</label><select id="pol" required></select> <span id="polinfo" class="src"></span>
 <label for="date">Ngày nộp</label><input type="date" id="date" required>
 <label for="ch">Kênh</label><select id="ch"><option value="portal">Cổng thông tin</option><option value="app">Ứng dụng</option><option value="hotline">Tổng đài</option><option value="email">Email</option></select>
@@ -238,14 +243,14 @@ const SUBMIT_PAGE = `<!doctype html><html lang="vi"><head><meta charset="utf-8">
 </form></main>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const NAMES={claim_form:"Đơn yêu cầu",photos:"Ảnh hiện trường",driver_license:"Giấy phép lái xe",vehicle_registration:"Đăng ký xe",repair_quote:"Báo giá sửa chữa",police_report:"Biên bản công an",discharge_paper:"Giấy ra viện",invoice:"Hóa đơn",itemized_bill:"Bảng kê chi phí",prescription:"Đơn thuốc",accident_report:"Biên bản tai nạn"};
+${LABELS_JS}
 const AUTO=["claim_form","photos","driver_license","vehicle_registration","repair_quote","police_report"],HEALTH=["claim_form","discharge_paper","invoice","itemized_bill","prescription","accident_report"];
 let POL=[];
 $("#date").value=new Date().toISOString().slice(0,10);
 function drawDocs(){const p=POL.find(x=>x.id===$("#pol").value);if(!p)return;
- $("#polinfo").textContent=(p.product==="auto"?"Xe cơ giới":"Sức khoẻ")+" · hiệu lực "+p.period.start+" → "+p.period.end;
- $("#docs").innerHTML=(p.product==="auto"?AUTO:HEALTH).map(d=>'<label><input type="checkbox" value="'+d+'"'+(d==="claim_form"?" checked":"")+'> '+NAMES[d]+'</label>').join("");
- $("#need").textContent="Giấy tờ bắt buộc theo loại sự việc: "+Object.entries(p.docs).map(([k,v])=>k+": "+v.map(d=>NAMES[d]||d).join(", ")).join(" | ")}
+ $("#polinfo").textContent=(p.product==="auto"?"Xe cơ giới":"Sức khoẻ")+" · hiệu lực "+vi(p.period.start)+" đến "+vi(p.period.end);
+ $("#docs").innerHTML=(p.product==="auto"?AUTO:HEALTH).map(d=>'<label><input type="checkbox" value="'+d+'"'+(d==="claim_form"?" checked":"")+'> '+name("DOCS",d)+'</label>').join("");
+ $("#need").textContent="Giấy tờ bắt buộc theo loại sự việc: "+Object.entries(p.docs).map(([k,v])=>name("DOC_GROUPS",k)+": "+v.map(d=>name("DOCS",d)).join(", ")).join(" | ")}
 fetch("/api/policies").then(r=>r.json()).then(ps=>{POL=ps;$("#pol").innerHTML=ps.map(p=>'<option value="'+p.id+'">'+p.id+'</option>').join("");drawDocs()});
 $("#pol").onchange=drawDocs;
 $("#f").onsubmit=async e=>{e.preventDefault();$("#go").disabled=true;$("#msg").innerHTML="";
@@ -263,7 +268,7 @@ const KB_PAGE = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><met
 .chunk{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13px}.chunk b{font-size:12px}</style></head><body>
 <header><h1>Claims agent</h1>${NAV}</header>
 <main style="grid-template-columns:minmax(0,820px)"><div class="card">
-<b>Tra cứu sổ tay nghiệp vụ bồi thường (RAG)</b>
+<b>Tra cứu sổ tay nghiệp vụ bồi thường</b>
 <p class="src">Trả lời chỉ từ 12 tài liệu sổ tay và điều khoản hợp đồng (dữ liệu giả lập), có trích nguồn. DeepSeek viết câu trả lời, code kiểm từng trích dẫn.</p>
 <form class="q" id="f"><input id="q" placeholder="Ví dụ: Thẩm định viên được duyệt chi tối đa bao nhiêu?" required minlength="4" maxlength="400">
 <select id="prod"><option value="">Mọi sản phẩm</option><option value="auto">Xe cơ giới</option><option value="health">Sức khoẻ</option></select>
@@ -272,19 +277,22 @@ const KB_PAGE = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><met
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 ${FEEDBACK_JS}
+${LABELS_JS}
 const EX=["Dấu hiệu thủy kích là gì?","Phải phản hồi khách hàng lần đầu trong bao lâu?","Hóa đơn viết tay có được chấp nhận không?","Mất gương có được đền không, và phải báo trong mấy ngày?","Phí bảo hiểm xe máy một năm là bao nhiêu?"];
 $("#ex").innerHTML=EX.map(x=>'<span class="chip">'+esc(x)+'</span>').join("");
 document.querySelectorAll("#ex .chip").forEach(c=>c.onclick=()=>{$("#q").value=c.textContent;$("#f").requestSubmit()});
-const cites=t=>esc(t).replace(/\\[([A-Z]{2}-[^\\]\\s]+)\\]/g,'<span class="cite">$1</span>');
+let SRC={};const src=id=>id.split(":")[0]+(SRC[id]?" · "+SRC[id]:"");
+const cites=t=>esc(t).replace(/\\[([A-Z]{2}-[^\\]\\s]+)\\]/g,(m,id)=>'<span class="cite">'+esc(src(id))+'</span>');
 $("#f").onsubmit=async e=>{e.preventDefault();$("#go").disabled=true;$("#out").innerHTML='<p class="src">Đang tra cứu…</p>';
  const r=await fetch("/api/kb?q="+encodeURIComponent($("#q").value)+"&product="+$("#prod").value).then(r=>r.json()).catch(err=>({error:String(err)}));
  $("#go").disabled=false;
  if(r.error){$("#out").innerHTML='<span class="pill bad">'+esc(r.error)+'</span>';return}
+ SRC=Object.fromEntries(r.retrieved.map(c=>[c.id,c.section]));
  let h='<div class="verdict '+(r.found?"ok":"warn")+'"><div class="ans">'+cites(r.answer)+'</div>'+
-  '<span class="pill '+(r.verify.ok?"ok":"bad")+'">'+(r.verify.ok?"trích dẫn đã kiểm":"trích dẫn chưa đạt: "+esc(r.verify.problems.join("; ")))+'</span>'+
-  (r.abstained_by?'<span class="pill warn">từ chối tại cổng truy xuất (không gọi model)</span>':'')+
-  '<span class="pill">'+(r.usage?(r.usage.prompt_tokens+" token vào / "+r.usage.completion_tokens+" ra"):"0 đ")+' · '+r.ms+' ms</span>'+fbBox("kb:"+(r.trace_id||""),r.question)+'</div>';
- if(r.subs)h+='<h3>Tách câu hỏi (agentic RAG)</h3>'+r.subs.map(s=>'<div class="chunk"><b>'+esc(s.sub)+'</b> · dừng: '+esc(s.stop)+'<br>'+cites(s.answer)+'</div>').join("");
- h+='<h3>Đoạn đã truy xuất (top '+r.retrieved.length+', độ phủ câu hỏi '+r.confidence.coverage+')</h3>'+r.retrieved.map(c=>'<div class="chunk"><b>'+esc(c.id)+'</b> · điểm '+c.score+' · hiệu lực '+esc(c.effective_date)+(c.superseded_by?' · <span class="pill warn">đã bị '+esc(c.superseded_by)+' thay thế</span>':'')+'</div>').join("");
+  '<span class="pill '+(r.verify.ok?"ok":"bad")+'">'+(r.verify.ok?"trích dẫn đã kiểm":"trích dẫn chưa khớp tài liệu, cần đọc lại nguồn")+'</span>'+
+  (r.abstained_by?'<span class="pill warn">từ chối tại cổng truy xuất </span>':'')+
+  '<span class="pill">'+"trả lời trong "+(r.ms/1000).toFixed(1).replace(".",",")+' giây</span>'+fbBox("kb:"+(r.trace_id||""),r.question)+'</div>';
+ if(r.subs)h+='<h3>Tách thành các câu hỏi nhỏ</h3>'+r.subs.map(s=>'<div class="chunk"><b>'+esc(s.sub)+'</b> · dừng: '+esc(vi(s.stop))+'<br>'+cites(s.answer)+'</div>').join("");
+ h+='<h3>Tài liệu đã đọc ('+r.retrieved.length+' đoạn gần nhất)</h3>'+r.retrieved.map(c=>'<div class="chunk"><b>'+esc(src(c.id))+'</b> · hiệu lực từ '+esc(vi(c.effective_date))+(c.superseded_by?' · <span class="pill warn">đã bị '+esc(src(c.superseded_by))+' thay thế</span>':'')+'</div>').join("");
  $("#out").innerHTML=h};
 </script></body></html>`;

@@ -90,7 +90,7 @@ export async function answer(question, o = {}) {
   const { k = 3, gen = "deepseek", chat = deepseekChat } = o;
   const gate = o.gate ?? (gen === "extractive" ? GATE : GATE_LLM);
   const r = search(question, { k, mode: o.mode ?? "hybrid_rerank", product: o.product, asOf: o.asOf });
-  const base = { question, retrieved: r.results.map((c) => ({ id: c.id, score: c.score, effective_date: c.effective_date, superseded_by: c.superseded_by ?? null })), confidence: r.confidence, gen };
+  const base = { question, retrieved: r.results.map((c) => ({ id: c.id, section: c.section, score: c.score, effective_date: c.effective_date, superseded_by: c.superseded_by ?? null })), confidence: r.confidence, gen };
   if (r.confidence.coverage < gate.coverage && r.confidence.cos < gate.cos * 2 || r.confidence.coverage < gate.coverage * 0.75) {
     return { ...base, found: false, answer: NOT_FOUND, quotes: [], abstained_by: "retrieval_gate", verify: { ok: true, problems: [] }, usage: null, ms: Date.now() - t0 };
   }
