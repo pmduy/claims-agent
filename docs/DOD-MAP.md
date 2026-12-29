@@ -84,3 +84,19 @@ See `docs/NO-API.md`. Offline provider: `npm run eval:offline` (labelled route 1
 | AG12 calibrate evaluator on 30–50 human ratings; different model/prompt; best not last | different prompt + fresh context + optional `deepseek-v4-pro` judge with fallback; best-not-last tested; `evals/o03-evaluator/rate.html` (37 real drafts) + `calibrate.mjs score` ready | ⚠️ Một phần — no human ratings yet |
 
 Module rule (Skill): trigger precision/recall ≥ team threshold on ≥ 20 labelled prompts, beats baseline, scripts and permissions reviewed by a teammate → open a PR and ask a teammate to review.
+
+## Tuần 4 · Workflow, Harness, RAG
+
+| Mục DoD | Bằng chứng | Trạng thái |
+|---|---|---|
+| W01 workflow nối chuỗi + router, dừng ngay khi sai, nhánh dự phòng | `src/workflow/intake.mjs`, `router.mjs`; `evals/w01-workflow/STOP-LOG.md`; router 18/18 (5/5 dự phòng); gold 24/24 (lần đầu 22/24); `test/workflow.test.mjs` | ✅ |
+| W02 song song hoặc evaluator + đo chất lượng so với chi phí | `src/workflow/parallel.mjs`; `evals/w02-parallel/results/w02-online.md` (A–E; E = flash + rule guard: 0 ca xét nhanh sai, $0.0024/hồ sơ) | ✅ |
+| W03 giải pháp đã ship: test, owner, kill switch, rollback | https://claims-agent-drab.vercel.app; `docs/RUNBOOK.md`; `config/release.json`; `evals/w03-ops/DEPLOY-CHECK.md`; 163 test | ✅ · rollback chưa diễn tập trên production |
+| W04 vận hành: bí mật, trace, báo cáo chi phí | `src/web/ops.mjs` (`x-trace-id`, log JSON có `usd`, `/api/metrics`, `/api/health`); log Vercel đã kiểm | ✅ |
+| H01 các thành phần harness + quyền trong harness có sẵn | `docs/HARNESS.md`; `.claude/settings.json` + `guard.mjs`; `evals/a06-guardrails/HOOK-LOG.md`; `evals/h01-harness/claude-code-init.json` | ✅ · transcript Claude Code đầy đủ cần `/login` |
+| H02 nạp skill 3 cấp, skill lỗi truy được | `src/agent/runtime/skills.mjs`; `evals/h02-skills/SKILL-LOG.md`; `test/skills.test.mjs` | ✅ |
+| AG18 tự viết so với framework | `docs/HARNESS.md` | ✅ |
+| R01 pipeline RAG + 3 câu trả lời có trích nguồn | `src/rag/`, `data/kb/`, `docs/RAG.md` | ✅ |
+| R02 eval: recall@k, độ bám nguồn, câu không có đáp án | `evals/r02-groundedness/` (48 câu, 21% không có đáp án) | ✅ |
+| PE15 prompt grounded | `src/rag/answer.mjs` | ✅ |
+| PE14/AG17 long context hay retrieval; quy tắc dừng | `docs/RAG.md`, `src/rag/agentic.mjs` | ✅ |
